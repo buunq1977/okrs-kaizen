@@ -4,6 +4,7 @@ import { splitByNow, type Entry } from '../../lib/schedule'
 import type { KA, KR, Objective } from '../../lib/types'
 import { KaizenStreak } from '../KaizenStreak'
 import { Ring } from '../Ring'
+import SrcLink from '../SrcLink'
 import { PctPill } from '../ui'
 
 /** Chế độ "Làm việc" (SPEC §14): OKR hôm nay đã chốt thì chỉ hiện O, KR + KA để tick và lịch sắp tới. */
@@ -75,7 +76,7 @@ export function WorkPanel(props: {
                 {kas
                   .filter((a) => a.kr_id === k.id)
                   .map((a) => (
-                    <li key={a.id} id={'ka-' + a.id} className={a.done ? 'done' : ''}>
+                    <li key={a.id} id={'ka-' + a.id} className={(a.done ? 'done' : '') + (a.aff_metric ? ' ka-src' : '')}>
                       <label>
                         <input type="checkbox" checked={a.done} onChange={() => onKa(a)} />
                         <span>{a.title}</span>
@@ -85,6 +86,7 @@ export function WorkPanel(props: {
                           </em>
                         )}
                       </label>
+                      {a.aff_metric && <SrcLink metric={a.aff_metric} short />}
                     </li>
                   ))}
               </ul>

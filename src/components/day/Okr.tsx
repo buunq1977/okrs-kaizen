@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../../lib/ctx'
 import { focusAutoChecks, looksLikeAction, O_CRITERIA, SMART5 } from '../../lib/okr'
 import type { KA, KR, Objective } from '../../lib/types'
+import SrcLink from '../SrcLink'
 import { Criteria, PctPill, Txt, toNum } from '../ui'
 
 type Rows<T> = {
@@ -227,6 +228,7 @@ export function KrBlocks(props: { periodId: string; objectiveId: string; krs: Ro
                         {a.aff_count ?? '–'} / {a.aff_target}
                       </span>
                     )}
+                    {a.aff_metric && <SrcLink metric={a.aff_metric} short />}
                     {a.from_action_id && <span className="tag kz">Kaizen</span>}
                     {s.weights_enabled && (
                       <Txt className="num" type="number" value={a.weight === null ? '' : String(a.weight)} onSave={(v) => kas.patch(a.id, { weight: (toNum(v) ?? 0) > 0 ? toNum(v) : null })} disabled={!editable} placeholder="1" label="Trọng số" />

@@ -698,6 +698,10 @@ main.scr-guide .guide-tw table { min-width: 520px }
 .syncbar .linkbtn { font-size: 12px }
 .syncbar.bad { padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn) }
 .syncbar-w { font-weight: 500 }
+.srclink { color: var(--navy); font-weight: 600; white-space: nowrap }
+.srclink-s { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 32px; border-radius: 6px; text-decoration: none; font-size: 15px }
+.srclink-s:hover { background: var(--rule) }
+.wk-list .srclink-s { width: 44px; min-height: 44px }
 .ka-n { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap }
 @media print { .syncbar { display: none } }
 
@@ -780,6 +784,9 @@ main.thm .work .wk-top { flex-direction: row; flex-wrap: wrap; align-items: cent
 .wk-list { list-style: none; margin: 0; padding: 0 }
 .wk-list label { display: flex; gap: 12px; align-items: center; min-height: 44px; padding: 6px 4px; border-bottom: 1px solid var(--rule); cursor: pointer; font-size: 14px }
 .wk-list li:last-child label { border-bottom: 0 }
+.wk-list li.ka-src { display: flex; align-items: center; border-bottom: 1px solid var(--rule) }
+.wk-list li.ka-src:last-child { border-bottom: 0 }
+.wk-list li.ka-src label { flex: 1; min-width: 0; border-bottom: 0 }
 .wk-list label > span { flex: 1; min-width: 0; overflow-wrap: anywhere }
 .wk-list input[type='checkbox'] { width: 22px; height: 22px; flex: none; accent-color: var(--good) }
 .wk-list .done span { text-decoration: line-through; color: var(--ink-2) }

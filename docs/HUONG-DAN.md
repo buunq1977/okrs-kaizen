@@ -85,6 +85,8 @@ Sau 08:00 OKR tự khoá; sửa phải ghi lý do.
 
 **Chế độ Làm việc**: OKR hôm nay chốt xong thì trang tự gọn lại, chỉ còn tiêu điểm O, KR và KA để tick, lịch sắp tới. Muốn xem lại 7 bước hoặc mở khoá thì bấm **Xem kế hoạch đầy đủ**.
 
+**Mở nguồn**: KA tự đếm có mũi tên **↗** cạnh con số, bấm vào mở trang tương ứng ở Research hoặc Ads-Hub (tab mới).
+
 ### 3.2 Kaizen ngày (4 bước)
 1. **Đo lường**: % thực thi (tự tính) và O đạt thực tế (nhập số hoặc chọn Đạt / Một phần / Chưa đạt). Lệch ≥ 30 điểm → app gợi ý "KR chọn chưa trúng O". Khối Affiliate hiện số đầu vào so với chỉ tiêu, cờ dừng/thắng.
 2. **Nhật ký**: dòng Giờ | Đã làm gì | Kết quả, tự điền sẵn từ lịch và KA đã tick.
@@ -110,6 +112,7 @@ Bấm **Xác nhận** trước 22:00 (cần nhật ký hoặc đánh giá + ≥ 
 - **+ Số tự đếm khác** (cùng khối): chọn số, nhập đích, bấm **Thêm KR**. Kế hoạch đã chốt thì ghi thêm lý do. App hiện sẵn số của kỳ này để anh dễ đặt đích.
   - Từ Ads-Hub: Chi phí Ads · Số đơn · Hoa hồng đã duyệt · ROAS (tính trên cả kỳ; đầu kỳ thường thấp vì đơn chưa duyệt).
   - Từ Workspace KQKD: Thực nhận PayPal (tiền về ví, không phải lợi nhuận) · Tiền nạp Ads gồm phí, thuế · Chi phí chung. Hai số sau là **trần chi**: giữ dưới trần tới hết kỳ là đạt, vượt là vàng hoặc đỏ.
+- KR tự đếm có nút **Mở … ↗** để xem trang nguồn (Research, Ads-Hub, Ví PayPal, Nộp tiền, Chi phí chung). Research hiện trạng thái hiện tại nên số dự án ở đó có thể khác số OKR đếm theo ngày.
 - **KR nhập tay cộng lên cấp trên**: chọn KR cha ở ô "Phân kỳ của KR quý/năm" và để **cùng đơn vị**, thì ghi số ở KR tháng là KR quý, KR năm tự tăng. Tháng nào đã có số từ KR con thì số ghi thẳng ở KR cha trong tháng đó không tính. KR chi phí, trần chi và ROAS không cộng lên.
 - **Sự kiện & mốc quan trọng**: tự hiện xuống lịch Tuần/Ngày. **Dự án trọng tâm** (Quý, Kỳ khởi động).
 - **Kaizen số liệu** (5 bước): Số liệu → Chẩn đoán (4 nhóm nguyên nhân) → Quyết định (Giữ · Tăng nỗ lực · Cắt phạm vi · Đổi cách làm · Dừng) → Bài học có số → Điều chỉnh. Khối **Chẩn đoán phễu Affiliate** chỉ khâu nghẽn; nút **Ghi thành bài học có số**.

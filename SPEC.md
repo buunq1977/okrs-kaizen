@@ -253,6 +253,7 @@ Nguồn thu đang có mô hình trong app: **Affiliate Global** (Google Ads Sear
 - **Mỗi con số một nguồn.** Đầu vào (dự án đã chọn, đăng ký, duyệt link, từ chối, lên camp test) đọc từ app **Research**; kết quả (chi phí, click, đơn, hoa hồng chờ / đã duyệt / đã trả / bị huỷ) đọc từ app **Ads-Hub**. Tỷ giá, maxtest, ngưỡng ROAS, Click/Sale theo bậc CPC lấy từ Research; số đơn tối thiểu để là Winner lấy từ Ads-Hub.
 - OKR chỉ đọc hai app đó, không ghi sang. Mất kết nối thì báo "chưa đọc được", không dùng số 0: hiện "–", hoặc dùng số đọc được gần nhất kèm cảnh báo; không bỏ tick KA.
 - Khi app đang mở, số được đọc lại lúc mở app, lúc quay lại app và mỗi 5 phút **[Mặc định]**; có dòng "Cập nhật lúc…" và nút **Làm mới**.
+- KR/KA tự đếm có nút **mở trang nguồn** (tab mới): Research (search, chọn, đăng ký, duyệt link, đủ điều kiện scale) · Ads-Hub Chiến dịch (camp test, camp thắng) · Ads-Hub Tổng quan (chi phí Ads, đơn, hoa hồng, ROAS, lợi nhuận đã nhận) · Workspace Ví PayPal, Nộp tiền, Chi phí chung. Không lọc sẵn: OKR đếm theo ngày vào bước, Research hiện trạng thái hiện tại.
 - Tiền thật (thực nhận PayPal, tiền nạp gồm phí và thuế, chi phí chung) đọc từ **Workspace KQKD**, cùng đăng nhập với Research; chỉ lấy ngày, loại, số tiền, phí, thuế, loại tiền, trạng thái.
 - OKR tự giữ: bộ đếm search + lý do loại, O năm, phân bổ tháng, hệ số mô hình, phí, quỹ, cổng.
 
@@ -556,3 +557,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.5 | 24/12/2026 | §14 | Hôm nay có chế độ Làm việc sau khi chốt OKR; Tổng quan xếp lại (vòng tiến độ, bản tin, tối đa 3 việc cần xử lý, tổng kết tuần); chuỗi ngày Kaizen đúng hạn. Sửa chữ khó đọc ở nền tối. Không có migration. |
 | v0.6 | 24/12/2026 | §3.1, §9.1, §9.5, §10.2, §16 | Thêm 7 số tự đếm cho KR kỳ dài: chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS (Ads-Hub); thực nhận PayPal, tiền nạp gồm phí và thuế, chi phí chung (Workspace KQKD). ROAS tính trên cả kỳ; tiền nạp và chi phí chung là trần chi. Migration 018. |
 | v0.7 | 24/12/2026 | §3.1, §13.1, §15, §16 | Thêm thông báo theo số: KR đạt đích, KR chuyển đỏ, bản tin tối 20:00; Worker đọc số mỗi 30 phút. KR con chưa đọc được nguồn thì KR cha hiện "–" thay cho số thiếu. Migration 019, SQL đọc riêng ở Workspace và Ads-Hub. |
+| v0.8 | 24/12/2026 | §9.1 | Nút mở trang nguồn (Workspace, Ads-Hub) ở KR/KA tự đếm. Không có migration. |

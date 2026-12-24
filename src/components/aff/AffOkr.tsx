@@ -11,6 +11,7 @@ import { addMonths, fmtDM, monthEnd, today } from '../../lib/dates'
 import { krKind } from '../../lib/krKind'
 import { fmtNum } from '../../lib/pace'
 import type { AffMetric, KA, KaizenData, KR, Objective } from '../../lib/types'
+import SrcLink from '../SrcLink'
 import { toNum } from '../ui'
 import { useAff } from './useAff'
 
@@ -343,6 +344,7 @@ export function AffWeekActual({ kr, start, end }: { kr: KR; start: string; end: 
   return (
     <p className="note">
       Đóng góp KR tháng: <b>{kr.title}</b> tự đếm{kr.aff_metric ? <>, tuần này <b>{n === null ? '–' : fmtNum(Math.round(n * 10) / 10)}</b> {kr.unit}</> : ' từ lịch lặp lại'}. Không cần nhập tay.
+      {kr.aff_metric && <> <SrcLink metric={kr.aff_metric} /></>}
     </p>
   )
 }

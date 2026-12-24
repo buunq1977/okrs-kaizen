@@ -67,6 +67,8 @@ OKR đọc đầu vào từ app Research (repo `workspace`) và kết quả từ
 2. GitHub Secrets của repo này: `VITE_WS_URL`, `VITE_WS_KEY` (Research), `VITE_ADSHUB_URL`, `VITE_ADSHUB_KEY` (Ads-Hub). Thiếu thì app vẫn chạy, tab Kết nối nguồn số báo chưa cấu hình.
 3. Email đăng nhập phải có trong `ws_users` (Research) và `dash_users` (Ads-Hub). Đăng nhập ở **Mô hình thu nhập → Kết nối nguồn số**.
 
+Nút mở nguồn ở KR/KA dùng địa chỉ trong `src/lib/config.ts`; đổi tên miền thì đặt secret `VITE_WORKSPACE_URL`, `VITE_ADSHUB_DASH_URL`.
+
 ## Phát triển
 
 ```bash
