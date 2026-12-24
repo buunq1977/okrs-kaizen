@@ -3,6 +3,7 @@ import { StatusPill } from '../components/long/NumericKr'
 import { PctPill } from '../components/ui'
 import { useApp } from '../lib/ctx'
 import { errMsg, findPeriods, listIn, objectivesOf } from '../lib/db'
+import { loadKas } from '../lib/kas'
 import { addDays, DOW, fmtDM, isoDow, mondayOf, monthStart, today } from '../lib/dates'
 import { AREA_NAME, loadLongSummary, longStart, type LongSum } from '../lib/long'
 import { dayScore, execPercent, focusLevel, krPercent, oActualPercent } from '../lib/okr'
@@ -17,7 +18,7 @@ interface Warn {
 
 /** Tổng quan (§14.1): tình trạng Năm/Quý/Tháng, bảng từng KR, % ngày/tuần, cảnh báo. */
 export default function Dashboard() {
-  const { settings: s, toast, go } = useApp()
+  const { settings: s, toast, go, sync } = useApp()
   const t0 = today()
   const [sums, setSums] = useState<LongSum[]>([])
   const [days, setDays] = useState<{ date: string; score: number | null; title: string }[]>([])
@@ -36,7 +37,7 @@ export default function Dashboard() {
         const from = addDays(t0, -13)
         const dps = await findPeriods('day', from, t0)
         const [dos, dks] = await Promise.all([objectivesOf(dps.map((x) => x.id)), listIn<KR>('key_results', 'period_id', dps.map((x) => x.id))])
-        const das = await listIn<KA>('key_actions', 'kr_id', dks.map((x) => x.id))
+        const das = await loadKas(dks.map((x) => x.id))
         const dl = Array.from({ length: 14 }, (_, i) => addDays(from, i)).map((d) => {
           const p = dps.find((x) => x.start_date === d)
           const o = dos.find((x) => x.period_id === p?.id && !x.area)
@@ -49,7 +50,7 @@ export default function Dashboard() {
         let wk: typeof week = null
         if (wp) {
           const [wos, wks] = await Promise.all([objectivesOf([wp.id]), listIn<KR>('key_results', 'period_id', [wp.id])])
-          const was = await listIn<KA>('key_actions', 'kr_id', wks.map((x) => x.id))
+          const was = await loadKas(wks.map((x) => x.id))
           const wo = wos.find((x) => !x.area)
           const wdays = dos.filter((o) => dps.some((p) => p.id === o.period_id && p.start_date >= ws))
           wk = { title: wo?.title ?? '', pct: wo ? dayScore(exec(wks, was), oActualPercent(wo)) : null, focus: focusLevel(wdays, wks.map((k) => k.id), was.map((a) => a.id)) }
@@ -93,7 +94,7 @@ export default function Dashboard() {
     return () => {
       live = false
     }
-  }, [t0, s, toast])
+  }, [t0, s, toast, sync])
 
   const todayRow = days.find((d) => d.date === t0)
   const label = { year: 'Năm', quarter: 'Quý', month: 'Tháng', kickoff: 'Khởi động' } as Record<string, string>

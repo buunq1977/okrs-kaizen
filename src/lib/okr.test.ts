@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  colorOf, krPercent, execPercent, oActualPercent, dayScore, gapSuggest, remindTime, defaultTab, scheduleLoad,
+  colorOf, kaPercent, krPercent, execPercent, oActualPercent, dayScore, gapSuggest, remindTime, defaultTab, scheduleLoad,
   focusAutoChecks, carryCandidates, lockCheck, looksLikeAction, autoTickIds, focusLevel, weekDefaultTab, bucketOf,
   highlight, keywordStats, effectiveLock, redStreak, timeSlots, kaizenStarted, average, kaizenConfirm, kaizenReady,
 } from './okr'
@@ -26,6 +26,13 @@ describe('% KR và % O', () => {
   it('KR = KA tick / tổng KA', () => {
     expect(krPercent({ pct_override: null }, [ka(true), ka(true), ka(false), ka(false)], false)).toBe(50)
     expect(krPercent({ pct_override: null }, [], false)).toBe(0)
+  })
+  it('KA có chỉ tiêu: tính phần đã làm, chặn 100; chưa đọc được số thì 0', () => {
+    expect(kaPercent({ done: false, aff_target: 2, aff_count: 1 })).toBe(50)
+    expect(kaPercent({ done: false, aff_target: 2, aff_count: 5 })).toBe(100)
+    expect(kaPercent({ done: false, aff_target: 2, aff_count: null })).toBe(0)
+    expect(kaPercent({ done: true, aff_target: 2, aff_count: 0 })).toBe(100)
+    expect(krPercent({ pct_override: null }, [ka(true), { done: false, aff_target: 4, aff_count: 1 }], false)).toBe(62.5)
   })
   it('chỉnh tay thì lấy số chỉnh (§15.4)', () => {
     expect(krPercent({ pct_override: 70 }, [ka(true), ka(true), ka(true), ka(false)], false)).toBe(70)

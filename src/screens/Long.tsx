@@ -35,7 +35,7 @@ export default function Long({ kind, date, setDate }: { kind: LongKind; date: st
 }
 
 function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; setDate: (d: string) => void }) {
-  const { uid, settings: s, toast, go } = useApp()
+  const { uid, settings: s, toast, go, sync } = useApp()
   const { p, patch, patchKaizen } = usePeriod(kind, start)
   const pid = p?.id ?? ''
   const end = longEnd(kind, start, p?.end_date)
@@ -48,6 +48,7 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
 
   const [objs, setObjs] = useState<Objective[]>([])
   const [entries, setEntries] = useState(new Map<string, { date: string; value: number; source: string }[]>())
+  const [skipped, setSkipped] = useState(new Map<string, number>())
   const [changes, setChanges] = useState<PlanChange[]>([])
   const [series, setSeries] = useState<ScheduleSeries[]>([])
   const [parents, setParents] = useState<{ kr: KR; label: string }[]>([])
@@ -91,9 +92,11 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
           await update('plan_changes', c.id, { status: 'applied', applied_at: new Date().toISOString() })
         }
         if (due.length) return krsReload()
-        const en = await krEntries(list)
+        const sk = new Map<string, number>()
+        const en = await krEntries(list, sk)
         if (!live) return
         setEntries(en)
+        setSkipped(sk)
         setChanges(ch)
       } catch (e) {
         toast(errMsg(e))
@@ -103,7 +106,7 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
       live = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [krKey, tick, krs.rows, toast, krsReload])
+  }, [krKey, tick, sync, krs.rows, toast, krsReload])
 
   // Mô hình thu nhập, lịch lặp lại, KR cấp trên, dải cấp trên, quan sát kỳ trước
   useEffect(() => {
@@ -145,7 +148,7 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
     return () => {
       live = false
     }
-  }, [kind, start, s, t0, toast, go, tick])
+  }, [kind, start, s, t0, toast, go, tick, sync])
 
   if (!p || objs.length < 3) return <p className="note">Đang mở {KIND_NAME[kind].toLowerCase()}…</p>
 
@@ -354,6 +357,7 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
                       locked={locked}
                       checkpoints={cps}
                       entries={entries.get(k.id) ?? []}
+                      skipped={skipped.get(k.id) ?? 0}
                       parents={parents.filter((x) => x.kr.id !== k.id)}
                       series={series}
                       onPatch={(part) => krs.patch(k.id, part)}

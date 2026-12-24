@@ -36,10 +36,16 @@ export function average(items: Weighted[], useWeights: boolean): number | null {
 const clamp = (n: number) => Math.max(0, Math.min(100, n))
 const round = (n: number | null) => (n === null ? null : Math.round(n))
 
-/* ---------- % KR = KA đã tick / tổng KA; chỉnh tay (có lý do) thì lấy số chỉnh (§15.4) ---------- */
-export function krPercent(kr: { pct_override: number | null }, kas: { done: boolean; weight?: number | null }[], useWeights: boolean): number {
+/** % của 1 KA: đã tick = 100; KA có chỉ tiêu và đã đọc được số đếm = số đếm / chỉ tiêu; còn lại = 0. */
+export function kaPercent(k: { done: boolean; aff_target?: number | null; aff_count?: number | null }): number {
+  if (k.done) return 100
+  return k.aff_target && k.aff_target > 0 && k.aff_count != null ? clamp((k.aff_count / k.aff_target) * 100) : 0
+}
+
+/* ---------- % KR = trung bình % các KA; chỉnh tay (có lý do) thì lấy số chỉnh (§15.4) ---------- */
+export function krPercent(kr: { pct_override: number | null }, kas: { done: boolean; weight?: number | null; aff_target?: number | null; aff_count?: number | null }[], useWeights: boolean): number {
   if (kr.pct_override !== null && kr.pct_override !== undefined) return clamp(kr.pct_override)
-  return average(kas.map((k) => ({ value: k.done ? 100 : 0, weight: k.weight })), useWeights) ?? 0
+  return average(kas.map((k) => ({ value: kaPercent(k), weight: k.weight })), useWeights) ?? 0
 }
 
 /* ---------- % thực thi O = trung bình % các KR (Ngày/Tuần, §10.1) ---------- */

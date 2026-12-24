@@ -1,9 +1,10 @@
 /** Tải và tính số liệu kỳ dài (Tháng/Quý/Năm/Khởi động) — dùng chung cho trang kỳ dài, Ngày, Tuần, Tổng quan. */
 import { loadAffData } from './affData'
-import { metricSeries } from './affLink'
+import { metricReady, metricSeries } from './affLink'
 import { errMsg, findPeriods, getPeriod, insert, listIn, objectivesOf } from './db'
 import { addDays, addMonths, monthEnd, monthStart } from './dates'
 import { krStat, quarterEnd, quarterStart, weekEndsOfMonth, yearEnd, yearStart, type KrStat, type LongKind } from './numeric'
+import { canRollUp, contribDate, isAutoKr, rollUp, type ActualEntry } from './rollup'
 import type { KR, KrActual, Objective, Period, ScheduleItem, ScheduleSeries, Settings } from './types'
 
 export const AREAS = ['cv_tc', 'mqh', 'ttt'] as const
@@ -43,30 +44,56 @@ export async function ensureAreas(uid: string, periodId: string, existing: Objec
   return out.filter((o) => o.area).sort((x, y) => x.sort - y.sort)
 }
 
-/** Thực tế của từng KR số: nhập tay + thực tế đóng góp tuần + đếm Check của lịch lặp lại (§3.1). */
-export async function krEntries(krs: KR[]): Promise<Map<string, { date: string; value: number; source: string }[]>> {
-  const out = new Map<string, { date: string; value: number; source: string }[]>()
+/** Thực tế của từng KR số (§3.1): số riêng của KR + số cộng lên từ KR con (Tháng → Quý → Năm).
+ *  KR không có trong kết quả = chưa đọc được nguồn (hiện "–", không tính là 0). `skipped`: nhận số lần ghi thẳng ở KR cha bị bỏ vì KR con đã có số. */
+export async function krEntries(krs: KR[], skipped?: Map<string, number>, depth = 0): Promise<Map<string, ActualEntry[]>> {
+  const out = await ownEntries(krs)
+  const ps = krs.filter((k) => !isAutoKr(k))
+  if (!ps.length || depth >= 2) return out // chuỗi dài nhất: Năm ← Quý ← Tháng
+  const kids = (await listIn<KR>('key_results', 'parent_kr_id', ps.map((k) => k.id))).filter((c) => canRollUp(ps.find((k) => k.id === c.parent_kr_id)!, c))
+  if (!kids.length) return out
+  const ke = await krEntries(kids, undefined, depth + 1)
+  for (const k of ps) {
+    const from = kids.filter((c) => c.parent_kr_id === k.id).flatMap((c) => (ke.get(c.id) ?? []).map((e) => ({ ...e, source: `KR con "${c.title}"` })))
+    const r = rollUp(out.get(k.id) ?? [], from)
+    out.set(k.id, r.entries)
+    if (r.skipped) skipped?.set(k.id, r.skipped)
+  }
+  return out
+}
+/** Số riêng của KR: nhập tay + thực tế đóng góp tuần (trừ KR tự đếm) + Research / Ads-Hub + Check của lịch lặp lại. */
+async function ownEntries(krs: KR[]): Promise<Map<string, ActualEntry[]>> {
+  const out = new Map<string, ActualEntry[]>(krs.map((k) => [k.id, []]))
   const ids = krs.map((k) => k.id)
   if (!ids.length) return out
+  const periods = await listIn<Period>('periods', 'id', [...new Set(krs.map((k) => k.period_id))], 'start_date')
+  const endOf = (id: string) => {
+    const p = periods.find((x) => x.id === krs.find((k) => k.id === id)?.period_id)
+    return p ? longEnd(p.kind as LongKind, p.start_date, p.end_date) : '9999-12-31'
+  }
   const manual = await listIn<KrActual>('kr_actuals', 'kr_id', ids, 'date')
   for (const a of manual) push(out, a.kr_id, { date: a.date, value: Number(a.value), source: a.note || 'nhập tay' })
-  const contrib = await listIn<Objective>('objectives', 'contributes_kr_id', ids, 'sort')
+  const contrib = await listIn<Objective>('objectives', 'contributes_kr_id', krs.filter((k) => !isAutoKr(k)).map((k) => k.id), 'sort')
   const withActual = contrib.filter((o) => o.weekly_actual !== null)
   if (withActual.length) {
     const wps = await listIn<Period>('periods', 'id', withActual.map((o) => o.period_id), 'start_date')
     for (const o of withActual) {
       const wp = wps.find((p) => p.id === o.period_id)
-      if (wp) push(out, o.contributes_kr_id!, { date: addDays(wp.start_date, 6), value: Number(o.weekly_actual), source: 'tuần ' + wp.start_date })
+      if (wp) push(out, o.contributes_kr_id!, { date: contribDate(addDays(wp.start_date, 6), endOf(o.contributes_kr_id!)), value: Number(o.weekly_actual), source: 'tuần ' + wp.start_date })
     }
   }
   const affKrs = krs.filter((k) => k.aff_metric)
   if (affKrs.length) {
-    const [data, ps] = await Promise.all([loadAffData(), listIn<Period>('periods', 'id', [...new Set(affKrs.map((k) => k.period_id))], 'start_date')])
+    const data = await loadAffData()
     for (const k of affKrs) {
-      const p = ps.find((x) => x.id === k.period_id)
+      if (!metricReady(k.aff_metric!, data)) {
+        out.delete(k.id)
+        continue
+      }
+      const p = periods.find((x) => x.id === k.period_id)
       if (!p) continue
       const end = k.deadline ?? longEnd(p.kind as LongKind, p.start_date, p.end_date)
-      for (const x of metricSeries(k.aff_metric!, data, k.aff_model)) if (x.date >= p.start_date && x.date <= end) push(out, k.id, { date: x.date, value: x.value, source: 'Sổ dự án' })
+      for (const x of metricSeries(k.aff_metric!, data, k.aff_model)) if (x.date >= p.start_date && x.date <= end) push(out, k.id, { date: x.date, value: x.value, source: k.aff_metric === 'search' ? 'bộ đếm search' : data.source === 'research' ? 'Research + Ads-Hub' : 'Sổ dự án' })
     }
   }
   const seriesIds = krs.map((k) => k.series_id).filter(Boolean) as string[]
@@ -112,7 +139,7 @@ export function summarize(kind: LongKind, period: Period | null, start: string, 
     objs: objs
       .filter((o) => o.area)
       .map((o) => {
-        const ks = krs.filter((k) => k.objective_id === o.id && k.status !== 'stopped').map((kr) => ({ kr, st: krStat(kr, entries.get(kr.id) ?? [], start, end, todayIso, s, cps) }))
+        const ks = krs.filter((k) => k.objective_id === o.id && k.status !== 'stopped').map((kr) => ({ kr, st: krStat(entries.has(kr.id) ? kr : { ...kr, baseline: null }, entries.get(kr.id) ?? [], start, end, todayIso, s, cps) }))
         return { o, krs: ks, pct: avg(ks.map((x) => x.st.pct)), status: avg(ks.map((x) => x.st.status)) }
       }),
   }

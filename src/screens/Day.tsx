@@ -8,6 +8,7 @@ import { FocusBand, Step, UpperBand, type Upper } from '../components/ui'
 import { statusColor as statusColorN } from '../lib/numeric'
 import { useApp, useMainObjective, usePeriod, useRows } from '../lib/ctx'
 import { errMsg, eventsBetween, findPeriods, listBy, listIn, objectivesOf, seriesActiveOn, update } from '../lib/db'
+import { loadKas } from '../lib/kas'
 import { AREA_NAME, loadLongSummary } from '../lib/long'
 import { ExportButtons } from '../components/ExportButtons'
 import { addDays, fmtDM, fmtDMY, mondayOf, today } from '../lib/dates'
@@ -22,7 +23,7 @@ import { PeriodNav } from './PeriodNav'
 
 
 export default function Day({ date, setDate, mode }: { date: string; setDate: (d: string) => void; mode: 'today' | 'plan' }) {
-  const { settings: s, toast, go } = useApp()
+  const { settings: s, toast, go, sync } = useApp()
   const { p, patch, patchKaizen } = usePeriod('day', date)
   const pid = p?.id ?? ''
   const { o, patch: patchO } = useMainObjective(pid)
@@ -32,12 +33,13 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
   const obs = useRows<Observation>('observations', pid, () => (pid ? listBy('observations', 'period_id', pid) : none()))
   const krs = useRows<KR>('key_results', pid, () => (pid ? listBy('key_results', 'period_id', pid) : none()))
   const krIds = krs.rows.map((k) => k.id).join(',')
-  const kas = useRows<KA>('key_actions', krIds, () => (krIds ? listIn('key_actions', 'kr_id', krIds.split(',')) : none()))
+  const kas = useRows<KA>('key_actions', krIds, () => (krIds ? loadKas(krIds.split(',')) : none()))
   const acts = useRows<NextAction>('next_actions', pid, () => (pid ? listBy('next_actions', 'period_id', pid) : none()))
 
   const [now, setNow] = useState(() => new Date())
   const [tab, setTabRaw] = useState<DayTab>(() => defaultTab(date, today(), new Date(), s))
   const picked = useRef(false)
+  const settled = useRef(false) // chỉ tự chọn tab ở lần tải đầu; lần làm mới sau không đổi tab đang mở
   const setTab = (t: DayTab) => {
     picked.current = true
     setPeek(null)
@@ -74,7 +76,7 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
         const [ms, ys] = await Promise.all([loadLongSummary('month', date, t00, s), loadLongSummary('year', date, t00, s)])
         const evs = await eventsBetween(date, date)
         const wk = wp ? await listBy<KR>('key_results', 'period_id', wp.id) : []
-        const wka = await listIn<KA>('key_actions', 'kr_id', wk.map((k) => k.id))
+        const wka = await loadKas(wk.map((k) => k.id))
         const wo = os.find((x) => x.period_id === wp?.id && !x.area)
         const wExec = execPercent(wk.map((k) => ({ pct: krPercent(k, wka.filter((a) => a.kr_id === k.id), s.weights_enabled), weight: k.weight })), s.weights_enabled)
         const up: Upper[] = [{ label: 'O tuần', title: wo?.title ?? '', pct: wo ? (oActualPercent(wo) ?? wExec) : null, go: () => go('week', date) }]
@@ -94,7 +96,7 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
           const past = await findPeriods('day', addDays(t0, -45), t0)
           const pos = await objectivesOf(past.map((x) => x.id))
           const pk = await listIn<KR>('key_results', 'period_id', past.map((x) => x.id))
-          const pa = await listIn<KA>('key_actions', 'kr_id', pk.map((x) => x.id))
+          const pa = await loadKas(pk.map((x) => x.id))
           const recs: DayRecord[] = past
             .filter((d) => d.start_date < t0)
             .map((d) => {
@@ -115,7 +117,8 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
         setStreak(st)
         setTodayKaizenDone(tk)
         setPrevConfirmed(pc)
-        if (!picked.current) setTabRaw(defaultTab(date, today(), new Date(), s, pc))
+        if (!picked.current && !settled.current) setTabRaw(defaultTab(date, today(), new Date(), s, pc))
+        settled.current = true
       } catch (e) {
         toast(errMsg(e))
       }
@@ -123,7 +126,11 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
     return () => {
       live = false
     }
-  }, [date, s, toast, go])
+  }, [date, s, toast, go, sync])
+  const kasSync = kas.reload
+  useEffect(() => {
+    if (sync) kasSync()
+  }, [sync, kasSync])
 
   if (!p || !o) return <p className="note">Đang mở ngày…</p>
 

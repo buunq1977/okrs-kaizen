@@ -8,6 +8,7 @@ import { WeekGrid } from '../components/week/WeekGrid'
 import { statusColor as statusColorN } from '../lib/numeric'
 import { useApp, useMainObjective, usePeriod, useRows } from '../lib/ctx'
 import { errMsg, eventsBetween, findPeriods, listBy, listIn, objectivesOf, seriesBetween, update } from '../lib/db'
+import { loadKas } from '../lib/kas'
 import { AREA_NAME, loadLongSummary, type LongSum } from '../lib/long'
 import { plannedAt } from '../lib/numeric'
 import { StatusPill } from '../components/long/NumericKr'
@@ -18,7 +19,8 @@ import {
 } from '../lib/okr'
 import { eventEntries, mergeSchedule, type Entry } from '../lib/schedule'
 import type { KA, KaizenData, KR, NextAction, Objective, Observation, Period, ScheduleItem, Validation } from '../lib/types'
-import { AffDayWeek, AffPulse } from '../components/aff/AffOkr'
+import { isAutoKr } from '../lib/rollup'
+import { AffDayWeek, AffPulse, AffWeekActual } from '../components/aff/AffOkr'
 import { PeriodNav } from './PeriodNav'
 
 
@@ -35,7 +37,7 @@ interface DayInfo {
 export default function Week({ date, setDate }: { date: string; setDate: (d: string) => void }) {
   const ws = mondayOf(date)
   const we = addDays(ws, 6)
-  const { settings: s, toast, go } = useApp()
+  const { settings: s, toast, go, sync } = useApp()
   const { p, patch, patchKaizen } = usePeriod('week', ws)
   const pid = p?.id ?? ''
   const { o, patch: patchO } = useMainObjective(pid)
@@ -43,7 +45,7 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
   const obs = useRows<Observation>('observations', pid, () => (pid ? listBy('observations', 'period_id', pid) : none()))
   const krs = useRows<KR>('key_results', pid, () => (pid ? listBy('key_results', 'period_id', pid) : none()))
   const krIds = krs.rows.map((k) => k.id).join(',')
-  const kas = useRows<KA>('key_actions', krIds, () => (krIds ? listIn('key_actions', 'kr_id', krIds.split(',')) : none()))
+  const kas = useRows<KA>('key_actions', krIds, () => (krIds ? loadKas(krIds.split(',')) : none()))
   const acts = useRows<NextAction>('next_actions', pid, () => (pid ? listBy('next_actions', 'period_id', pid) : none()))
   const vals = useRows<Validation>('validations', pid, () => (pid ? listBy('validations', 'period_id', pid) : none()))
 
@@ -74,7 +76,7 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
           listIn<ScheduleItem>('schedule_items', 'period_id', dps.map((x) => x.id), 'created_at'),
           seriesBetween(ws, we),
         ])
-        const das = await listIn<KA>('key_actions', 'kr_id', dks.map((x) => x.id))
+        const das = await loadKas(dks.map((x) => x.id))
         const info: DayInfo[] = [0, 1, 2, 3, 4, 5, 6].map((i) => {
           const d = addDays(ws, i)
           const period = dps.find((x) => x.start_date === d)
@@ -100,7 +102,7 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
         const weeks = weeksOfMonth(ms)
         const wps = await findPeriods('week', weeks[0], weeks[weeks.length - 1])
         const [wos, wks] = await Promise.all([objectivesOf(wps.map((x) => x.id)), listIn<KR>('key_results', 'period_id', wps.map((x) => x.id))])
-        const was = await listIn<KA>('key_actions', 'kr_id', wks.map((x) => x.id))
+        const was = await loadKas(wks.map((x) => x.id))
         const bars = weeks.map((w, i) => {
           const wp = wps.find((x) => x.start_date === w)
           const wo = wos.find((x) => x.period_id === wp?.id && !x.area)
@@ -125,7 +127,11 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
     return () => {
       live = false
     }
-  }, [ws, we, s, toast, go, tick])
+  }, [ws, we, s, toast, go, tick, sync])
+  const kasSync = kas.reload
+  useEffect(() => {
+    if (sync) kasSync()
+  }, [sync, kasSync])
 
   // KA tuần tự tick khi O ngày phục vụ đạt ngưỡng (§3.1)
   const kasReload = kas.reload
@@ -428,6 +434,9 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
             extraMeasure={
               <>
               <AffPulse level="week" start={ws} end={addDays(ws, 6)} />
+              {ckr && isAutoKr(ckr) ? (
+                <AffWeekActual kr={ckr} start={ws} end={we} />
+              ) : (
               <label className="fld inline">
                 <span>Thực tế đóng góp KR tháng</span>
                 <input
@@ -438,6 +447,7 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
                 />
                 <span className="unit">{o.weekly_target !== null ? `/ chỉ tiêu ${o.weekly_target}` : 'chưa đặt chỉ tiêu tuần'}</span>
               </label>
+              )}
               </>
             }
           />

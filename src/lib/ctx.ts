@@ -8,6 +8,8 @@ export interface AppCtx {
   setSettings: (s: Settings) => void
   toast: (msg: string) => void
   go: (screen: string, date?: string) => void
+  /** Tăng 1 mỗi lần đọc lại số từ nguồn: đưa vào danh sách phụ thuộc để màn hình tự tính lại. */
+  sync: number
 }
 export const Ctx = createContext<AppCtx | null>(null)
 export function useApp() {

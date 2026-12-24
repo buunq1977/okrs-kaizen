@@ -10,11 +10,20 @@ import { ahClient, supabase, wsClient } from './supabase'
 /** Tải dữ liệu cho OKR / Kaizen (KR tự đếm, nhịp, đo lường, chẩn đoán).
  *  Đã kết nối Research → dựng từ Research + Ads-Hub (GĐ5); chưa kết nối → Sổ nhập tay cũ. Bộ nhớ đệm 60 giây để nhiều khối trên một trang không tải lặp. */
 let cache: { at: number; p: Promise<AffData> } | null = null
+/** Số vừa nhập ở Sổ dự án: lần đọc sau lấy số mới. */
+export const dropAffCache = () => {
+  cache = null
+}
+/* Lần đọc được gần nhất của từng nguồn: mất kết nối tạm thời thì dùng tiếp số cũ và cảnh báo, không về 0. */
+let lastWs: WsData | null = null
+let lastAh: AhData | null = null
 export function loadAffData(force = false): Promise<AffData> {
   if (!force && cache && Date.now() - cache.at < 60e3) return cache.p
   const p = loadAffDataNow()
   cache = { at: Date.now(), p }
-  p.catch(() => (cache = null))
+  p.catch(() => {
+    if (cache?.p === p) cache = null
+  })
   return p
 }
 async function readCfg(): Promise<AffConfig[]> {
@@ -24,22 +33,33 @@ async function readCfg(): Promise<AffConfig[]> {
 }
 async function loadAffDataNow(): Promise<AffData> {
   const safe = <T,>(p: Promise<T[]>) => p.catch(() => [] as T[])
-  const [projects, tallies, entries, cfgs] = await Promise.all([
+  const [projects, tl, entries, cfgs] = await Promise.all([
     safe(listAll<AffProject>('aff_projects')),
-    safe(listAll<Tally>('aff_tallies', 'date')),
+    listAll<Tally>('aff_tallies', 'date').catch(() => null),
     safe(listAll<AffEntry>('aff_entries', 'date')),
     readCfg().catch(() => [] as AffConfig[]),
   ])
+  const tallies = tl ?? []
+  const warn: string[] = []
+  if (!tl) warn.push('Chưa đọc được bộ đếm search.')
+  const missing: NonNullable<AffData['missing']> = { tally: !tl }
   const cfg = cfgs[0]
   const v = v2Of(cfg ?? {})
   const costMult = adCharges(1, v.fee_pct, v.tax_pct).mult
   // dòng nối Research (ws_reg_id) chỉ giữ checklist / lý do, không phải dự án nhập tay → không đếm
-  const manual: AffData = { projects: projects.filter((p) => !p.ws_reg_id), tallies, entries, source: 'manual', costMult }
-  const ws = await loadWs().catch(() => null)
-  if (!ws?.data) return manual
+  const manual: AffData = { projects: projects.filter((p) => !p.ws_reg_id), tallies, entries, source: 'manual', costMult, missing, warn, at: Date.now() }
+  if (!wsClient) return manual // bản không cấu hình Research: dùng Sổ nhập tay
   const t0 = todayIso()
-  const ah = await loadAh(addDays(t0, -399), t0).catch(() => null)
-  const ahD = ah?.data ?? null
+  const [wsR, ahR] = await Promise.all([loadWs(), loadAh(addDays(t0, -399), t0).catch((e) => ({ data: null, error: 'Ads-Hub: ' + msgOf(e), needSql: false }))])
+  if (wsR.data) lastWs = wsR.data
+  else warn.push(dot(wsR.error ?? 'Chưa đọc được Research.') + (lastWs ? ' Đang dùng số đọc lần trước.' : ''))
+  if (ahR.data) lastAh = ahR.data
+  else warn.push(dot(ahR.error ?? 'Ads-Hub chưa có hàm okr_daily (chạy ads-hub/supabase/12_okr_read.sql).') + (lastAh ? ' Đang dùng số đọc lần trước.' : ''))
+  const ws = { data: lastWs }
+  missing.ws = !lastWs
+  missing.ah = !lastAh
+  if (!ws.data) return manual
+  const ahD = lastAh
   const th = sharedThresholds(ws.data, ahD)
   const ledger = buildLedger(ws.data, ahD)
   const base: AffConfig = cfg ?? ({ phys: {}, saas: {}, test_cap_mult: 2, win_min_orders: 3 } as unknown as AffConfig)
@@ -60,6 +80,9 @@ async function loadAffDataNow(): Promise<AffData> {
     ws: ws.data,
     ah: ahD,
     today: t0,
+    missing,
+    warn,
+    at: Date.now(),
   }
 }
 
@@ -88,6 +111,9 @@ export async function srcSignIn(k: SrcKey, email: string, password: string) {
   if (error) throw new Error(/invalid/i.test(error.message) ? `Sai email hoặc mật khẩu ${SRC[k].name}.` : error.message)
 }
 export async function srcSignOut(k: SrcKey) {
+  if (k === 'ws') lastWs = null
+  else lastAh = null
+  dropAffCache()
   await SRC[k].client?.auth.signOut()
 }
 
@@ -101,6 +127,7 @@ async function pageAll<T>(c: SupabaseClient, table: string, cols: string, order 
   }
   return out
 }
+const dot = (s: string) => s.replace(/[.\s]*$/, '.')
 const msgOf = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : String(e))
 const codeOf = (e: unknown) => (e && typeof e === 'object' && 'code' in e ? String((e as { code: unknown }).code) : '')
 

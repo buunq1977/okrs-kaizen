@@ -692,3 +692,11 @@ main.scr-guide .guide-tw table { min-width: 520px }
   .pane, .stack { gap: 10px }
   .stack { margin-top: 8px }
 }
+
+/* Dòng cập nhật số từ nguồn + tiến độ KA có chỉ tiêu */
+.syncbar { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; color: var(--ink-2); font-size: 12px }
+.syncbar .linkbtn { font-size: 12px }
+.syncbar.bad { padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn) }
+.syncbar-w { font-weight: 500 }
+.ka-n { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap }
+@media print { .syncbar { display: none } }

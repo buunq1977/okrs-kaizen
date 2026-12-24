@@ -37,6 +37,7 @@ export function OkrSummary({ o, krs, kas, pcts }: { o: Objective; krs: KR[]; kas
                 .map((a) => (
                   <li key={a.id} className={a.done ? 'done' : ''}>
                     {a.done ? '✓' : '○'} {a.title}
+                    {a.aff_target != null && a.aff_count != null && ` (${a.aff_count}/${a.aff_target})`}
                   </li>
                 ))}
             </ul>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AffConfig, AffMonth } from './affiliate'
-import { affTickChanges, dayShare, gateFromData, kpiTargets, metricSeries, metricSum, monthActuals, monthsIn, type AffData } from './affLink'
+import { affTickChanges, dayShare, gateFromData, kpiTargets, metricSeries, metricSum, metricCount, metricReady, monthActuals, monthsIn, type AffData } from './affLink'
 import type { AffProject } from './affProjects'
 
 const cfg: AffConfig = {
@@ -57,7 +57,7 @@ describe('tự tick KA', () => {
       { id: 'c', done: true, auto_ticked: false, aff_metric: 'test' as const, aff_target: 1 },
       { id: 'd', done: false, auto_ticked: false },
     ]
-    expect(affTickChanges(kas, (m) => (m === 'search' ? 3 : 0))).toEqual([
+    expect(affTickChanges(kas, (k) => (k.aff_metric === 'search' ? 3 : 0))).toEqual([
       { id: 'a', done: true, auto_ticked: true },
       { id: 'b', done: false, auto_ticked: false },
     ])
@@ -119,5 +119,22 @@ describe('bản chụp số thực tế khi chốt sổ tháng', () => {
     expect(a.money).toEqual({ cost: 100, received: 150 })
     expect(a.source).toBe('research')
     expect(a.flags!.stop).toBe(1)
+  })
+})
+
+describe('mất kết nối nguồn', () => {
+  const d: AffData = { projects: [], tallies: [{ id: 't', date: '2026-12-02', kind: 'search', model: 'phys', count: 5 }], entries: [], missing: { ws: true } }
+  it('chỉ số của nguồn mất kết nối là null, không phải 0; search vẫn đếm', () => {
+    expect(metricCount('test', d, '2026-12-01', '2026-12-31')).toBeNull()
+    expect(metricCount('search', d, '2026-12-01', '2026-12-31')).toBe(5)
+  })
+  it('mất Ads-Hub chỉ ảnh hưởng lợi nhuận và đủ điều kiện scale', () => {
+    const a = { ...d, missing: { ah: true } }
+    expect(metricReady('test', a)).toBe(true)
+    expect(metricReady('profit', a)).toBe(false)
+    expect(metricReady('scale_ready', a)).toBe(false)
+  })
+  it('không bỏ tick KA khi chưa đọc được số', () => {
+    expect(affTickChanges([{ id: 'a', done: true, auto_ticked: true, aff_metric: 'test' as const, aff_target: 2 }], () => null)).toEqual([])
   })
 })

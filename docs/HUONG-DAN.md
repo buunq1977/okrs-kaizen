@@ -12,6 +12,7 @@ App lập mục tiêu từ **Tầm nhìn → Năm → Quý → Tháng → Tuần
 - Đăng nhập bằng email + mật khẩu. Đổi mật khẩu ở **Cài đặt → Tài khoản & sao lưu**.
 - Thanh trên: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng · Quý · Năm**. Màn khác nằm trong menu **Thêm**.
 - **← Workspace** về trang Workspace. **Đăng xuất** ở cạnh đó.
+- Dòng **Cập nhật lúc…**: app tự đọc lại số từ Research / Ads-Hub khi mở, khi quay lại app và mỗi 5 phút. Muốn có ngay thì bấm **Làm mới**. Dòng này chuyển vàng khi mất kết nối nguồn.
 - Mọi ô **lưu tự động** khi gõ xong và bấm ra ngoài. Tab Kaizen của Tuần/Tháng/Quý có thêm nút **Lưu** để chắc chắn.
 - **Cài như app trên điện thoại + thông báo nhắc giờ:** xem mục 1.2.
 
@@ -75,7 +76,7 @@ Trang có 3 tab ghi rõ ngày: **Kaizen hôm trước · OKR hôm nay · Kaizen 
 3. **2. Phân tích**: tô đậm việc giải quyết được trong ngày.
 4. **3. Nguyên nhân lõi**: Tham · Sân · Si cho từng việc tô đậm.
 5. **Tiêu điểm (O)**: 1 câu + số đo, bấm **Kiểm tra tiêu điểm** (6 tiêu chí), chọn KR/KA tuần mà O phục vụ.
-6. **KR và KA**: 3 KR (tối đa 4), mỗi KR có danh sách KA để tick. Khối **Affiliate hôm nay** → **Lấy chỉ tiêu từ mô hình Affiliate** tạo 1 KR với KA Search / Đăng ký / Lên camp test, tự tick khi đếm đủ.
+6. **KR và KA**: 3 KR (tối đa 4), mỗi KR có danh sách KA để tick. Khối **Affiliate hôm nay** → **Lấy chỉ tiêu từ mô hình Affiliate** tạo 1 KR với KA Search / Đăng ký / Lên camp test: hiện số đã làm / chỉ tiêu (VD 1 / 2 = 50%, tính luôn vào % KR), tự tick khi đếm đủ.
 7. **Chốt**: đủ điều kiện thì nút Chốt bật; thiếu vẫn chốt được nếu ghi lý do.
 
 Sau 08:00 OKR tự khoá; sửa phải ghi lý do.
@@ -93,7 +94,7 @@ Bấm **Xác nhận** trước 22:00 (cần nhật ký hoặc đánh giá + ≥ 
 ## 4. Tuần
 
 - **OKR tuần**: cùng các bước như Ngày; lưới lịch T2 → CN; O tuần ghi đóng góp vào KR tháng nào và chỉ tiêu tuần (gợi ý sẵn); **Kiểm chứng 3 chiều** (trên xuống, chéo, dưới lên). Dải trên cùng có % O tháng, % O năm và chart tuần.
-- **Kaizen tuần**: tổng hợp từ các ngày (từ khoá đỏ lặp lại nhiều nhất, bài học trùng), thực tế đóng góp KR tháng, hành động chuyển sang tuần sau. Bấm **Lưu** khi xong.
+- **Kaizen tuần**: tổng hợp từ các ngày (từ khoá đỏ lặp lại nhiều nhất, bài học trùng), thực tế đóng góp KR tháng (KR tự đếm thì app hiện số, không cần nhập), hành động chuyển sang tuần sau. Bấm **Lưu** khi xong.
 - **Mức tập trung x/7**: số ngày O ngày phục vụ O tuần (chỉ để xem).
 
 ---
@@ -102,6 +103,7 @@ Bấm **Xác nhận** trước 22:00 (cần nhật ký hoặc đánh giá + ≥ 
 
 - **OKR**: Quan sát → Phân tích → Nguyên nhân lõi → **3 O** (Công việc/Tài chính · Mối quan hệ · Thân–Tâm–Trí) → KR số dạng **Từ → Đến, Hạn, Nguồn đo**. KR Công việc/Tài chính của Tháng có chỉ số dẫn trước và kế hoạch cộng dồn theo tuần.
 - Khối **Mô hình Affiliate gợi ý** trong O Công việc/Tài chính → **Tạo N KR tự đếm** (Lên camp test, Search, Đăng ký, Camp thắng, Dự án đủ điều kiện scale, Lợi nhuận đã nhận). KR này tự đếm, không nhập tay.
+- **KR nhập tay cộng lên cấp trên**: chọn KR cha ở ô "Phân kỳ của KR quý/năm" và để **cùng đơn vị**, thì ghi số ở KR tháng là KR quý, KR năm tự tăng. Tháng nào đã có số từ KR con thì số ghi thẳng ở KR cha trong tháng đó không tính.
 - **Sự kiện & mốc quan trọng**: tự hiện xuống lịch Tuần/Ngày. **Dự án trọng tâm** (Quý, Kỳ khởi động).
 - **Kaizen số liệu** (5 bước): Số liệu → Chẩn đoán (4 nhóm nguyên nhân) → Quyết định (Giữ · Tăng nỗ lực · Cắt phạm vi · Đổi cách làm · Dừng) → Bài học có số → Điều chỉnh. Khối **Chẩn đoán phễu Affiliate** chỉ khâu nghẽn; nút **Ghi thành bài học có số**.
 - **Điều chỉnh kế hoạch** có luật: thêm/nâng tự do trong trần KR; hạ đích ≤ 1 lần/KR/quý và không hạ khi nguyên nhân là "làm chưa đủ"; dừng ≤ 1 lần/quý; sửa ngoài buổi rà chờ 48 giờ. **Kế hoạch năm chỉ sửa ở Quý.**
@@ -159,7 +161,7 @@ Chỉ cấu hình trang và hệ thống: Trang Ngày (số KR, khung giờ, l�
 
 | Thấy gì | Làm gì |
 |---|---|
-| "Chưa đọc được Research / Ads-Hub" | Mô hình thu nhập → Kết nối nguồn số → đăng nhập lại |
+| Dòng cập nhật màu vàng, hoặc KR tự đếm hiện "–" | Mô hình thu nhập → Kết nối nguồn số → đăng nhập lại |
 | Không sửa được hệ số hay bảng phân bổ | Đã qua 3 ngày đầu tháng; chờ buổi rà đầu tháng sau |
 | OKR ngày bị khoá | Đã qua 08:00; sửa phải ghi lý do |
 | Không thêm được KR/KA mới | Đỏ nhiều ngày liền chưa viết bài học: viết bài học ở Kaizen |

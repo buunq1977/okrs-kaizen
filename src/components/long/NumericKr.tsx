@@ -28,6 +28,8 @@ export function NumericKr(props: {
   locked: boolean
   checkpoints: string[]
   entries: { date: string; value: number; source: string }[]
+  /** Số lần ghi thẳng ở KR này không tính, vì tháng đó đã có số từ KR con. */
+  skipped?: number
   parents: { kr: KR; label: string }[]
   series: ScheduleSeries[]
   onPatch: (p: Partial<KR>) => void
@@ -35,7 +37,7 @@ export function NumericKr(props: {
   onAdjust: () => void
   onDelete: () => void
 }) {
-  const { kr, st, kind, area, end, locked, checkpoints, entries, parents, series, onPatch, onAddActual, onAdjust, onDelete } = props
+  const { kr, st, kind, area, end, locked, checkpoints, entries, skipped = 0, parents, series, onPatch, onAddActual, onAdjust, onDelete } = props
   const { settings: s } = useApp()
   const [act, setAct] = useState({ date: today() < end ? today() : end, value: '', note: '' })
   const [showLog, setShowLog] = useState(false)
@@ -116,7 +118,7 @@ export function NumericKr(props: {
 
       {kr.aff_metric ? (
         <p className="note">
-          Tự đếm từ Sổ dự án ({entries.length} lần ghi).{' '}
+          Tự đếm từ {kr.aff_metric === 'search' ? 'bộ đếm search' : 'Research + Ads-Hub'} ({entries.length} lần ghi).{' '}
           <button className="linkbtn" onClick={() => setShowLog(!showLog)}>
             Xem
           </button>
@@ -140,6 +142,11 @@ export function NumericKr(props: {
           {entries.length} lần ghi
         </button>
       </div>
+      )}
+      {!kr.aff_metric && entries.some((e) => e.source.startsWith('KR con')) && (
+        <p className="note">
+          Có số tự cộng từ KR con (cùng đơn vị).{skipped > 0 && ` ${skipped} lần ghi thẳng ở đây không tính vì tháng đó đã có số từ KR con.`}
+        </p>
       )}
       {showLog && (
         <ul className="log">

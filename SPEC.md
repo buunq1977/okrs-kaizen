@@ -67,9 +67,9 @@ TẦM NHÌN (3–10 năm)   mục tiêu theo năm + điều kiện kiểm tra
 | Liên kết | Cách làm | Bắt buộc? |
 |---|---|---|
 | **Ngày → Tuần** | O ngày chọn **"phục vụ"** 1 KR hoặc 1 KA của tuần (chọn từ danh sách). Gắn vào KA thì KA tuần **tự tick** khi % O ngày đạt ngưỡng đạt (mặc định 80%), sửa tay được. | Khuyến nghị. Hiện **Mức tập trung x/7**, không cảnh báo đỏ. |
-| **Tuần → Tháng** | O tuần ghi: **đóng góp vào KR tháng nào** + **chỉ tiêu tuần** (gợi ý sẵn từ kế hoạch cộng dồn/nhịp độ). Kaizen tuần ghi **thực tế tuần**, cộng vào KR tháng nếu bật liên kết. | Khuyến nghị. |
+| **Tuần → Tháng** | O tuần ghi: **đóng góp vào KR tháng nào** + **chỉ tiêu tuần** (gợi ý sẵn từ kế hoạch cộng dồn/nhịp độ). Kaizen tuần ghi **thực tế tuần**, cộng vào KR tháng nếu bật liên kết. **KR tự đếm** (từ Research / Ads-Hub, hoặc từ lịch lặp lại) không cộng thêm số này, để không đếm trùng. Tuần cắt ngang 2 tháng: ghi vào ngày cuối của tháng chứa tuần đó. | Khuyến nghị. |
 | **Lịch lặp lại → KR tháng** | Mục lặp lại (VD "Chạy bộ 5km") gắn 1 KR tháng (thường MQH/TTT). Mỗi lần Check ở Ngày cộng giá trị (mặc định +1) vào thực tế KR. | Tuỳ chọn. |
-| **Tháng → Quý → Năm → Tầm nhìn** | KR tháng là phân kỳ của KR quý, KR quý là mốc của KR năm (`parent_kr_id`). % tính từ số thực tế, **không lấy trung bình từ cấp dưới**. | Khi lập Tháng, KR CV/TC nên có cha là KR quý. |
+| **Tháng → Quý → Năm → Tầm nhìn** | KR tháng là phân kỳ của KR quý, KR quý là mốc của KR năm (`parent_kr_id`). % tính từ số thực tế, **không lấy trung bình từ cấp dưới**. KR cha **nhập tay** tự cộng số thực tế từ KR con đã gắn, nếu **cùng đơn vị**; tháng nào đã có số từ KR con thì không tính số ghi thẳng ở KR cha trong tháng đó. | Khi lập Tháng, KR CV/TC nên có cha là KR quý. |
 
 - **Tuần thuộc tháng** theo ngày thứ Năm của tuần (chuẩn ISO). **[Mặc định]**
 - Không có quy tắc 60%, không có cờ "KR liên quan O" ở Ngày.
@@ -251,7 +251,8 @@ Nguồn thu đang có mô hình trong app: **Affiliate Global** (Google Ads Sear
 
 ### 9.1 Nguồn số
 - **Mỗi con số một nguồn.** Đầu vào (dự án đã chọn, đăng ký, duyệt link, từ chối, lên camp test) đọc từ app **Research**; kết quả (chi phí, click, đơn, hoa hồng chờ / đã duyệt / đã trả / bị huỷ) đọc từ app **Ads-Hub**. Tỷ giá, maxtest, ngưỡng ROAS, Click/Sale theo bậc CPC lấy từ Research; số đơn tối thiểu để là Winner lấy từ Ads-Hub.
-- OKR chỉ đọc hai app đó, không ghi sang. Mất kết nối thì báo "chưa đọc được", không dùng số 0.
+- OKR chỉ đọc hai app đó, không ghi sang. Mất kết nối thì báo "chưa đọc được", không dùng số 0: hiện "–", hoặc dùng số đọc được gần nhất kèm cảnh báo; không bỏ tick KA.
+- Khi app đang mở, số được đọc lại lúc mở app, lúc quay lại app và mỗi 5 phút **[Mặc định]**; có dòng "Cập nhật lúc…" và nút **Làm mới**.
 - OKR tự giữ: bộ đếm search + lý do loại, O năm, phân bổ tháng, hệ số mô hình, phí, quỹ, cổng.
 
 ### 9.2 Mục tiêu và mô hình
@@ -283,7 +284,8 @@ Cổng tính từ số thật, không nhập tay. **0** chưa có dự án đủ
 
 | Chỉ số | Công thức |
 |---|---|
-| % KR | KA đã tick / tổng KA. Chỉnh tay được, bắt buộc ghi lý do |
+| % KA | Đã tick = 100. KA có chỉ tiêu tự đếm: số đếm / chỉ tiêu (1/2 = 50%), đủ thì tự tick. KA khác chưa tick = 0 |
+| % KR | Trung bình % các KA. Chỉnh tay được, bắt buộc ghi lý do |
 | % thực thi O | Trung bình % các KR (trọng số tuỳ chọn) |
 | % O thực tế | Từ Kaizen bước 1 |
 | % tuần | Trung bình % các KR tuần. KA tuần có thể tự tick từ O ngày (§3.1) |
@@ -508,3 +510,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0 | 19/11/2026 | Toàn bộ | Bản gốc. Gộp spec v3 (04/11) + C21 (10/11, giờ chốt Ngày) + mô hình Affiliate Global 2 (§9 viết lại, bỏ phễu tự cấu hình) + màn hình đã xây (§14) + dữ liệu thật (§16). Xoá spec v0.1, v1, v2 khỏi repo (còn trong lịch sử git). |
 | v0.1 | 19/11/2026 | §9.2 | Bỏ mức ngân sách $200 của mô hình cũ. Sàn ngân sách test = nhịp 60 test × maxtest; ngân sách tháng sau = max(sàn, 50% lợi nhuận đã nhận); vốn ngoài bù phần thiếu, app tính vốn cần bù theo tháng. Dự báo hiện đầu vào và trần sức người. Giữ mức tối thiểu $16.000. Lý do: dự báo đang chạy trên $200 (≈ 18 test) lệch với Cổng 0 = 60 test. |
 | v0.2 | 24/11/2026 | §13, §15 | Thêm thông báo đẩy nhắc giờ (Kaizen ngày ×2, chốt OKR sáng, rà tuần, rà tháng/quý) qua Worker Cloudflare `okrs-push` mỗi 5 phút; app cài được như PWA. Bỏ câu "web app tĩnh không gửi được thông báo khi đang tắt". Migration 016. |
+| v0.3 | 24/12/2026 | §3.1, §9.1, §10.1 | KR tự đếm không cộng thêm thực tế tuần nhập tay (sửa lỗi đếm trùng); tuần cắt ngang 2 tháng ghi vào ngày cuối tháng; KR nhập tay cộng lên KR cha Tháng → Quý → Năm khi cùng đơn vị; KA có chỉ tiêu tính % theo phần đã làm; app tự đọc lại số mỗi 5 phút, mất kết nối hiện "–" thay cho 0. Không có migration. |

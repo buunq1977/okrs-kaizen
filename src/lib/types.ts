@@ -199,6 +199,7 @@ export interface KA {
   sort: number
   aff_metric?: AffMetric | null
   aff_target?: number | null
+  aff_count?: number | null // số đếm được từ nguồn (tính lúc đọc, không lưu DB); null = chưa đọc được
 }
 
 export interface Validation {

@@ -222,6 +222,11 @@ export function KrBlocks(props: { periodId: string; objectiveId: string; krs: Ro
                   <div key={a.id} className={'ka ' + (a.done ? 'done' : '')}>
                     <input type="checkbox" checked={a.done} aria-label="Xong" onChange={() => kas.patch(a.id, { done: !a.done })} />
                     <Txt value={a.title} onSave={(v) => v.trim() && kas.patch(a.id, { title: v.trim() })} disabled={!editable} label="KA" />
+                    {a.aff_target != null && a.aff_metric && (
+                      <span className="ka-n" title="Số đếm được / chỉ tiêu, tự cập nhật từ nguồn">
+                        {a.aff_count ?? '–'} / {a.aff_target}
+                      </span>
+                    )}
                     {a.from_action_id && <span className="tag kz">Kaizen</span>}
                     {s.weights_enabled && (
                       <Txt className="num" type="number" value={a.weight === null ? '' : String(a.weight)} onSave={(v) => kas.patch(a.id, { weight: (toNum(v) ?? 0) > 0 ? toNum(v) : null })} disabled={!editable} placeholder="1" label="Trọng số" />

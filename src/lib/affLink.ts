@@ -31,7 +31,19 @@ export interface AffData {
   ws?: WsData | null
   ah?: AhData | null
   today?: string
+  /* Lỗi đang chặn việc đọc nguồn (không có cả số cũ để dùng) → chỉ số của nguồn đó là "chưa đọc được", không phải 0. */
+  missing?: { tally?: boolean; ws?: boolean; ah?: boolean }
+  warn?: string[] // thông báo mất kết nối để hiện cho người dùng (có thể vẫn đang dùng số cũ)
+  at?: number // thời điểm đọc (ms)
 }
+/** Chỉ số có đọc được không. Lợi nhuận và "đủ điều kiện scale" cần cả Research lẫn Ads-Hub (SPEC §9.1). */
+export function metricReady(metric: AffMetric, d: AffData): boolean {
+  const m = d.missing ?? {}
+  if (metric === 'search') return !m.tally
+  return !m.ws && !((metric === 'profit' || metric === 'scale_ready') && m.ah)
+}
+/** Tổng chỉ số trong [from, to]; null khi chưa đọc được nguồn. */
+export const metricCount = (metric: AffMetric, d: AffData, from: string, to: string, model?: Model | null): number | null => (metricReady(metric, d) ? metricSum(metric, d, from, to, model) : null)
 /** Cổng bằng chứng từ dữ liệu đã tải; null khi chưa có số Research + Ads-Hub (dùng chỉ tiêu theo mô hình như cũ). */
 export function gateFromData(d: AffData | null, cfg: AffConfig): GateInfo | null {
   if (!d || d.source !== 'research' || !d.flags) return null
@@ -133,12 +145,14 @@ export function kpiTargets(level: Level, start: string, end: string, rows: AffMo
     profit: t.profit && t.profit > 0 ? t.profit : null,
   }
 }
-/** Tự tick KA: đạt khi số đếm ≥ chỉ tiêu; chỉ bỏ tick những KA do app tự tick. */
-export function affTickChanges(kas: { id: string; done: boolean; auto_ticked: boolean; aff_metric?: AffMetric | null; aff_target?: number | null }[], count: (m: AffMetric) => number) {
+/** Tự tick KA: đạt khi số đếm ≥ chỉ tiêu; chỉ bỏ tick những KA do app tự tick. Chưa đọc được số (null) thì không đổi gì. */
+export function affTickChanges<K extends { id: string; done: boolean; auto_ticked: boolean; aff_metric?: AffMetric | null; aff_target?: number | null }>(kas: K[], count: (k: K) => number | null) {
   const out: { id: string; done: boolean; auto_ticked: boolean }[] = []
   for (const k of kas) {
     if (!k.aff_metric || k.aff_target === null || k.aff_target === undefined) continue
-    const reach = count(k.aff_metric) >= k.aff_target
+    const n = count(k)
+    if (n === null) continue
+    const reach = n >= k.aff_target
     if (reach && !k.done) out.push({ id: k.id, done: true, auto_ticked: true })
     else if (!reach && k.done && k.auto_ticked) out.push({ id: k.id, done: false, auto_ticked: false })
   }

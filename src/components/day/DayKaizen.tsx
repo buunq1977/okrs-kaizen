@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { AffPulse } from '../aff/AffOkr'
 import { Kaizen, OkrSummary } from './Kaizen'
 import { useApp, useMainObjective, usePeriod, useRows } from '../../lib/ctx'
-import { errMsg, eventsBetween, findPeriods, listBy, listIn, objectivesOf, seriesActiveOn } from '../../lib/db'
+import { errMsg, eventsBetween, findPeriods, listBy, objectivesOf, seriesActiveOn } from '../../lib/db'
+import { loadKas } from '../../lib/kas'
 import { fmtDM, fmtDMY, today } from '../../lib/dates'
 import { execPercent, kaizenConfirm, kaizenDeadline, kaizenReady, krPercent, oActualPercent } from '../../lib/okr'
 import { eventEntries, mergeSchedule } from '../../lib/schedule'
@@ -42,7 +43,7 @@ export function ConfirmBar({ date, k, save }: { date: string; k: KaizenData; sav
 
 /** Tab Kaizen của một ngày bất kỳ (dùng cho "Kaizen ngày hôm trước"). */
 export function DayKaizenPane({ date }: { date: string }) {
-  const { settings: s } = useApp()
+  const { settings: s, sync } = useApp()
   const { p, patchKaizen } = usePeriod('day', date)
   const pid = p?.id ?? ''
   const { o, patch: patchO } = useMainObjective(pid)
@@ -51,8 +52,12 @@ export function DayKaizenPane({ date }: { date: string }) {
   const series = useRows<ScheduleSeries>('schedule_series', date, () => seriesActiveOn(date))
   const krs = useRows<KR>('key_results', pid, () => (pid ? listBy('key_results', 'period_id', pid) : none()))
   const krIds = krs.rows.map((k) => k.id).join(',')
-  const kas = useRows<KA>('key_actions', krIds, () => (krIds ? listIn('key_actions', 'kr_id', krIds.split(',')) : none()))
+  const kas = useRows<KA>('key_actions', krIds, () => (krIds ? loadKas(krIds.split(',')) : none()))
   const acts = useRows<NextAction>('next_actions', pid, () => (pid ? listBy('next_actions', 'period_id', pid) : none()))
+  const kasSync = kas.reload
+  useEffect(() => {
+    if (sync) kasSync()
+  }, [sync, kasSync])
   const [events, setEvents] = useState<EventItem[]>([])
   useEffect(() => {
     eventsBetween(date, date).then(setEvents).catch(() => setEvents([]))
@@ -104,7 +109,7 @@ export function DayPeek({ date, kind, onClose, onOpen }: { date: string; kind: '
         const [p] = await findPeriods('day', date, date)
         if (!p) return live && setB({ p: null, o: null, krs: [], kas: [], acts: [] })
         const [os, krs, acts] = await Promise.all([objectivesOf([p.id]), listBy<KR>('key_results', 'period_id', p.id), listBy<NextAction>('next_actions', 'period_id', p.id)])
-        const kas = await listIn<KA>('key_actions', 'kr_id', krs.map((k) => k.id))
+        const kas = await loadKas(krs.map((k) => k.id))
         if (live) setB({ p, o: os.find((x) => !x.area) ?? null, krs, kas, acts })
       } catch (e) {
         toast(errMsg(e))

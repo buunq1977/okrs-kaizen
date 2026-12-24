@@ -22,7 +22,7 @@ export async function exportPeriodXlsx(p: Period, title: string) {
     const ks = krs.filter((k) => k.objective_id === o.id)
     if (!ks.length) okr.push([AREA[o.area ?? ''] ?? '', o.title])
     for (const k of ks) {
-      const actual = k.baseline != null ? k.baseline + (ent.get(k.id) ?? []).reduce((a, e) => a + e.value, 0) : null
+      const actual = k.baseline != null && ent.has(k.id) ? k.baseline + (ent.get(k.id) ?? []).reduce((a, e) => a + e.value, 0) : null
       const ka = kas.filter((a) => a.kr_id === k.id)
       const base = [AREA[o.area ?? ''] ?? '', o.title, k.title, k.baseline ?? null, k.target ?? null, k.unit ?? '', k.deadline ?? '', k.source ?? '', actual]
       if (!ka.length) okr.push(base)

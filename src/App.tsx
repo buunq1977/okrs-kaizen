@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { SyncBar, useSync } from './components/SyncBar'
 import { WORKSPACE_URL } from './lib/config'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import { Ctx, type AppCtx } from './lib/ctx'
@@ -135,7 +136,9 @@ function Main({ session }: { session: Session }) {
     window.scrollTo(0, 0)
   }, [])
 
-  const ctx = useMemo<AppCtx | null>(() => (settings ? { uid, settings, setSettings, toast, go } : null), [uid, settings, toast, go])
+  const syncer = useSync()
+  const sync = syncer.tick
+  const ctx = useMemo<AppCtx | null>(() => (settings ? { uid, settings, setSettings, toast, go, sync } : null), [uid, settings, toast, go, sync])
 
   /** Đổi ngày ở trang Ngày: tự chuyển tab Hôm nay ↔ Ngày mai theo ngày đích. */
   const setDayDate = useCallback((d: string) => {
@@ -219,6 +222,7 @@ function Main({ session }: { session: Session }) {
           <p className="note">Đang tải cài đặt…</p>
         ) : (
           <Ctx.Provider value={ctx}>
+            <SyncBar s={syncer} />
             {screen === 'today' && <Day key={'d' + date} date={date} setDate={setDayDate} mode="today" />}
             {screen === 'plan' && <Day key={'p' + date} date={date} setDate={setDayDate} mode="plan" />}
             {screen === 'week' && <Week key={'w' + date} date={date} setDate={setDate} />}

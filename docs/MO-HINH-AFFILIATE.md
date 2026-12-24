@@ -154,8 +154,8 @@ Bộ đếm search theo ngày và mô hình; một chạm "loại vì…" với 
 ## 9. Nối OKR và Kaizen
 
 - **OKR Tháng / Quý / Năm / Kỳ khởi động**: khối "Mô hình Affiliate gợi ý" → **Tạo N KR tự đếm**: Lên camp test, Search, Đăng ký, Camp thắng (khi ≥ 1), Dự án đủ điều kiện scale, Lợi nhuận đã nhận (sau phí, thuế).
-- **OKR Tuần / Ngày**: khối "Affiliate tuần này / hôm nay" → **Lấy chỉ tiêu từ mô hình Affiliate**: 1 KR "Nhịp phễu Affiliate" với KA Search, Đăng ký, Lên camp test. KA tự tick khi đếm đạt số.
-- KR/KA đếm từ Research (đầu vào) khi đã kết nối; chưa kết nối thì đếm Sổ nhập tay cũ.
+- **OKR Tuần / Ngày**: khối "Affiliate tuần này / hôm nay" → **Lấy chỉ tiêu từ mô hình Affiliate**: 1 KR "Nhịp phễu Affiliate" với KA Search, Đăng ký, Lên camp test. KA hiện số đếm / chỉ tiêu, tính % theo phần đã làm, tự tick khi đếm đạt số.
+- KR/KA đếm từ Research (đầu vào) khi đã kết nối. Mất kết nối hoặc chưa đăng nhập: dùng số đọc gần nhất, không có thì hiện "–". Chỉ bản không cấu hình Research mới đếm Sổ nhập tay cũ.
 - **Kaizen Ngày / Tuần**: đo lường đầu vào so với chỉ tiêu; chi phí, click, đơn, hoa hồng chờ/đã duyệt; camp chạm ngưỡng dừng; ứng viên thắng.
 - **Kaizen Tháng / Quý / Năm**: thêm ngân sách tháng sau đề xuất, **Chẩn đoán phễu Affiliate** (khâu nghẽn, tiền test vượt maxtest, % duyệt thấp, chưa đủ mẫu đo, mùa vụ, thiếu vốn), **ROI theo trường lọc** của Research khi đủ dữ liệu, nút **Ghi thành bài học có số**. Tháng đã chốt đọc bản chụp, không đọc lại nguồn.
 

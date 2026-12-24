@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { adCharges, analyze, coeffsOf, extraNeeded, monthOf, nextBudget, paceSpend, profitAfterFees, seasonWarn, v2Of, winsLabel, type AffConfig } from '../../lib/affiliate'
 import { loadAffData } from '../../lib/affData'
-import { affTickChanges, gateFromData, kpiTargets, metricSum, METRIC_NAME, METRIC_UNIT, type AffData, type Level, type MonthActuals } from '../../lib/affLink'
+import { gateFromData, kpiTargets, metricCount, metricSum, METRIC_NAME, METRIC_UNIT, type AffData, type Level, type MonthActuals } from '../../lib/affLink'
 import { BENCH, diagnose, extraFindings } from '../../lib/affDiag'
 import { countBetween, flags, measure, totals } from '../../lib/affProjects'
 import { buildLedger, MODEL3, ROI_MIN_TOTAL, roiByField } from '../../lib/affSource'
 import { useApp } from '../../lib/ctx'
-import { errMsg, update } from '../../lib/db'
 import { addMonths, fmtDM, monthEnd, today } from '../../lib/dates'
 import { fmtNum } from '../../lib/pace'
 import type { AffMetric, KA, KaizenData, KR, Objective } from '../../lib/types'
@@ -21,6 +20,7 @@ interface Rows<T> {
 
 /** Dữ liệu Sổ dự án; tải lại khi `key` đổi. */
 function useAffData(key: string) {
+  const { sync } = useApp()
   const [data, setData] = useState<AffData | null>(null)
   useEffect(() => {
     let live = true
@@ -28,7 +28,7 @@ function useAffData(key: string) {
     return () => {
       live = false
     }
-  }, [key])
+  }, [key, sync])
   return data
 }
 
@@ -50,19 +50,8 @@ export function AffDayWeek(props: { level: 'day' | 'week'; start: string; end: s
   const affKas = kas.rows.filter((k) => k.aff_metric)
   const pace = paceOf(data, aff.cfg)
   const t = useMemo(() => (aff.cfg && (aff.months.length || pace) ? kpiTargets(level, start, end, aff.months, aff.cfg, start, aff.live, pace) : null), [aff.cfg, aff.months, level, start, end, aff.live, pace])
-  const count = useCallback((m: AffMetric) => (data ? metricSum(m, data, start, end) : 0), [data, start, end])
-
-  // Tự tick KA Affiliate theo số đếm thật
-  const kasReload = kas.reload
-  useEffect(() => {
-    if (!data || !affKas.length) return
-    const ch = affTickChanges(affKas, count)
-    if (!ch.length) return
-    Promise.all(ch.map((c) => update('key_actions', c.id, { done: c.done, auto_ticked: c.auto_ticked })))
-      .then(kasReload)
-      .catch((e) => toast(errMsg(e)))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data])
+  // null = chưa đọc được nguồn (hiện "–"). KA tự tick ngay lúc đọc: src/lib/kas.ts
+  const count = (m: AffMetric) => (data ? metricCount(m, data, start, end) : null)
 
   if (!aff.cfg) return null
   async function create() {
@@ -82,8 +71,8 @@ export function AffDayWeek(props: { level: 'day' | 'week'; start: string; end: s
       <div className="aff-q-h">
         <b>Affiliate {level === 'week' ? 'tuần này' : start === today() ? 'hôm nay' : `ngày ${fmtDM(start)}`}</b>
         {(['search', 'dang_ky', 'test'] as const).map((m) => (
-          <span key={m} className={'pace-n ' + (t && count(m) >= t[m] ? 'ok' : '')}>
-            {METRIC_NAME[m]} <b>{count(m)}</b>
+          <span key={m} className={'pace-n ' + (t && (count(m) ?? -1) >= t[m] ? 'ok' : '')}>
+            {METRIC_NAME[m]} <b>{count(m) ?? '–'}</b>
             {t ? ` / ${t[m]}` : ''}
           </span>
         ))}
@@ -197,7 +186,7 @@ export function AffPulse({ level, start, end }: { level: 'day' | 'week' | 'month
   const noCost = level === 'day' && !fromRs ? testing.filter((p) => !(byP.get(p.id) ?? []).some((e) => e.date === start)).length : 0
   // Kaizen tháng đã chốt sổ: đọc bản chụp số thực tế (không đổi theo dữ liệu Ads-Hub về sau)
   const snap = level === 'month' ? (aff.months.find((x) => x.month === start && x.actuals)?.actuals as MonthActuals | undefined) : undefined
-  const sum = (m: AffMetric) => (snap && m in snap.counts ? snap.counts[m as keyof MonthActuals['counts']] : metricSum(m, data, start, end))
+  const sum = (m: AffMetric) => (snap && m in snap.counts ? snap.counts[m as keyof MonthActuals['counts']] : metricCount(m, data, start, end))
   const profit = sum('profit')
   const isLong = level !== 'day' && level !== 'week'
   const rows: [AffMetric, number | null][] = [
@@ -226,14 +215,14 @@ export function AffPulse({ level, start, end }: { level: 'day' | 'week' | 'month
         {rows.map(([m, v]) => {
           const n = sum(m)
           return (
-            <span key={m} className={'pace-n ' + (v === null || n >= v ? 'ok' : '')}>
-              {METRIC_NAME[m]} <b>{n}</b>
+            <span key={m} className={'pace-n ' + (n !== null && (v === null || n >= v) ? 'ok' : '')}>
+              {METRIC_NAME[m]} <b>{n ?? '–'}</b>
               {v !== null ? ` / ${m === 'win' ? winsLabel(v) : v}` : ''}
             </span>
           )
         })}
-        <span className={'pace-n ' + (profit >= 0 ? 'ok' : '')}>
-          Lợi nhuận đã nhận <b>{usd(profit)}</b>
+        <span className={'pace-n ' + (profit !== null && profit >= 0 ? 'ok' : '')}>
+          Lợi nhuận đã nhận <b>{profit === null ? '–' : usd(profit)}</b>
         </span>
       </div>
       <ul className="alerts">
@@ -250,6 +239,17 @@ export function AffPulse({ level, start, end }: { level: 'day' | 'week' | 'month
         )}
       </ul>
     </div>
+  )
+}
+
+/** Kaizen tuần, khi O tuần góp vào KR tự đếm: chỉ hiện số của tuần, không cho nhập (tránh đếm trùng). */
+export function AffWeekActual({ kr, start, end }: { kr: KR; start: string; end: string }) {
+  const data = useAffData('wk' + start)
+  const n = kr.aff_metric && data ? metricCount(kr.aff_metric, data, start, end, kr.aff_model) : null
+  return (
+    <p className="note">
+      Đóng góp KR tháng: <b>{kr.title}</b> tự đếm{kr.aff_metric ? <>, tuần này <b>{n === null ? '–' : fmtNum(Math.round(n * 10) / 10)}</b> {kr.unit}</> : ' từ lịch lặp lại'}. Không cần nhập tay.
+    </p>
   )
 }
 

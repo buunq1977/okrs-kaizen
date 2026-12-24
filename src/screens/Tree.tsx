@@ -3,6 +3,7 @@ import { StatusPill } from '../components/long/NumericKr'
 import { PctPill } from '../components/ui'
 import { useApp } from '../lib/ctx'
 import { errMsg, findPeriods, listAll, listIn, objectivesOf } from '../lib/db'
+import { loadKas } from '../lib/kas'
 import { addDays, DOW, fmtDM, fmtMonth, isoDow, mondayOf, monthEnd, monthStart, today, weeksOfMonth } from '../lib/dates'
 import { AREA_NAME, loadLongSummary, type LongSum } from '../lib/long'
 import { dayScore, execPercent, krPercent, oActualPercent } from '../lib/okr'
@@ -18,7 +19,7 @@ interface Node {
 
 /** Cây liên kết (§14.8): Tầm nhìn → Năm → Quý → Tháng → Tuần → Ngày → KR → KA, màu theo tình trạng. */
 export default function Tree() {
-  const { settings: s, toast, go } = useApp()
+  const { settings: s, toast, go, sync } = useApp()
   const t0 = today()
   const [vision, setVision] = useState<VisionItem[]>([])
   const [longs, setLongs] = useState<LongSum[]>([])
@@ -34,7 +35,7 @@ export default function Tree() {
         const load = async (kind: 'week' | 'day', dates: string[]): Promise<Node[]> => {
           const ps = await findPeriods(kind, dates[0], dates[dates.length - 1])
           const [os, ks] = await Promise.all([objectivesOf(ps.map((x) => x.id)), listIn<KR>('key_results', 'period_id', ps.map((x) => x.id))])
-          const as = await listIn<KA>('key_actions', 'kr_id', ks.map((x) => x.id))
+          const as = await loadKas(ks.map((x) => x.id))
           return dates.map((d) => {
             const p = ps.find((x) => x.start_date === d)
             const o = os.find((x) => x.period_id === p?.id && !x.area)
@@ -59,7 +60,7 @@ export default function Tree() {
     return () => {
       live = false
     }
-  }, [t0, s, toast])
+  }, [t0, s, toast, sync])
 
   const lsTitle = (l: LongSum) => (l.kind === 'year' ? `Năm ${l.start.slice(0, 4)}` : l.kind === 'quarter' ? `Quý ${quarterOf(l.start)}` : fmtMonth(l.start))
   const tickNode = (n: Node, label: string, kind: 'week' | 'day') => (

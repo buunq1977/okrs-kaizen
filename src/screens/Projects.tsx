@@ -1,10 +1,11 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import AffLedger from '../components/aff/AffLedger'
 import { useAff, useLedger } from '../components/aff/useAff'
 import { Sec, Txt, toNum } from '../components/ui'
 import { analyze, ceilCount, coeffsOf, gateOf, monthOf, paceTargets, targetsFor, v2Of, winsLabel } from '../lib/affiliate'
 import { advance, bumpReject, countBetween, flags, kindOf, measure, metrics, MODEL_NAME, nextStage, OP_COLOR, OP_NAME, rejectSum, searchSum, STAGE_NAME, STAGES, totals, type AffEntry, type AffProject, type Model, type OpStatus, type Stage, type Tally } from '../lib/affProjects'
 import { MODEL3, MODEL3_NAME, monthlyMoney, wsCounts, type Model3 } from '../lib/affSource'
+import { dropAffCache } from '../lib/affData'
 import { useRows } from '../lib/ctx'
 import { listAll } from '../lib/db'
 import { addDays, fmtDM, monthEnd, mondayOf, today } from '../lib/dates'
@@ -19,6 +20,7 @@ export default function Projects() {
   const aff = useAff()
   const ps = useRows<AffProject>('aff_projects', 'all', () => listAll<AffProject>('aff_projects'))
   const es = useRows<AffEntry>('aff_entries', 'all', () => listAll<AffEntry>('aff_entries', 'date'))
+  useEffect(() => dropAffCache, []) // rời màn: các trang OKR đọc lại bộ đếm vừa bấm
   const ts = useRows<Tally>('aff_tallies', 'all', () => listAll<Tally>('aff_tallies', 'date'))
   const t0 = today()
   const [open, setOpen] = useState<string | null>(null)

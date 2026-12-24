@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { anyLocked, coeffsOf, type AffConfig, type AffMonth, type Live, effectiveBudget, needsAutoLock, snapshotV2 } from '../../lib/affiliate'
 import { loadAffData, loadAh, loadThresholds, loadWs, type SrcResult } from '../../lib/affData'
-import { monthActuals } from '../../lib/affLink'
+import { metricReady, monthActuals } from '../../lib/affLink'
 import type { AffProject } from '../../lib/affProjects'
 import { approvalByModel, buildLedger, ledgerItems, type AhData, type ApprovalStat, type LedgerItem, type Model3, type SharedThresholds, type WsData } from '../../lib/affSource'
 import { useApp } from '../../lib/ctx'
@@ -98,6 +98,7 @@ async function closePrev(ms: AffMonth[], month: string, onSaved?: (id: string, a
   if (!prev || prev.actuals) return
   try {
     const d = await loadAffData(true)
+    if (!metricReady('search', d) || !metricReady('profit', d)) return // chưa đọc đủ nguồn: không chụp số thiếu
     const a = monthActuals(d, prev.month, monthEnd(prev.month), new Date().toISOString()) as unknown as Record<string, unknown>
     await update('aff_months', prev.id, { actuals: a })
     prev.actuals = a
@@ -126,6 +127,7 @@ export interface Ledger {
 
 /** Đọc Research + Ads-Hub (400 ngày gần nhất) và tính cờ cho từng dự án đã lên camp. Dùng chung cho bảng mục tiêu và danh sách việc. */
 export function useLedger(links: Links): Ledger {
+  const { sync } = useApp()
   const aff = useAff()
   const t0 = today()
   const [ws, setWs] = useState<SrcResult<WsData> | null>(null)
@@ -140,7 +142,7 @@ export function useLedger(links: Links): Ledger {
     return () => {
       alive = false
     }
-  }, [t0])
+  }, [t0, sync])
   const cfg = aff.cfg
   const wsD = ws?.data ?? null
   const ahD = ah?.data ?? null

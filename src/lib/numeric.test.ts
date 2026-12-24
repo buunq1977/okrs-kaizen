@@ -31,6 +31,7 @@ describe('KR số (§10.2, ví dụ §18.3)', () => {
     const e = [{ date: '2026-12-03', value: 1 }, { date: '2026-12-10', value: 3 }]
     expect(actualAt(0, e, '2026-12-07')).toBe(1)
     expect(actualAt(0, e)).toBe(4)
+    expect(actualAt(0, [{ date: '2026-12-01', value: 0.1 }, { date: '2026-12-02', value: 0.2 }])).toBe(0.3)
   })
   it('kế hoạch cộng dồn nội suy tuyến tính, mốc T1=2 T2=5 T3=8 T4=10', () => {
     expect(plannedAt(plan, '2026-11-30', '2026-12-07')).toBe(2)

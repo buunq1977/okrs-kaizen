@@ -17,7 +17,8 @@ export const yearEnd = (d: string) => d.slice(0, 4) + '-12-31'
 /* ---------- KR số (§10.2) ---------- */
 /** Thực tế tuyệt đối đến ngày `upTo` (bao gồm) = điểm bắt đầu + tổng phần tăng. */
 export function actualAt(baseline: number, entries: { date: string; value: number }[], upTo?: string): number {
-  return baseline + entries.filter((e) => !upTo || e.date <= upTo).reduce((a, e) => a + e.value, 0)
+  // làm tròn 2 số lẻ: cộng nhiều khoản tiền không ra dạng 312,28000000000003
+  return Math.round((baseline + entries.filter((e) => !upTo || e.date <= upTo).reduce((a, e) => a + e.value, 0)) * 100) / 100
 }
 /** % KR số = (thực tế − bắt đầu) / (đích − bắt đầu), chặn 0–100. Đích = bắt đầu → null. */
 export function numericPercent(baseline: number | null, target: number | null, actual: number | null): number | null {

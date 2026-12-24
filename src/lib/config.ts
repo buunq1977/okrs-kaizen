@@ -5,5 +5,9 @@
 /** Trang Workspace (Research, Ads-Hub, KQKD) — nút "← Workspace". */
 export const WORKSPACE_URL = (import.meta.env.VITE_WORKSPACE_URL as string | undefined) || 'https://workspace.buunq.workers.dev'
 
+/** Tự đọc lại số từ Research / Ads-Hub khi app đang mở (phút), và khoảng nghỉ tối thiểu khi quay lại app (SPEC §9.1). */
+export const SYNC_EVERY_MIN = 5
+export const SYNC_MIN_GAP_MIN = 1
+
 /** Khoá CÔNG KHAI VAPID của Worker okrs-push (push-worker/wrangler.jsonc → VAPID_PUBLIC). Đổi khoá thì đổi cả 2 chỗ. */
 export const VAPID_PUBLIC = (import.meta.env.VITE_VAPID_PUBLIC as string | undefined) || 'BKyQbGBc_rwgpCDhT4wONWLnlcr5QI3UQkMOVfsQhJkN4aFYihHA7BQpUrhxSPey-KZx0ssnopjDdyFUhSB72Hs'
