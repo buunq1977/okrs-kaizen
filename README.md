@@ -38,6 +38,7 @@ Chạy lần lượt trong **SQL Editor**, mỗi file một lần:
 | 15 | `015_aff_reject_labels.sql` | Nhãn "loại vì…" |
 | 16 | `016_push_reminders.sql` | Thông báo đẩy nhắc giờ (máy nhận, đã gửi, hàm `push_due`) |
 | 17 | `017_feed_state.sql` | Bản tin "Từ lần xem trước" |
+| 18 | `018_aff_metrics_more.sql` | Thêm số tự đếm cho KR (Ads-Hub, Workspace KQKD) |
 
 Các file nằm trong `supabase/migrations/`. Thiếu file nào thì app hiện màn báo lỗi kèm danh sách.
 

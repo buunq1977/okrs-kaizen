@@ -105,7 +105,10 @@ Bấm **Xác nhận** trước 22:00 (cần nhật ký hoặc đánh giá + ≥ 
 
 - **OKR**: Quan sát → Phân tích → Nguyên nhân lõi → **3 O** (Công việc/Tài chính · Mối quan hệ · Thân–Tâm–Trí) → KR số dạng **Từ → Đến, Hạn, Nguồn đo**. KR Công việc/Tài chính của Tháng có chỉ số dẫn trước và kế hoạch cộng dồn theo tuần.
 - Khối **Mô hình Affiliate gợi ý** trong O Công việc/Tài chính → **Tạo N KR tự đếm** (Lên camp test, Search, Đăng ký, Camp thắng, Dự án đủ điều kiện scale, Lợi nhuận đã nhận). KR này tự đếm, không nhập tay.
-- **KR nhập tay cộng lên cấp trên**: chọn KR cha ở ô "Phân kỳ của KR quý/năm" và để **cùng đơn vị**, thì ghi số ở KR tháng là KR quý, KR năm tự tăng. Tháng nào đã có số từ KR con thì số ghi thẳng ở KR cha trong tháng đó không tính.
+- **+ Số tự đếm khác** (cùng khối): chọn số, nhập đích, bấm **Thêm KR**. Kế hoạch đã chốt thì ghi thêm lý do. App hiện sẵn số của kỳ này để anh dễ đặt đích.
+  - Từ Ads-Hub: Chi phí Ads · Số đơn · Hoa hồng đã duyệt · ROAS (tính trên cả kỳ; đầu kỳ thường thấp vì đơn chưa duyệt).
+  - Từ Workspace KQKD: Thực nhận PayPal (tiền về ví, không phải lợi nhuận) · Tiền nạp Ads gồm phí, thuế · Chi phí chung. Hai số sau là **trần chi**: giữ dưới trần tới hết kỳ là đạt, vượt là vàng hoặc đỏ.
+- **KR nhập tay cộng lên cấp trên**: chọn KR cha ở ô "Phân kỳ của KR quý/năm" và để **cùng đơn vị**, thì ghi số ở KR tháng là KR quý, KR năm tự tăng. Tháng nào đã có số từ KR con thì số ghi thẳng ở KR cha trong tháng đó không tính. KR chi phí, trần chi và ROAS không cộng lên.
 - **Sự kiện & mốc quan trọng**: tự hiện xuống lịch Tuần/Ngày. **Dự án trọng tâm** (Quý, Kỳ khởi động).
 - **Kaizen số liệu** (5 bước): Số liệu → Chẩn đoán (4 nhóm nguyên nhân) → Quyết định (Giữ · Tăng nỗ lực · Cắt phạm vi · Đổi cách làm · Dừng) → Bài học có số → Điều chỉnh. Khối **Chẩn đoán phễu Affiliate** chỉ khâu nghẽn; nút **Ghi thành bài học có số**.
 - **Điều chỉnh kế hoạch** có luật: thêm/nâng tự do trong trần KR; hạ đích ≤ 1 lần/KR/quý và không hạ khi nguyên nhân là "làm chưa đủ"; dừng ≤ 1 lần/quý; sửa ngoài buổi rà chờ 48 giờ. **Kế hoạch năm chỉ sửa ở Quý.**
@@ -141,7 +144,7 @@ Danh sách lấy từ **Research** (đăng ký đã lên camp) và số tiền t
 Mục tiêu (O năm 3 mức, tháng đạt), ngân sách, phí, vốn, cổng, nhãn loại, hệ số 3 mô hình. **Chỉ sửa trong 3 ngày đầu tháng.** Khối **Số đo được từ Sổ dự án** có nút **Dùng số đo** khi đủ mẫu. Bấm **Lưu mô hình Affiliate**.
 
 ### 7.3 Tab Kết nối nguồn số
-Đăng nhập Research và Ads-Hub, xem lần đọc cuối và ngưỡng dùng chung (tỷ giá, maxtest, ROAS, Click/Sale, số đơn Winner). Ngưỡng này sửa ở Research / Ads-Hub, không sửa ở đây.
+Đăng nhập Research (dùng chung cho số tiền ở Workspace KQKD) và Ads-Hub, xem lần đọc cuối và ngưỡng dùng chung (tỷ giá, maxtest, ROAS, Click/Sale, số đơn Winner). Ngưỡng này sửa ở Research / Ads-Hub, không sửa ở đây.
 
 ---
 
@@ -172,6 +175,7 @@ Chỉ cấu hình trang và hệ thống: Trang Ngày (số KR, khung giờ, l�
 | Không thêm được KR/KA mới | Đỏ nhiều ngày liền chưa viết bài học: viết bài học ở Kaizen |
 | Màn báo thiếu bảng / cột | Chạy file SQL còn thiếu trong Supabase (README), rồi bấm Thử lại |
 | Tổng quan báo bản tin "Từ lần xem trước" chưa bật | Chạy `017_feed_state.sql` trong Supabase SQL Editor rồi mở lại app |
+| Bấm Thêm KR báo chưa nhận loại số này | Chạy `018_aff_metrics_more.sql` trong Supabase SQL Editor rồi thử lại |
 | Sợ mất dữ liệu | Cài đặt → Tài khoản & sao lưu → tải JSON định kỳ |
 | "Không thể cài đặt ứng dụng này" | Chrome còn bản cũ: kéo trang xuống tải lại 1–2 lần. Vẫn vậy: Chrome → ⋮ → Cài đặt → Cài đặt trang web → xoá dữ liệu trang (phải đăng nhập lại) |
 | Icon có logo Chrome ở góc | Mới là lối tắt, chưa cài: xoá lối tắt, tải lại trang, bấm 📲 Cài app |

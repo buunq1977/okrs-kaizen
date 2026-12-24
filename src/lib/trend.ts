@@ -1,9 +1,10 @@
 /* Đường xu hướng của KR số: vẽ thẳng từ các lần ghi có ngày, không cần lưu số riêng mỗi ngày. Logic thuần, có test. */
 import { daysBetween } from './dates'
-import { actualAt, plannedAt } from './numeric'
+import { krKind } from './krKind'
+import { actualAt, planAt } from './numeric'
 
 type Entry = { date: string; value: number }
-type KrLike = { baseline?: number | null; target?: number | null; deadline?: string | null; cumulative_plan?: { date: string; planned: number }[] }
+type KrLike = { aff_metric?: string | null; baseline?: number | null; target?: number | null; deadline?: string | null; cumulative_plan?: { date: string; planned: number }[] }
 export interface Trend {
   start: string
   end: string
@@ -28,8 +29,8 @@ export function trendOf(kr: KrLike, entries: Entry[], start: string, end: string
   const dates = [...new Set(used.map((e) => e.date))].sort()
   if (dates.length < 2) return null
   const actual = [...new Set([start, ...dates.filter((d) => d > start), upTo])].map((date) => ({ date, value: actualAt(b, used, date) }))
-  const plan = planPoints(kr, b, t, end)
-  const pts = [...new Set([start, ...plan.map((p) => p.date).filter((d) => d > start && d < end), end])].sort().map((date) => ({ date, value: b + plannedAt(plan, start, date) }))
+  const plan = krKind(kr) === 'sum' ? planPoints(kr, b, t, end) : []
+  const pts = [...new Set([start, ...plan.map((p) => p.date).filter((d) => d > start && d < end), end])].sort().map((date) => ({ date, value: b + planAt(kr, start, end, date) }))
   const all = [b, t, ...actual.map((p) => p.value), ...pts.map((p) => p.value)]
   return { start, end, upTo, days: Math.max(1, daysBetween(start, end)), actual, plan: pts, min: Math.min(...all), max: Math.max(...all) }
 }
@@ -40,5 +41,5 @@ const planPoints = (kr: KrLike, b: number, t: number, end: string) => (kr.cumula
 export function trendAt(tr: Trend, kr: KrLike, date: string): { actual: number | null; plan: number } {
   const last = tr.actual.filter((p) => p.date <= date).pop()
   const b = kr.baseline ?? 0
-  return { actual: date > tr.upTo ? null : (last?.value ?? b), plan: Math.round((b + plannedAt(planPoints(kr, b, kr.target ?? b, tr.end), tr.start, date)) * 10) / 10 }
+  return { actual: date > tr.upTo ? null : (last?.value ?? b), plan: Math.round((b + planAt(kr, tr.start, tr.end, date)) * 10) / 10 }
 }

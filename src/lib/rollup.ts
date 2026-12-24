@@ -1,4 +1,6 @@
 /* Số thực tế của KR số: nguồn nào được tính, cộng KR con lên KR cha (SPEC §3.1). Logic thuần, có test. */
+import { rollsUp } from './krKind'
+
 export interface ActualEntry {
   date: string
   value: number
@@ -9,10 +11,10 @@ type AutoKr = { aff_metric?: string | null; series_id?: string | null }
 /** KR tự đếm (từ Research / Ads-Hub hoặc từ lịch lặp lại): không cộng thêm "Thực tế đóng góp" nhập tay ở Kaizen tuần, không cộng từ KR con. */
 export const isAutoKr = (k: AutoKr) => !!k.aff_metric || !!k.series_id
 
-/** KR con cộng được lên KR cha: cha không tự đếm và hai KR cùng đơn vị (đơn vị trống thì không cộng). */
-export function canRollUp(parent: AutoKr & { unit?: string }, child: { unit?: string }): boolean {
+/** KR con cộng được lên KR cha: cha không tự đếm và hai KR cùng đơn vị (đơn vị trống thì không cộng); KR chi phí và ROAS không cộng. */
+export function canRollUp(parent: AutoKr & { unit?: string }, child: { unit?: string; aff_metric?: string | null }): boolean {
   const u = (parent.unit ?? '').trim().toLowerCase()
-  return !isAutoKr(parent) && u !== '' && u === (child.unit ?? '').trim().toLowerCase()
+  return !isAutoKr(parent) && rollsUp(child) && u !== '' && u === (child.unit ?? '').trim().toLowerCase()
 }
 
 /** Gộp số của KR cha với số từ các KR con. Tháng nào đã có số từ KR con thì bỏ số ghi thẳng ở KR cha trong tháng đó (tránh đếm trùng). */

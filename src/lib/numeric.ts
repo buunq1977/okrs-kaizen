@@ -3,6 +3,7 @@
  * luật kích hoạt, luật điều chỉnh, cửa sổ rà. Có test trong numeric.test.ts.
  */
 import { addDays, addMonths, daysBetween, isoDow, monthEnd, monthStart, parse, iso } from './dates'
+import { krKind } from './krKind'
 import type { Settings } from './types'
 
 const clamp = (n: number, a = 0, b = 100) => Math.max(a, Math.min(b, n))
@@ -182,8 +183,19 @@ export interface KrStat {
   weekStatuses: (number | null)[]
   triggered: boolean
 }
+/** Kế hoạch (phần tăng) tại 1 ngày. ROAS và trần chi: cùng một mức suốt kỳ, không chia theo thời gian (SPEC §9.5). */
+export function planAt(
+  kr: { baseline?: number | null; target?: number | null; deadline?: string | null; cumulative_plan?: { date: string; planned: number }[]; aff_metric?: string | null },
+  start: string,
+  end: string,
+  date: string,
+): number {
+  const gain = (kr.target ?? 0) - (kr.baseline ?? 0)
+  if (krKind(kr) !== 'sum') return gain
+  return plannedAt(kr.cumulative_plan?.length ? kr.cumulative_plan : [{ date: kr.deadline || end, planned: gain }], start, date)
+}
 export function krStat(
-  kr: { baseline?: number | null; target?: number | null; deadline?: string | null; cumulative_plan?: { date: string; planned: number }[] },
+  kr: { aff_metric?: string | null; baseline?: number | null; target?: number | null; deadline?: string | null; cumulative_plan?: { date: string; planned: number }[] },
   entries: { date: string; value: number }[],
   start: string,
   end: string,
@@ -193,17 +205,22 @@ export function krStat(
 ): KrStat {
   const b = kr.baseline ?? null
   const t = kr.target ?? null
-  if (b === null || t === null) return { actual: null, pct: null, plannedGain: 0, status: null, color: 'none', weekStatuses: [], triggered: false }
-  const plan = kr.cumulative_plan?.length ? kr.cumulative_plan : [{ date: kr.deadline || end, planned: t - b }]
+  const kind = krKind(kr)
+  // ROAS khi chưa có chi phí: chưa có số, không phải 0
+  if (b === null || t === null || (kind === 'ratio' && !entries.length)) return { actual: null, pct: null, plannedGain: 0, status: null, color: 'none', weekStatuses: [], triggered: false }
   const sign = Math.sign(t - b) || 1
   const upTo = todayIso < end ? todayIso : end
   const actual = actualAt(b, entries, upTo)
-  const plannedGain = plannedAt(plan, start, upTo)
-  const status = statusPct((actual - b) * sign, plannedGain * sign)
-  const weekStatuses = checkpoints.filter((d) => d < todayIso).map((d) => statusPct((actualAt(b, entries, d) - b) * sign, plannedAt(plan, start, d) * sign))
+  const plannedGain = planAt(kr, start, end, upTo)
+  // Trần chi: còn trong trần = 100%, vượt thì trần ÷ đã chi (làm tròn xuống để vượt chút nào cũng không ra 100%)
+  const capStatus = (used: number) => (t - b <= 0 ? null : used <= t - b ? 100 : Math.floor(((t - b) / used) * 100))
+  const statusAt = (d: string) => (kind === 'cap' ? capStatus(actualAt(b, entries, d) - b) : statusPct((actualAt(b, entries, d) - b) * sign, planAt(kr, start, end, d) * sign))
+  const status = statusAt(upTo)
+  const weekStatuses = checkpoints.filter((d) => d < todayIso).map(statusAt)
   return {
     actual,
-    pct: numericPercent(b, t, actual),
+    // Trần chi: giữ được trần tới hết kỳ mới là 100%, nên % tăng theo thời gian đã qua của kỳ
+    pct: kind === 'cap' ? (status === null ? null : Math.round(clamp(((daysBetween(start, upTo) + 1) / (daysBetween(start, end) + 1)) * 100) * (status / 100))) : numericPercent(b, t, actual),
     plannedGain,
     status,
     color: statusColor(status, s),

@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { adCharges, analyze, coeffsOf, extraNeeded, monthOf, nextBudget, paceSpend, profitAfterFees, seasonWarn, v2Of, winsLabel, type AffConfig } from '../../lib/affiliate'
 import { loadAffData } from '../../lib/affData'
-import { gateFromData, kpiTargets, metricCount, metricSum, METRIC_NAME, METRIC_UNIT, type AffData, type Level, type MonthActuals } from '../../lib/affLink'
+import { AH_METRICS, FIN_METRICS, fmtRoas, gateFromData, kpiTargets, metricCount, metricReady, metricSource, metricSum, METRIC_NAME, METRIC_UNIT, type AffData, type Level, type MonthActuals } from '../../lib/affLink'
 import { BENCH, diagnose, extraFindings } from '../../lib/affDiag'
+import { errMsg, insert } from '../../lib/db'
 import { countBetween, flags, measure, totals } from '../../lib/affProjects'
 import { buildLedger, MODEL3, ROI_MIN_TOTAL, roiByField } from '../../lib/affSource'
 import { useApp } from '../../lib/ctx'
 import { addMonths, fmtDM, monthEnd, today } from '../../lib/dates'
+import { krKind } from '../../lib/krKind'
 import { fmtNum } from '../../lib/pace'
 import type { AffMetric, KA, KaizenData, KR, Objective } from '../../lib/types'
+import { toNum } from '../ui'
 import { useAff } from './useAff'
 
 const usd = (n: number) => (n < 0 ? '−$' : '$') + fmtNum(Math.round(Math.abs(n)))
@@ -97,6 +100,89 @@ export function AffDayWeek(props: { level: 'day' | 'week'; start: string; end: s
   )
 }
 
+/* ---------- Thêm KR từ số khác của Ads-Hub / Workspace KQKD (SPEC §9.5) ---------- */
+const MORE_NOTE: Partial<Record<AffMetric, string>> = {
+  ads_spend: 'Chỉ tiêu cần chi đủ. Chưa gồm phí, thuế.',
+  orders: 'Đơn chờ + đã duyệt + đã trả, theo ngày đặt đơn.',
+  comm_ok: 'Đơn đã duyệt hoặc đã trả, theo ngày đặt đơn. Chưa trừ chi phí.',
+  roas: 'Tính trên cả kỳ, không cộng dồn. Đầu kỳ thường thấp vì đơn chưa được duyệt.',
+  paypal_in: 'Tiền hoa hồng về ví PayPal theo ngày về, trước phí PayPal. Không phải lợi nhuận.',
+  topup: 'Trần chi: đạt khi hết kỳ không vượt số này. Đã trừ tiền rút về.',
+  overhead: 'Trần chi: đạt khi hết kỳ không vượt số này.',
+}
+const metricVal = (m: AffMetric, v: number) => (METRIC_UNIT[m] === '$' ? usd(v) : `${m === 'roas' ? fmtRoas(v) : fmtNum(Math.round(v * 100) / 100)} ${METRIC_UNIT[m]}`)
+function MoreKr(p: { start: string; end: string; periodId: string; o: Objective; krs: Rows<KR>; have: Set<unknown>; full: boolean; maxOpen: number; locked: boolean; data: AffData | null }) {
+  const { toast } = useApp()
+  const [reason, setReason] = useState('')
+  const [m, setM] = useState<AffMetric | ''>('')
+  const [target, setTarget] = useState('')
+  const [busy, setBusy] = useState(false)
+  const v = toNum(target)
+  const cap = !!m && krKind({ aff_metric: m }) === 'cap'
+  const now = m && p.data ? (metricReady(m, p.data) ? metricCount(m, p.data, p.start, p.end) : null) : null
+  async function add() {
+    if (!m || !v || v <= 0) return
+    if (p.locked && !reason.trim()) return toast('Kế hoạch đã chốt: ghi lý do thêm KR.')
+    setBusy(true)
+    try {
+      const kr = await p.krs.add({
+        period_id: p.periodId,
+        objective_id: p.o.id,
+        kind: 'numeric',
+        title: `${METRIC_NAME[m].replace(/ \(.*\)$/, '')} ${cap ? 'không quá ' : ''}${metricVal(m, v)}`,
+        baseline: 0,
+        target: v,
+        unit: METRIC_UNIT[m],
+        deadline: p.end,
+        source: `${metricSource(m)} (tự đếm)`,
+        aff_metric: m,
+        sort: p.krs.rows.length,
+      })
+      if (!kr) return // lỗi đã báo ở krs.add
+      if (p.locked) await insert('plan_changes', { kr_id: kr.id, period_id: p.periodId, type: 'add', reason: reason.trim(), status: 'applied', applied_at: new Date().toISOString() })
+      setReason('')
+      setM('')
+      setTarget('')
+    } catch (e) {
+      toast(errMsg(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const opts = (ms: readonly AffMetric[]) =>
+    ms.map((x) => (
+      <option key={x} value={x} disabled={p.have.has(x)}>
+        {METRIC_NAME[x]}
+        {p.have.has(x) ? ' (đã có)' : ''}
+      </option>
+    ))
+  return (
+    <>
+      <div className="addrow">
+        <select value={m} onChange={(e) => setM(e.target.value as AffMetric | '')} aria-label="Số tự đếm khác">
+          <option value="">+ Số tự đếm khác…</option>
+          <optgroup label="Ads-Hub">{opts(AH_METRICS)}</optgroup>
+          <optgroup label="Workspace KQKD">{opts(FIN_METRICS)}</optgroup>
+        </select>
+        {m && (
+          <>
+            <input className="num" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder={cap ? `Trần (${METRIC_UNIT[m]})` : `Đích (${METRIC_UNIT[m]})`} aria-label={cap ? 'Trần chi' : 'Đích'} />
+            {p.locked && <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Lý do thêm KR (kế hoạch đã chốt)" aria-label="Lý do thêm số tự đếm" />}
+            <button className="btn" disabled={busy || p.full || !v || v <= 0} onClick={add}>
+              Thêm KR
+            </button>
+          </>
+        )}
+      </div>
+      {m && (
+        <p className="note">
+          {MORE_NOTE[m]} Kỳ này đến nay: <b>{now === null ? `– (chưa đọc được ${metricSource(m)})` : m === 'roas' && now === 0 ? 'chưa có' : metricVal(m, now)}</b>.{p.full && ` Đã đủ ${p.maxOpen} KR đang mở.`}
+        </p>
+      )}
+    </>
+  )
+}
+
 /* ---------- Tháng / Quý / Năm / Khởi động: KR số tự đếm ---------- */
 export function AffLongKrs(props: { level: Level; start: string; end: string; periodId: string; o: Objective; krs: Rows<KR>; locked: boolean; openKrs: number; maxOpen: number; patchObj: (p: Partial<Objective>) => void }) {
   const { level, start, end, periodId, o, krs, locked, openKrs, maxOpen, patchObj } = props
@@ -104,7 +190,15 @@ export function AffLongKrs(props: { level: Level; start: string; end: string; pe
   const aff = useAff()
   const data = useAffData('long' + start + end)
   const pace = paceOf(data, aff.cfg)
-  if (!aff.cfg || (!aff.months.length && !pace)) return <p className="note">Chưa có bảng phân bổ Affiliate (Mô hình thu nhập → Affiliate Global) nên chưa lấy được chỉ tiêu.</p>
+  const have = new Set(krs.rows.filter((k) => k.objective_id === o.id && k.aff_metric).map((k) => k.aff_metric))
+  const more = <MoreKr locked={locked} start={start} end={end} periodId={periodId} o={o} krs={krs} have={have} full={openKrs >= maxOpen} maxOpen={maxOpen} data={data} />
+  if (!aff.cfg || (!aff.months.length && !pace))
+    return (
+      <div className="aff-q">
+        <p className="note">Chưa có bảng phân bổ Affiliate (Mô hình thu nhập → Affiliate Global) nên chưa lấy được chỉ tiêu.</p>
+        {more}
+      </div>
+    )
   const t = kpiTargets(level, start, end, aff.months, aff.cfg, start, aff.live, pace)
   const gate = gateFromData(data, aff.cfg)
   const plan: [AffMetric, number | null][] = [
@@ -116,7 +210,6 @@ export function AffLongKrs(props: { level: Level; start: string; end: string; pe
     // Cổng 0–1: KR kết quả là có dự án đủ điều kiện scale (winner đầu tiên)
     ['scale_ready', gate && gate.gate <= 1 ? Math.max(1, (data?.flags?.ready ?? 0) + (gate.gate === 1 ? 1 : 0)) : null],
   ]
-  const have = new Set(krs.rows.filter((k) => k.objective_id === o.id && k.aff_metric).map((k) => k.aff_metric))
   const todo = plan.filter(([m, v]) => v !== null && v > 0 && !have.has(m)) as [AffMetric, number][]
   const val = (m: AffMetric, v: number) => (m === 'profit' ? usd(v) : `${v} ${METRIC_UNIT[m]}`)
 
@@ -161,6 +254,7 @@ export function AffLongKrs(props: { level: Level; start: string; end: string; pe
           Đã có đủ KR Affiliate. Thực tế tự đếm từ bộ đếm search và {srcLabel(data)}.{pace ? ` Cổng 0: chỉ tiêu theo nhịp ${pace} test/tháng.` : ''}
         </p>
       )}
+      {more}
     </div>
   )
 }

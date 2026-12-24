@@ -1,8 +1,9 @@
 /* Nối OKR với Sổ dự án Affiliate: chỉ tiêu theo cấp, chuỗi số liệu theo ngày cho KR/KA tự đếm. Logic thuần. */
 import { analyze, ceilCount, gateOf, monthOf, targetsFor, type AffConfig, type AffMonth, type GateInfo, type Live } from './affiliate'
 import type { AffEntry, AffProject, Model, Stage, Tally } from './affProjects'
-import type { AhData, ApprovalStat, FlagSum, Model3, WsData } from './affSource'
+import { campModels, type AhData, type ApprovalStat, type FlagSum, type Model3, type WsData } from './affSource'
 import { addMonths, isoDow } from './dates'
+import { finSeries, type FinData, type FinMetric } from './finSource'
 import type { AffMetric } from './types'
 
 export const METRIC_NAME: Record<AffMetric, string> = {
@@ -14,8 +15,24 @@ export const METRIC_NAME: Record<AffMetric, string> = {
   win: 'Camp thắng',
   profit: 'Lợi nhuận đã nhận (sau phí, thuế)',
   scale_ready: 'Dự án đủ điều kiện scale',
+  ads_spend: 'Chi phí Ads',
+  orders: 'Số đơn (trừ đơn bị huỷ)',
+  comm_ok: 'Hoa hồng đã duyệt',
+  roas: 'ROAS thực (đã duyệt ÷ chi phí Ads)',
+  paypal_in: 'Thực nhận PayPal',
+  topup: 'Tiền nạp Ads gồm phí, thuế',
+  overhead: 'Chi phí chung',
 }
-export const METRIC_UNIT: Record<AffMetric, string> = { search: 'dự án', chon: 'dự án', dang_ky: 'dự án', duyet: 'dự án', test: 'camp', win: 'camp', profit: '$', scale_ready: 'dự án' }
+export const METRIC_UNIT: Record<AffMetric, string> = { search: 'dự án', chon: 'dự án', dang_ky: 'dự án', duyet: 'dự án', test: 'camp', win: 'camp', profit: '$', scale_ready: 'dự án', ads_spend: '$', orders: 'đơn', comm_ok: '$', roas: 'lần', paypal_in: '$', topup: '$', overhead: '$' }
+/** Số chọn thêm cho KR kỳ dài (SPEC §9.5), theo nguồn. */
+export const AH_METRICS = ['ads_spend', 'orders', 'comm_ok', 'roas'] as const
+export const FIN_METRICS = ['paypal_in', 'topup', 'overhead'] as const
+const isAh = (m: AffMetric) => (AH_METRICS as readonly string[]).includes(m)
+const isFin = (m: AffMetric): m is FinMetric => (FIN_METRICS as readonly string[]).includes(m)
+/** ROAS luôn hiện 2 số lẻ: 1,46 không được làm tròn thành 1,5. */
+export const fmtRoas = (v: number) => (Math.round(v * 100) / 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })
+/** Tên nguồn hiện cho người dùng. */
+export const metricSource = (m: AffMetric, manual = false) => (m === 'search' ? 'bộ đếm search' : isAh(m) ? 'Ads-Hub' : isFin(m) ? 'Workspace KQKD' : manual ? 'Sổ dự án' : 'Research + Ads-Hub')
 const STAGE_OF: Partial<Record<AffMetric, Stage>> = { chon: 'dat_loc', dang_ky: 'dang_ky', duyet: 'duoc_duyet', test: 'test', win: 'win' }
 
 export interface AffData {
@@ -30,6 +47,7 @@ export interface AffData {
   appr?: Record<Model3, ApprovalStat> | null
   ws?: WsData | null
   ah?: AhData | null
+  fin?: FinData | null // tiền từ Workspace KQKD; null = chưa đọc được
   today?: string
   /* Lỗi đang chặn việc đọc nguồn (không có cả số cũ để dùng) → chỉ số của nguồn đó là "chưa đọc được", không phải 0. */
   missing?: { tally?: boolean; ws?: boolean; ah?: boolean }
@@ -40,6 +58,8 @@ export interface AffData {
 export function metricReady(metric: AffMetric, d: AffData): boolean {
   const m = d.missing ?? {}
   if (metric === 'search') return !m.tally
+  if (isAh(metric)) return !!d.ah
+  if (isFin(metric)) return !!d.fin
   return !m.ws && !((metric === 'profit' || metric === 'scale_ready') && m.ah)
 }
 /** Tổng chỉ số trong [from, to]; null khi chưa đọc được nguồn. */
@@ -60,13 +80,52 @@ export function metricSeries(metric: AffMetric, d: AffData, model?: Model | null
     return d.entries.filter((e) => ok(pm.get(e.project_id) ?? 'phys')).map((e) => ({ date: e.date, value: Number(e.received) - Number(e.cost) * k }))
   }
   if (metric === 'scale_ready') return d.flags && d.today ? [{ date: d.today, value: d.flags.ready }] : []
+  if (isFin(metric)) return d.fin ? finSeries(metric, d.fin, d.ws?.settings?.usd_vnd) : []
+  if (isAh(metric)) return metric === 'roas' ? roasSeries(d, '', '9999-12-31', model) : ahSeries(metric, d, model)
   const st = STAGE_OF[metric]!
   return d.projects.filter((p) => ok(p.model) && p.dates[st]).map((p) => ({ date: p.dates[st]!, value: 1 }))
 }
-export const metricSum = (metric: AffMetric, d: AffData, from: string, to: string, model?: Model | null) =>
-  metricSeries(metric, d, model)
-    .filter((x) => x.date >= from && x.date <= to)
-    .reduce((s, x) => s + x.value, 0)
+/** Số từ Ads-Hub, kể cả đơn chưa ghép được camp. Ngày của đơn = ngày đặt. */
+function ahSeries(metric: AffMetric, d: AffData, model?: Model | null): { date: string; value: number }[] {
+  if (!d.ah) return []
+  const cm = model ? campModels(d.ah, d.ws ?? null) : null
+  const ok = (camp: string | null) => !cm || (!!camp && cm.get(camp) === model)
+  if (metric === 'ads_spend') return d.ah.spend.filter((s) => ok(s.camp)).map((s) => ({ date: s.d, value: Number(s.cost ?? 0) }))
+  const os = d.ah.orders.filter((o) => ok(o.camp))
+  if (metric === 'orders') return os.filter((o) => o.status !== 'denied').map((o) => ({ date: o.d, value: Number(o.n) }))
+  return os.filter((o) => o.status === 'approved' || o.status === 'paid').map((o) => ({ date: o.d, value: Number(o.comm) }))
+}
+/** ROAS cộng dồn từ `from`, ghi thành các bước thay đổi để tổng các bước tới ngày N = ROAS từ đầu kỳ tới ngày N.
+ *  Chưa có chi phí thì chưa có ROAS. */
+function roasSeries(d: AffData, from: string, to: string, model?: Model | null): { date: string; value: number }[] {
+  const by = new Map<string, { cost: number; got: number }>()
+  const add = (k: 'cost' | 'got', xs: { date: string; value: number }[]) => {
+    for (const x of xs) {
+      if (x.date < from || x.date > to) continue
+      const b = by.get(x.date) ?? { cost: 0, got: 0 }
+      b[k] += x.value
+      by.set(x.date, b)
+    }
+  }
+  add('cost', ahSeries('ads_spend', d, model))
+  add('got', ahSeries('comm_ok', d, model))
+  let cost = 0
+  let got = 0
+  let prev = 0
+  const out: { date: string; value: number }[] = []
+  for (const [date, b] of [...by].sort(([a], [b]) => a.localeCompare(b))) {
+    cost += b.cost
+    got += b.got
+    if (cost <= 0) continue
+    out.push({ date, value: got / cost - prev })
+    prev = got / cost
+  }
+  return out
+}
+/** Các lần ghi trong [from, to]. ROAS phải tính lại từ đầu kỳ, không cắt từ chuỗi dài. */
+export const metricEntries = (metric: AffMetric, d: AffData, from: string, to: string, model?: Model | null) =>
+  metric === 'roas' ? roasSeries(d, from, to, model) : metricSeries(metric, d, model).filter((x) => x.date >= from && x.date <= to)
+export const metricSum = (metric: AffMetric, d: AffData, from: string, to: string, model?: Model | null) => metricEntries(metric, d, from, to, model).reduce((s, x) => s + x.value, 0)
 
 /** Số thực tế của 1 tháng để lưu bản chụp khi chốt sổ (Kaizen tháng đã chốt đọc bản chụp, không đổi theo dữ liệu về sau). */
 export interface MonthActuals {

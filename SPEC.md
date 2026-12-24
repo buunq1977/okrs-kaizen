@@ -253,6 +253,7 @@ Nguồn thu đang có mô hình trong app: **Affiliate Global** (Google Ads Sear
 - **Mỗi con số một nguồn.** Đầu vào (dự án đã chọn, đăng ký, duyệt link, từ chối, lên camp test) đọc từ app **Research**; kết quả (chi phí, click, đơn, hoa hồng chờ / đã duyệt / đã trả / bị huỷ) đọc từ app **Ads-Hub**. Tỷ giá, maxtest, ngưỡng ROAS, Click/Sale theo bậc CPC lấy từ Research; số đơn tối thiểu để là Winner lấy từ Ads-Hub.
 - OKR chỉ đọc hai app đó, không ghi sang. Mất kết nối thì báo "chưa đọc được", không dùng số 0: hiện "–", hoặc dùng số đọc được gần nhất kèm cảnh báo; không bỏ tick KA.
 - Khi app đang mở, số được đọc lại lúc mở app, lúc quay lại app và mỗi 5 phút **[Mặc định]**; có dòng "Cập nhật lúc…" và nút **Làm mới**.
+- Tiền thật (thực nhận PayPal, tiền nạp gồm phí và thuế, chi phí chung) đọc từ **Workspace KQKD**, cùng đăng nhập với Research; chỉ lấy ngày, loại, số tiền, phí, thuế, loại tiền, trạng thái.
 - OKR tự giữ: bộ đếm search + lý do loại, O năm, phân bổ tháng, hệ số mô hình, phí, quỹ, cổng.
 
 ### 9.2 Mục tiêu và mô hình
@@ -276,6 +277,24 @@ Cổng tính từ số thật, không nhập tay. **0** chưa có dự án đủ
 - Cờ Sổ dự án: **nên dừng** theo luật click của Research (trần ×2 maxtest khi có lý do mở rộng); **ứng viên thắng** và **đủ điều kiện scale** (checklist); % duyệt chỉ tính đơn đã quá hạn payout.
 - Phễu tự cấu hình (spec v3 §9 cũ) đã bỏ khỏi app ngày 19/11/2026; bảng `income_models` giữ trong database. Khi có nguồn thu mới sẽ thêm mô hình riêng.
 
+### 9.5 Số tự đếm chọn thêm cho KR
+Chọn ở O Công việc/Tài chính của Tháng, Quý, Năm, Kỳ khởi động; đích tự nhập. Kế hoạch đã chốt thì phải ghi lý do như thêm KR thường (§11.5). Mọi số tiền là USD, tiền VND đổi theo tỷ giá tháng của KQKD.
+
+| Số | Nguồn | Cách tính | Loại |
+|---|---|---|---|
+| Chi phí Ads | Ads-Hub | Chi tiêu Ads, chưa gồm phí, thuế | Cộng dồn |
+| Số đơn | Ads-Hub | Chờ + đã duyệt + đã trả, theo ngày đặt | Cộng dồn |
+| Hoa hồng đã duyệt | Ads-Hub | Đã duyệt + đã trả, theo ngày đặt | Cộng dồn |
+| ROAS | Ads-Hub | Hoa hồng đã duyệt ÷ chi phí Ads từ đầu kỳ | Tỷ lệ |
+| Thực nhận PayPal | KQKD | Hoa hồng về ví theo ngày về, trước phí PayPal | Cộng dồn |
+| Tiền nạp Ads | KQKD | Nạp − rút, gồm phí và thuế, chỉ dòng hoàn thành | Trần chi |
+| Chi phí chung | KQKD | Chi − thu, không gồm phí rút tiền | Trần chi |
+
+- **Tỷ lệ**: so thẳng với đích ở mọi thời điểm. Chưa có chi phí thì hiện "–".
+- **Trần chi** **[Mặc định]**: trong trần thì tình trạng 100%, vượt thì = trần ÷ đã chi. % KR = phần thời gian đã qua của kỳ × tình trạng, nên hết kỳ còn trong trần mới là 100%.
+- Thực nhận PayPal **không phải lợi nhuận** và không trộn với "Lợi nhuận đã nhận" của mô hình (§9.2).
+- Chi phí Ads, tiền nạp, chi phí chung và ROAS không cộng lên KR cha.
+
 ---
 
 ## 10. Công thức tính
@@ -297,6 +316,7 @@ Cổng tính từ số thật, không nhập tay. **0** chưa có dự án đủ
 | % KR số | (thực tế − bắt đầu) / (đích − bắt đầu), chặn trong khoảng 0–100 |
 | Kế hoạch cộng dồn đến hôm nay | Mốc tuần đã qua + nội suy tuyến tính trong tuần hiện tại **[Mặc định]** |
 | Tình trạng | thực tế cộng dồn / kế hoạch cộng dồn đến hôm nay |
+| KR tỷ lệ (ROAS) và KR trần chi | Cách tính riêng, §9.5 |
 | % O | Trung bình % KR của O (trọng số tuỳ chọn) |
 
 - Không lấy trung bình từ % Ngày/Tuần.
@@ -460,7 +480,7 @@ Thẻ nền trắng có tiêu đề xanh, ô cần nhập tô nổi, mục cố 
 
 ## 16. Dữ liệu
 
-Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`017` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
+Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`018` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
 
 | Nhóm | Bảng |
 |---|---|
@@ -472,7 +492,7 @@ Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`017` (danh
 | Thông báo và bản tin | `push_subs`, `push_sent`, `push_keys` (§13); `feed_state` (số ở lần xem trước của bản tin, §14). Không nằm trong bản xuất / sao lưu vì không phải dữ liệu kế hoạch |
 | Giữ, không dùng | `income_models` (phễu tự cấu hình đã bỏ), các bảng của bản đầu (`visions`, `goals`, `metrics`, `krs`, `actions`, `next_actions`, `validations`) |
 
-Nguồn ngoài, chỉ đọc: Supabase **Research** (`settings`, `project_types`, `projects`, `registrations` + ngày đăng ký/duyệt/từ chối từ `workspace/supabase/09_reg_dates.sql`, `test_runs`) và Supabase **Ads-Hub** (`qa_meta`, `qa_campaigns`, `okr_daily` từ `ads-hub/supabase/12_okr_read.sql`). Đăng nhập cùng một email ở **Mô hình thu nhập → Kết nối nguồn số**.
+Nguồn ngoài, chỉ đọc: Supabase **Research** (`settings`, `project_types`, `projects`, `registrations` + ngày đăng ký/duyệt/từ chối từ `workspace/supabase/09_reg_dates.sql`, `test_runs`; tiền KQKD: `fin_fx`, `fin_wallets`, `fin_wallet_tx`, `fin_ads_topups`, `fin_expenses`) và Supabase **Ads-Hub** (`qa_meta`, `qa_campaigns`, `okr_daily` từ `ads-hub/supabase/12_okr_read.sql`). Đăng nhập cùng một email ở **Mô hình thu nhập → Kết nối nguồn số**.
 
 Thêm bảng hay cột mới: file migration mới `NNN_*.sql`, chạy thử trên Postgres cục bộ, Luca tự chạy trong SQL Editor, rồi mới push.
 
@@ -526,3 +546,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.3 | 24/12/2026 | §3.1, §9.1, §10.1 | KR tự đếm không cộng thêm thực tế tuần nhập tay (sửa lỗi đếm trùng); tuần cắt ngang 2 tháng ghi vào ngày cuối tháng; KR nhập tay cộng lên KR cha Tháng → Quý → Năm khi cùng đơn vị; KA có chỉ tiêu tính % theo phần đã làm; app tự đọc lại số mỗi 5 phút, mất kết nối hiện "–" thay cho 0. Không có migration. |
 | v0.4 | 24/12/2026 | §10.2, §14, §16 | Thêm bản tin "Từ lần xem trước" ở Tổng quan và Hôm nay; đường xu hướng thực tế / kế hoạch trên thẻ KR số. Migration 017 (`feed_state`). |
 | v0.5 | 24/12/2026 | §14 | Hôm nay có chế độ Làm việc sau khi chốt OKR; Tổng quan xếp lại (vòng tiến độ, bản tin, tối đa 3 việc cần xử lý, tổng kết tuần); chuỗi ngày Kaizen đúng hạn. Sửa chữ khó đọc ở nền tối. Không có migration. |
+| v0.6 | 24/12/2026 | §3.1, §9.1, §9.5, §10.2, §16 | Thêm 7 số tự đếm cho KR kỳ dài: chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS (Ads-Hub); thực nhận PayPal, tiền nạp gồm phí và thuế, chi phí chung (Workspace KQKD). ROAS tính trên cả kỳ; tiền nạp và chi phí chung là trần chi. Migration 018. |

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useApp } from '../../lib/ctx'
 import { fmtDM, today } from '../../lib/dates'
 import { evenPlan, quarterMilestones, type KrStat, type LongKind } from '../../lib/numeric'
+import { fmtRoas, metricSource } from '../../lib/affLink'
+import { krKind } from '../../lib/krKind'
 import { fmtNum } from '../../lib/pace'
 import { repeatLabel } from '../../lib/schedule'
 import type { KR, Leading, ScheduleSeries } from '../../lib/types'
@@ -47,6 +49,8 @@ export function NumericKr(props: {
   const t = kr.target ?? null
   const gain = b !== null && t !== null ? t - b : null
   const plannedFrac = gain ? Math.max(0, Math.min(1, st.plannedGain / gain)) : 0
+  const type = krKind(kr)
+  const used = type === 'cap' && gain && st.actual !== null ? st.actual - b! : 0
   const leading = kr.leading_ind ?? []
   const plan = kr.cumulative_plan ?? []
   const lockedNum = locked // sau khi chốt: đổi số qua "Điều chỉnh"
@@ -108,11 +112,16 @@ export function NumericKr(props: {
       {gain !== null && (
         <div className={'pace ' + st.color}>
           <div className="pbar">
-            <i style={{ width: (st.pct ?? 0) + '%' }} />
+            <i style={{ width: (type === 'cap' ? Math.max(0, Math.min(100, (used / gain) * 100)) : (st.pct ?? 0)) + '%' }} />
             <em style={{ left: plannedFrac * 100 + '%' }} />
           </div>
           <small>
-            Thực tế <b>{st.actual === null ? '–' : fmtNum(st.actual)}</b> {kr.unit} · kế hoạch đến hôm nay {b !== null ? fmtNum(Math.round((b + st.plannedGain) * 10) / 10) : '–'} · đích {fmtNum(t!)}
+            {type === 'cap' ? 'Đã chi' : 'Thực tế'} <b>{st.actual === null ? '–' : type === 'ratio' ? fmtRoas(st.actual) : fmtNum(st.actual)}</b> {kr.unit}
+            {type === 'cap'
+              ? ` · trần ${fmtNum(t!)}${st.actual === null ? '' : used > gain ? ` · vượt ${fmtNum(Math.round((used - gain) * 100) / 100)}` : ` · còn ${fmtNum(Math.round((gain - used) * 100) / 100)}`}`
+              : type === 'ratio'
+                ? ` · đích ${fmtRoas(t!)} (tính trên cả kỳ)`
+                : ` · kế hoạch đến hôm nay ${b !== null ? fmtNum(Math.round((b + st.plannedGain) * 10) / 10) : '–'} · đích ${fmtNum(t!)}`}
             {st.triggered && <b className="trig"> · Trễ &gt;{s.trigger_lag_pct}% {s.trigger_weeks} mốc liên tiếp</b>}
           </small>
         </div>
@@ -122,7 +131,7 @@ export function NumericKr(props: {
 
       {kr.aff_metric ? (
         <p className="note">
-          Tự đếm từ {kr.aff_metric === 'search' ? 'bộ đếm search' : 'Research + Ads-Hub'} ({entries.length} lần ghi).{' '}
+          Tự đếm từ {metricSource(kr.aff_metric)} ({entries.length} lần ghi).{' '}
           <button className="linkbtn" onClick={() => setShowLog(!showLog)}>
             Xem
           </button>
@@ -156,8 +165,8 @@ export function NumericKr(props: {
         <ul className="log">
           {entries.map((e, i) => (
             <li key={i}>
-              {fmtDM(e.date)}: {e.value > 0 ? '+' : ''}
-              {fmtNum(e.value)} <small>· {e.source}</small>
+              {fmtDM(e.date)}: {type === 'ratio' ? '' : e.value > 0 ? '+' : ''}
+              {type === 'ratio' ? fmtRoas(entries.slice(0, i + 1).reduce((x, y) => x + y.value, 0)) : fmtNum(e.value)} <small>· {e.source}</small>
             </li>
           ))}
         </ul>
@@ -194,7 +203,7 @@ export function NumericKr(props: {
         </label>
       </div>
 
-      {kind === 'year' && b !== null && t !== null && (
+      {kind === 'year' && type === 'sum' && b !== null && t !== null && (
         <div className="miles">
           <span className="fld-l">4 mốc quý</span>
           {[1, 2, 3, 4].map((q) => {
@@ -225,7 +234,7 @@ export function NumericKr(props: {
 
       {kind === 'month' && area === 'cv_tc' && (
         <>
-          <div className="cum">
+          {type === 'sum' && <div className="cum">
             <div className="fld-l">
               Kế hoạch cộng dồn theo tuần (phần tăng so với điểm bắt đầu)
               {!lockedNum && gain !== null && (
@@ -257,7 +266,7 @@ export function NumericKr(props: {
                 )
               })}
             </div>
-          </div>
+          </div>}
           <div className="lead">
             <div className="fld-l">Chỉ số dẫn trước (việc làm hằng tuần dẫn tới kết quả)</div>
             {leading.map((l) => (

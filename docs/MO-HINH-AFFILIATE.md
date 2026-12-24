@@ -31,11 +31,12 @@ Nối hoạt động chính (Affiliate Global: chạy Google Ads Search cho dự
 | Số đơn tối thiểu để là Winner | Ads-Hub (`winner_orders`, mặc định 3) | |
 | Dự án đã chọn, đăng ký, duyệt link, từ chối, lên camp test | Research (dự án, đăng ký có ngày, lần test) | Đếm theo ngày giờ VN |
 | Chi phí, click, đơn, hoa hồng chờ / đã duyệt / đã trả / bị huỷ | Ads-Hub (`qa_campaigns`, `okr_daily`) | Ghép dự án ↔ camp theo `ref_key` |
+| Thực nhận PayPal, tiền nạp Ads (gồm phí, thuế), chi phí chung | Workspace KQKD | Chỉ dùng cho KR chọn thêm (§9). Đổi ra USD theo tỷ giá tháng của KQKD. Không vào mô hình, không vào lợi nhuận |
 | Loại mô hình | Research `type_code`: `vat_ly` → Vật lý, `tools_ai` → Tools AI, `saas` → SaaS | |
 | Search (lượt xem dự án chưa nhập) + lý do loại | OKR, bộ đếm ở Sổ dự án | Research không lưu số này |
 | O năm, phân bổ tháng, hệ số, phí, quỹ, cổng | OKR (`aff_config`, `aff_months`) | Sửa ở **Mô hình thu nhập → Cấu hình mô hình** |
 
-OKR **chỉ đọc** Research và Ads-Hub, không ghi sang. Mất kết nối thì app ghi rõ "chưa đọc được", không âm thầm dùng số 0.
+OKR **chỉ đọc** Research, Ads-Hub và KQKD, không ghi sang. Mất kết nối thì app ghi rõ "chưa đọc được", không âm thầm dùng số 0.
 
 ---
 
@@ -154,6 +155,7 @@ Bộ đếm search theo ngày và mô hình; một chạm "loại vì…" với 
 ## 9. Nối OKR và Kaizen
 
 - **OKR Tháng / Quý / Năm / Kỳ khởi động**: khối "Mô hình Affiliate gợi ý" → **Tạo N KR tự đếm**: Lên camp test, Search, Đăng ký, Camp thắng (khi ≥ 1), Dự án đủ điều kiện scale, Lợi nhuận đã nhận (sau phí, thuế).
+- **Số tự đếm khác** (cùng khối đó, tự nhập đích): chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS từ Ads-Hub; thực nhận PayPal, tiền nạp gồm phí và thuế, chi phí chung từ KQKD. ROAS tính trên cả kỳ. Tiền nạp và chi phí chung là **trần chi**: giữ dưới số đó tới hết kỳ là đạt. Chi tiết: SPEC §9.5.
 - **OKR Tuần / Ngày**: khối "Affiliate tuần này / hôm nay" → **Lấy chỉ tiêu từ mô hình Affiliate**: 1 KR "Nhịp phễu Affiliate" với KA Search, Đăng ký, Lên camp test. KA hiện số đếm / chỉ tiêu, tính % theo phần đã làm, tự tick khi đếm đạt số.
 - KR/KA đếm từ Research (đầu vào) khi đã kết nối. Mất kết nối hoặc chưa đăng nhập: dùng số đọc gần nhất, không có thì hiện "–". Chỉ bản không cấu hình Research mới đếm Sổ nhập tay cũ.
 - **Kaizen Ngày / Tuần**: đo lường đầu vào so với chỉ tiêu; chi phí, click, đơn, hoa hồng chờ/đã duyệt; camp chạm ngưỡng dừng; ứng viên thắng.
@@ -223,10 +225,11 @@ Chuẩn so sánh trong chẩn đoán: duyệt link 60%, dự án test có đơn 
 | `src/lib/affiliate.ts` | Mô hình: mô phỏng, phí/thuế, vốn, ngân sách, cổng, kịch bản, chỉ tiêu, tỷ trọng 100% |
 | `src/lib/affSource.ts` | Đọc Research + Ads-Hub: Sổ dự án, luật dừng, cờ thắng, % duyệt, ROI theo trường lọc |
 | `src/lib/affLink.ts` | Nối OKR: chỉ tiêu theo cấp, KR/KA tự đếm, bản chụp số thực tế |
+| `src/lib/finSource.ts`, `src/lib/krKind.ts` | Tiền từ KQKD đổi ra USD; cách tính KR cộng dồn / tỷ lệ / trần chi |
 | `src/lib/affDiag.ts` | Chẩn đoán phễu, gợi ý dùng số đo |
 | `src/lib/affProjects.ts` | Sổ nhập tay cũ, bộ đếm search |
 | `src/components/aff/*`, `src/screens/Income.tsx`, `src/screens/Projects.tsx` | Giao diện |
-| `supabase/migrations/008–015` | Schema OKR · Research: `workspace/supabase/09_reg_dates.sql` · Ads-Hub: `ads-hub/supabase/12_okr_read.sql` |
+| `supabase/migrations/008–015`, `018` | Schema OKR · Research: `workspace/supabase/09_reg_dates.sql` · Ads-Hub: `ads-hub/supabase/12_okr_read.sql` |
 
 ---
 

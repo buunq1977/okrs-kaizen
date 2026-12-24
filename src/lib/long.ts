@@ -1,6 +1,6 @@
 /** Tải và tính số liệu kỳ dài (Tháng/Quý/Năm/Khởi động) — dùng chung cho trang kỳ dài, Ngày, Tuần, Tổng quan. */
 import { loadAffData } from './affData'
-import { metricReady, metricSeries } from './affLink'
+import { metricEntries, metricReady, metricSource } from './affLink'
 import { errMsg, findPeriods, getPeriod, insert, listIn, objectivesOf } from './db'
 import { addDays, addMonths, monthEnd, monthStart } from './dates'
 import { krStat, quarterEnd, quarterStart, weekEndsOfMonth, yearEnd, yearStart, type KrStat, type LongKind } from './numeric'
@@ -93,7 +93,7 @@ async function ownEntries(krs: KR[]): Promise<Map<string, ActualEntry[]>> {
       const p = periods.find((x) => x.id === k.period_id)
       if (!p) continue
       const end = k.deadline ?? longEnd(p.kind as LongKind, p.start_date, p.end_date)
-      for (const x of metricSeries(k.aff_metric!, data, k.aff_model)) if (x.date >= p.start_date && x.date <= end) push(out, k.id, { date: x.date, value: x.value, source: k.aff_metric === 'search' ? 'bộ đếm search' : data.source === 'research' ? 'Research + Ads-Hub' : 'Sổ dự án' })
+      for (const x of metricEntries(k.aff_metric!, data, p.start_date, end, k.aff_model)) push(out, k.id, { date: x.date, value: x.value, source: metricSource(k.aff_metric!, data.source !== 'research') })
     }
   }
   const seriesIds = krs.map((k) => k.series_id).filter(Boolean) as string[]

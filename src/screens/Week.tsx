@@ -11,6 +11,7 @@ import { useFocusTab } from '../lib/focus'
 import { errMsg, eventsBetween, findPeriods, listBy, listIn, objectivesOf, seriesBetween, update } from '../lib/db'
 import { loadKas } from '../lib/kas'
 import { AREA_NAME, loadLongSummary, type LongSum } from '../lib/long'
+import { krKind } from '../lib/krKind'
 import { plannedAt } from '../lib/numeric'
 import { StatusPill } from '../components/long/NumericKr'
 import { ExportButtons } from '../components/ExportButtons'
@@ -170,7 +171,7 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
   // Chỉ tiêu tuần gợi ý = kế hoạch cộng dồn cuối tuần − đầu tuần của KR tháng được chọn
   const ckr = monthKrs.find((k) => k.id === o.contributes_kr_id)
   const weekHint =
-    ckr && ckr.baseline != null && ckr.target != null && msum
+    ckr && krKind(ckr) === 'sum' && ckr.baseline != null && ckr.target != null && msum
       ? (() => {
           const plan = ckr.cumulative_plan?.length ? ckr.cumulative_plan : [{ date: ckr.deadline || msum.end, planned: ckr.target! - ckr.baseline! }]
           const v = plannedAt(plan, msum.start, we < msum.end ? we : msum.end) - plannedAt(plan, msum.start, addDays(ws, -1) > msum.start ? addDays(ws, -1) : msum.start)

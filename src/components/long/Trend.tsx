@@ -1,5 +1,7 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { addDays, daysBetween, fmtDM, today } from '../../lib/dates'
+import { krKind } from '../../lib/krKind'
+import { fmtRoas } from '../../lib/affLink'
 import { fmtNum } from '../../lib/pace'
 import { trendAt, trendOf } from '../../lib/trend'
 import type { KR } from '../../lib/types'
@@ -9,6 +11,9 @@ export function Trend({ kr, entries, start, end }: { kr: KR; entries: { date: st
   const [at, setAt] = useState<number | null>(null)
   const tr = trendOf(kr, entries, start, end, today())
   if (!tr) return null
+  const type = krKind(kr)
+  const num = type === 'ratio' ? fmtRoas : fmtNum
+  const planName = type === 'cap' ? 'Trần chi' : type === 'ratio' ? 'Đích' : 'Kế hoạch'
   const x = (d: string) => (Math.max(0, Math.min(tr.days, daysBetween(start, d))) / tr.days) * 100
   const y = (v: number) => 100 - ((v - tr.min) / (tr.max - tr.min || 1)) * 100
   // Bậc thang: số giữ nguyên cho tới lần ghi kế tiếp
@@ -31,25 +36,25 @@ export function Trend({ kr, entries, start, end }: { kr: KR; entries: { date: st
     <figure className="trend">
       <figcaption>
         <span className="tk">Thực tế</span>
-        <span className="tk tk-plan">Kế hoạch</span>
+        <span className="tk tk-plan">{planName}</span>
         <span className="trend-v" aria-live="polite">
           {day && v && (
             <>
-              {fmtDM(day)}: <b>{v.actual === null ? '–' : fmtNum(v.actual)}</b> · kế hoạch {fmtNum(v.plan)} {kr.unit}
+              {fmtDM(day)}: <b>{v.actual === null ? '–' : num(v.actual)}</b> · {planName.toLowerCase()} {num(v.plan)} {kr.unit}
             </>
           )}
         </span>
       </figcaption>
       <div className="trend-b">
         <div className="trend-y" aria-hidden>
-          <span>{fmtNum(tr.max)}</span>
-          <span>{fmtNum(tr.min)}</span>
+          <span>{num(tr.max)}</span>
+          <span>{num(tr.min)}</span>
         </div>
         <div
           className="trend-p"
           role="img"
           tabIndex={0}
-          aria-label={`Xu hướng ${kr.title}: ${fmtNum(last.value)} ${kr.unit} tính đến ${fmtDM(last.date)}, đích ${fmtNum(kr.target!)}`}
+          aria-label={`Xu hướng ${kr.title}: ${num(last.value)} ${kr.unit} tính đến ${fmtDM(last.date)}, đích ${num(kr.target!)}`}
           onPointerMove={move}
           onPointerDown={move}
           onPointerLeave={() => setAt(null)}

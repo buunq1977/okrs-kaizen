@@ -4,6 +4,7 @@ import type { AffData } from './affLink'
 import type { AffEntry, AffProject, Tally } from './affProjects'
 import { approvalByModel, buildLedger, flagSum, ledgerItems, monthlyMoney, researchProjects, sharedThresholds, type AhData, type SharedThresholds, type WsData, type WsProject, type WsReg, type WsRun, type WsSettings, type WsType } from './affSource'
 import { listAll } from './db'
+import type { FinData } from './finSource'
 import { addDays, today as todayIso } from './dates'
 import { ahClient, supabase, wsClient } from './supabase'
 
@@ -17,6 +18,7 @@ export const dropAffCache = () => {
 /* Lần đọc được gần nhất của từng nguồn: mất kết nối tạm thời thì dùng tiếp số cũ và cảnh báo, không về 0. */
 let lastWs: WsData | null = null
 let lastAh: AhData | null = null
+let lastFin: FinData | null = null
 export function loadAffData(force = false): Promise<AffData> {
   if (!force && cache && Date.now() - cache.at < 60e3) return cache.p
   const p = loadAffDataNow()
@@ -50,11 +52,14 @@ async function loadAffDataNow(): Promise<AffData> {
   const manual: AffData = { projects: projects.filter((p) => !p.ws_reg_id), tallies, entries, source: 'manual', costMult, missing, warn, at: Date.now() }
   if (!wsClient) return manual // bản không cấu hình Research: dùng Sổ nhập tay
   const t0 = todayIso()
-  const [wsR, ahR] = await Promise.all([loadWs(), loadAh(addDays(t0, -399), t0).catch((e) => ({ data: null, error: 'Ads-Hub: ' + msgOf(e), needSql: false }))])
+  const [wsR, ahR, finR] = await Promise.all([loadWs(), loadAh(addDays(t0, -399), t0).catch((e) => ({ data: null, error: 'Ads-Hub: ' + msgOf(e), needSql: false })), loadFin()])
   if (wsR.data) lastWs = wsR.data
   else warn.push(dot(wsR.error ?? 'Chưa đọc được Research.') + (lastWs ? ' Đang dùng số đọc lần trước.' : ''))
   if (ahR.data) lastAh = ahR.data
   else warn.push(dot(ahR.error ?? 'Ads-Hub chưa có hàm okr_daily (chạy ads-hub/supabase/12_okr_read.sql).') + (lastAh ? ' Đang dùng số đọc lần trước.' : ''))
+  // RLS trả rỗng khi không có quyền: chỉ tin số KQKD khi Research đọc được (đã kiểm người dùng)
+  if (wsR.data && finR) lastFin = finR
+  else if (wsR.data) warn.push('Chưa đọc được số tiền ở Workspace KQKD.' + (lastFin ? ' Đang dùng số đọc lần trước.' : ''))
   const ws = { data: lastWs }
   missing.ws = !lastWs
   missing.ah = !lastAh
@@ -79,6 +84,7 @@ async function loadAffDataNow(): Promise<AffData> {
     appr,
     ws: ws.data,
     ah: ahD,
+    fin: lastFin,
     today: t0,
     missing,
     warn,
@@ -111,7 +117,7 @@ export async function srcSignIn(k: SrcKey, email: string, password: string) {
   if (error) throw new Error(/invalid/i.test(error.message) ? `Sai email hoặc mật khẩu ${SRC[k].name}.` : error.message)
 }
 export async function srcSignOut(k: SrcKey) {
-  if (k === 'ws') lastWs = null
+  if (k === 'ws') lastWs = lastFin = null
   else lastAh = null
   dropAffCache()
   await SRC[k].client?.auth.signOut()
@@ -160,6 +166,24 @@ export async function loadWs(): Promise<SrcResult<WsData>> {
     return { data: { settings: (settings.data as WsSettings | null) ?? null, types, projects, regs, runs, hasDates }, error: null, needSql: !hasDates }
   } catch (e) {
     return { data: null, error: 'Research: ' + msgOf(e), needSql: false }
+  }
+}
+
+/** Đọc tiền từ KQKD (cùng Supabase với Research). Chỉ lấy cột để tính tổng: không lấy tên brand, người trả, ghi chú, số tài khoản. null = không đọc được. */
+export async function loadFin(): Promise<FinData | null> {
+  const c = wsClient
+  try {
+    if (!c || !(await srcEmail('ws'))) return null
+    const [fx, wallets, tx, tops, exps] = await Promise.all([
+      pageAll<FinData['fx'][number]>(c, 'fin_fx', 'month, usd_vnd', 'month'),
+      pageAll<FinData['wallets'][number]>(c, 'fin_wallets', 'id, currency'),
+      pageAll<FinData['tx'][number]>(c, 'fin_wallet_tx', 'wallet_id, d, kind, amount'),
+      pageAll<FinData['tops'][number]>(c, 'fin_ads_topups', 'at, direction, amount, fee, tax, currency, status'),
+      pageAll<FinData['exps'][number]>(c, 'fin_expenses', 'd, grp, kind, amount, total, currency'),
+    ])
+    return { fx, wallets, tx, tops, exps }
+  } catch {
+    return null
   }
 }
 

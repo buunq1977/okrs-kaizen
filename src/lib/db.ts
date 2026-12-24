@@ -21,6 +21,7 @@ export function viDbError(msg: string) {
   if (/goals_target_differs/.test(msg)) return 'Mục tiêu phải khác điểm xuất phát.'
   if (/goals_drop_needs_reason/.test(msg)) return 'Bỏ mục tiêu phải ghi lý do.'
   if (/change_lower_rule/.test(msg)) return 'Nhóm (a) "làm chưa đủ" không được hạ mục tiêu.'
+  if (/aff_metric_check/.test(msg)) return 'Supabase chưa nhận loại số tự đếm này: chạy 018_aff_metrics_more.sql trong SQL Editor rồi thử lại.'
   if (/link_reason/.test(msg)) return 'Đánh dấu "liên quan" phải ghi lý do.'
   if (/override_reason/.test(msg)) return 'Chỉnh % tay phải ghi lý do.'
   if (/settings_thresholds/.test(msg)) return 'Ngưỡng đỏ phải nhỏ hơn ngưỡng đạt.'
