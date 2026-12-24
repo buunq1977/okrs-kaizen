@@ -570,3 +570,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.12 | 24/12/2026 | §14 | Trang Hướng dẫn: viết lại theo bản mới, mục gập/mở, ô tìm, bảng thành thẻ trên điện thoại. Không đổi luật. Không có migration. |
 | v0.13 | 24/12/2026 | §8.2 | Đổi được ngày bắt đầu Kỳ khởi động và Năm 1 ngay trên trang Kỳ khởi động. Không có migration. |
 | v0.14 | 24/12/2026 | §11.5 | Sửa lỗi: KR thêm sau khi chốt điền được ô Từ, Đến, Hạn còn trống; có số rồi thì khoá như cũ. Không có migration. |
+| v0.15 | 24/12/2026 | §14 | Màu sáng / tối theo cài đặt của điện thoại: mọi chữ đạt độ tương phản tối thiểu 4,5; ô lịch trên điện thoại cho tên việc nằm trọn một dòng. Không đổi luật. Không có migration. |

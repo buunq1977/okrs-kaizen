@@ -1,8 +1,8 @@
 /* Theme doanh nghiệp: thanh header xanh dương đậm, nền trắng, thẻ gọn. Trái OKRs, phải Kaizen. Vàng = cam kết, đỏ = chậm tiến độ. */
 :root {
   --paper: #f2f5fa; --sheet: #ffffff; --ink: #14233f; --ink-2: #5a6780; --rule: #dbe2ee; --rule-2: #c3cde0;
-  --mark: #ffd84d; --mark-soft: #fff4cc; --signal: #d42f3a; --signal-soft: #fde8e9;
-  --good: #1a8a5a; --good-soft: #e2f4ec; --warn: #b86e00; --warn-soft: #fdf0d9; --navy: #0b57b4;
+  --mark: #ffd84d; --mark-soft: #fff4cc; --signal: #c2242f; --signal-soft: #fde8e9;
+  --good: #12734a; --good-soft: #e2f4ec; --warn: #935600; --warn-soft: #fdf0d9; --navy: #0b57b4;
   --brand: #0a4a9c; --brand-2: #083a7b; --brand-soft: #e7effa; --on-brand: #ffffff; --brand-t: #0a4a9c;
   --f-display: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --f-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -1007,3 +1007,37 @@ main.thm .work .wk-top { flex-direction: row; flex-wrap: wrap; align-items: cent
 .kick-dates ul { margin: 10px 0; padding-left: 18px }
 .kick-dates > input { margin: 0 0 10px }
 .kick-dates > .btn { margin-top: 10px }
+
+/* ===== Đọc rõ ở cả nền sáng và nền tối (v0.15) ===== */
+:root { --on-status: #ffffff }
+main input::placeholder, main textarea::placeholder { color: var(--ink-2); opacity: 1 }
+/* Chữ trên nền màu trạng thái: trắng ở nền sáng, đậm ở nền tối (màu trạng thái lúc đó nhạt hơn) */
+.band, .kw, .kw button, .tag.done, .btn.solid.danger, .chip-k.solid:is(.green, .red, .yellow), .daytabs .mk.warn { color: var(--on-status) }
+.band small, .band-p span { opacity: 1 }
+.peek-btn { opacity: 1 }
+.kw button { background: rgb(255 255 255 / .12) }
+.fix[aria-pressed="true"]:disabled { opacity: .8 }
+/* Lịch: chữ nằm thẳng trên nền của mục, không có hộp riêng */
+main.thm .entry input.et:not(:focus) { background: transparent; border-color: transparent; padding: 3px 5px }
+.entry .kind { background: none; padding: 0 }
+@media (prefers-color-scheme: dark) {
+  :root { --on-status: #0d1420 }
+  .kw button { background: rgb(13 20 32 / .16) }
+  .entry.fixed, .wentry.fixed, .slot.fixed { background: var(--mark-soft); box-shadow: inset 3px 0 0 var(--mark); color: var(--ink) }
+  .entry.fixed :is(.et, .kind, .who, .rep), .slot.fixed input[type='text'] { color: var(--ink) }
+  .entry.fixed.loi_hua .kind { color: var(--signal) }
+  .entry.fixed.lich_hen .kind { color: var(--brand-t) }
+  .fix[aria-pressed='true'] { color: var(--mark) }
+  .slot2.has-fixed { background: none }
+}
+@media (max-width: 640px) {
+  .entry { padding: 5px 8px }
+  .entry .et { order: 1; flex: 1 1 calc(100% - 96px); font-size: 15px }
+  .entry .fix { order: 2 }
+  .entry .x { order: 3 }
+  .entry .kind { order: 4 }
+  .entry .who { order: 5 }
+  .entry .rep { order: 6 }
+}
+main.thm .step.locked > h3 .n { color: var(--ink) }
+.entry.fixed .x { color: inherit }

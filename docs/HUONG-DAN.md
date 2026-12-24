@@ -148,7 +148,7 @@ Bốn cổng: **Cổng 0** tìm winner với nhịp 60 test/tháng, **Cổng 1**
 ## 9. Thông báo và cài app
 
 ### Cài như app trên điện thoại
-Mở bằng Chrome → bấm **📲 Cài app** (hoặc ⋮ → Cài đặt ứng dụng). App tự cập nhật.
+Mở bằng Chrome → bấm **📲 Cài app** (hoặc ⋮ → Cài đặt ứng dụng). App tự cập nhật. Màu sáng hay tối đi theo cài đặt màn hình của điện thoại.
 
 | App | Địa chỉ | Thông báo |
 |---|---|---|
