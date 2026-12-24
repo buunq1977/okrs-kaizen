@@ -1,4 +1,5 @@
 import type { AffConfig } from './affiliate'
+import { readAll } from './readAll'
 import { supabase } from './supabase'
 import type { Goal, Metric, Objective, Period, PeriodKind, ScheduleSeries, Settings, Vision } from './types'
 
@@ -155,9 +156,11 @@ export async function insertMany<T>(table: Table, rows: Record<string, unknown>[
 
 /* ---------- xuất toàn bộ ---------- */
 export async function exportAll() {
-  const tables: Table[] = ['visions', 'goals', 'metrics', 'vision_items', 'periods', 'objectives', 'schedule_series', 'key_results', 'key_actions', 'kr_actuals', 'plan_changes', 'events', 'schedule_items', 'observations', 'next_actions', 'validations', 'settings', 'aff_months', 'aff_projects', 'aff_entries', 'aff_tallies']
+  const tables = ['visions', 'goals', 'metrics', 'vision_items', 'periods', 'objectives', 'schedule_series', 'income_models', 'key_results', 'key_actions', 'kr_actuals', 'plan_changes', 'events', 'schedule_items', 'observations', 'next_actions', 'validations', 'settings', 'aff_months', 'aff_projects', 'aff_entries', 'aff_tallies', 'aff_config']
   const out: Record<string, unknown> = { exported_at: new Date().toISOString(), version: 5 }
-  for (const t of tables) out[t] = must(await sb().from(t).select('*'))
-  out.aff_config = must(await sb().from('aff_config').select('*'))
+  for (const t of tables) {
+    const pk = t === 'settings' || t === 'aff_config' ? 'user_id' : 'id'
+    out[t] = await readAll(async (from, to) => must(await sb().from(t).select('*').order(pk).range(from, to)) as unknown[])
+  }
   return out
 }
