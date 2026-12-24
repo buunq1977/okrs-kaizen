@@ -70,7 +70,7 @@ Kỳ khởi động dùng cách làm giống Quý, cho phần thời gian trư�
 5. **Điều chỉnh.** Chọn KR cần sửa. Mọi thay đổi được ghi vào lịch sử phiên bản.
 
 ### Luật điều chỉnh
-- Thêm KR hoặc nâng đích: lúc nào cũng được, trong giới hạn 7 KR đang mở.
+- Thêm KR hoặc nâng đích: lúc nào cũng được, trong giới hạn 7 KR đang mở. KR thêm sau khi chốt điền Từ, Đến một lần, điền xong ô tự khoá.
 - Hạ đích: tối đa 1 lần mỗi KR mỗi quý. Không được hạ khi nguyên nhân là (a) làm chưa đủ.
 - Dừng KR: tối đa 1 lần mỗi quý.
 - Sửa ngoài buổi rà: chờ 48 giờ mới áp dụng.

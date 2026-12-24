@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../../lib/ctx'
 import { fmtDM, today } from '../../lib/dates'
-import { evenPlan, quarterMilestones, type KrStat, type LongKind } from '../../lib/numeric'
+import { evenPlan, krFieldLocked, quarterMilestones, type KrStat, type LongKind } from '../../lib/numeric'
 import { fmtRoas, metricSource } from '../../lib/affLink'
 import { krKind } from '../../lib/krKind'
 import { fmtNum } from '../../lib/pace'
@@ -85,11 +85,11 @@ export function NumericKr(props: {
       <div className="nkr-f">
         <label className="fld">
           <span>Từ</span>
-          <Txt type="number" value={b === null ? '' : String(b)} onSave={(v) => onPatch({ baseline: n(v) })} disabled={lockedNum} placeholder="0" />
+          <Txt type="number" value={b === null ? '' : String(b)} onSave={(v) => onPatch({ baseline: n(v) })} disabled={krFieldLocked(locked, b)} placeholder="0" />
         </label>
         <label className="fld">
           <span>Đến</span>
-          <Txt type="number" value={t === null ? '' : String(t)} onSave={(v) => onPatch({ target: n(v) })} disabled={lockedNum} placeholder="10" />
+          <Txt type="number" value={t === null ? '' : String(t)} onSave={(v) => onPatch(locked ? { target: n(v), orig_target: n(v), orig_deadline: kr.deadline ?? null } : { target: n(v) })} disabled={krFieldLocked(locked, t)} placeholder="10" />
         </label>
         <label className="fld">
           <span>Đơn vị</span>
@@ -97,13 +97,14 @@ export function NumericKr(props: {
         </label>
         <label className="fld">
           <span>Hạn</span>
-          <input type="date" value={kr.deadline ?? ''} disabled={lockedNum} onChange={(e) => onPatch({ deadline: e.target.value || null })} />
+          <input type="date" value={kr.deadline ?? ''} disabled={krFieldLocked(locked, kr.deadline)} onChange={(e) => onPatch({ deadline: e.target.value || null })} />
         </label>
         <label className="fld wide2">
           <span>Nguồn đo</span>
           <Txt value={kr.source} onSave={(v) => onPatch({ source: v })} placeholder={`VD: ${hint.source}`} />
         </label>
       </div>
+      {locked && (b === null || t === null) && <p className="note">KR thêm sau khi chốt: điền Từ, Đến một lần. Điền xong ô tự khoá, muốn đổi thì bấm Điều chỉnh.</p>}
       {changedFromOrig && (
         <p className="note">
           Bản gốc: {fmtNum(kr.orig_target!)} {kr.unit}

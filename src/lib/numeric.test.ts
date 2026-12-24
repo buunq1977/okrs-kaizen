@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
+import { krFieldLocked,
   actualAt, changeRule, evenPlan, inWindow, lagTriggered, longLockCheck, numericPercent, plannedAt,
   krStat, quarterEnd, quarterMilestones, quarterOf, quarterStart, quarterTriggered, reviewMissed, reviewWindow, statusColor, statusPct, weekEndsOfMonth,
 } from './numeric'
@@ -152,4 +152,14 @@ describe('trạng thái KR số', () => {
     expect(st.status).toBeGreaterThan(100)
   })
   it('thiếu bắt đầu/đích → chưa có số', () => expect(krStat({ baseline: null, target: 10 }, [], '2026-11-01', '2026-11-30', '2026-11-15', T).color).toBe('none'))
+})
+
+describe('Ô số của KR sau khi chốt', () => {
+  it('còn trống thì điền được, có số (kể cả 0) thì khoá', () => {
+    expect(krFieldLocked(true, null)).toBe(false)
+    expect(krFieldLocked(true, '')).toBe(false)
+    expect(krFieldLocked(true, 0)).toBe(true)
+    expect(krFieldLocked(true, '2026-12-31')).toBe(true)
+    expect(krFieldLocked(false, 5)).toBe(false)
+  })
 })

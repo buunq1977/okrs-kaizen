@@ -173,6 +173,9 @@ export function longLockCheck(
   return { blockers, warnings }
 }
 
+/** Ô Từ / Đến / Hạn sau khi chốt: đã có số thì khoá (đổi qua Điều chỉnh), còn trống thì vẫn điền được (KR thêm sau khi chốt). */
+export const krFieldLocked = (locked: boolean, value: number | string | null | undefined) => locked && value !== null && value !== undefined && value !== ''
+
 /* ---------- Trạng thái 1 KR số ---------- */
 export interface KrStat {
   actual: number | null
