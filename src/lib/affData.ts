@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { adCharges, coeffsOf, v2Of, type AffConfig } from './affiliate'
+import { buildAffData } from './affBuild'
+import type { AffConfig } from './affiliate'
 import type { AffData } from './affLink'
 import type { AffEntry, AffProject, Tally } from './affProjects'
-import { approvalByModel, buildLedger, flagSum, ledgerItems, monthlyMoney, researchProjects, sharedThresholds, type AhData, type SharedThresholds, type WsData, type WsProject, type WsReg, type WsRun, type WsSettings, type WsType } from './affSource'
+import { sharedThresholds, type AhData, type SharedThresholds, type WsData, type WsProject, type WsReg, type WsRun, type WsSettings, type WsType } from './affSource'
 import { listAll } from './db'
 import type { FinData } from './finSource'
 import { addDays, today as todayIso } from './dates'
@@ -45,13 +46,9 @@ async function loadAffDataNow(): Promise<AffData> {
   const warn: string[] = []
   if (!tl) warn.push('Chưa đọc được bộ đếm search.')
   const missing: NonNullable<AffData['missing']> = { tally: !tl }
-  const cfg = cfgs[0]
-  const v = v2Of(cfg ?? {})
-  const costMult = adCharges(1, v.fee_pct, v.tax_pct).mult
-  // dòng nối Research (ws_reg_id) chỉ giữ checklist / lý do, không phải dự án nhập tay → không đếm
-  const manual: AffData = { projects: projects.filter((p) => !p.ws_reg_id), tallies, entries, source: 'manual', costMult, missing, warn, at: Date.now() }
-  if (!wsClient) return manual // bản không cấu hình Research: dùng Sổ nhập tay
+  const own = { projects, tallies, entries, cfg: cfgs[0], missing, warn }
   const t0 = todayIso()
+  if (!wsClient) return buildAffData({ ...own, ws: null, ah: null, fin: null, today: t0 }) // bản không cấu hình Research: dùng Sổ nhập tay
   const [wsR, ahR, finR] = await Promise.all([loadWs(), loadAh(addDays(t0, -399), t0).catch((e) => ({ data: null, error: 'Ads-Hub: ' + msgOf(e), needSql: false })), loadFin()])
   if (wsR.data) lastWs = wsR.data
   else warn.push(dot(wsR.error ?? 'Chưa đọc được Research.') + (lastWs ? ' Đang dùng số đọc lần trước.' : ''))
@@ -60,36 +57,9 @@ async function loadAffDataNow(): Promise<AffData> {
   // RLS trả rỗng khi không có quyền: chỉ tin số KQKD khi Research đọc được (đã kiểm người dùng)
   if (wsR.data && finR) lastFin = finR
   else if (wsR.data) warn.push('Chưa đọc được số tiền ở Workspace KQKD.' + (lastFin ? ' Đang dùng số đọc lần trước.' : ''))
-  const ws = { data: lastWs }
   missing.ws = !lastWs
   missing.ah = !lastAh
-  if (!ws.data) return manual
-  const ahD = lastAh
-  const th = sharedThresholds(ws.data, ahD)
-  const ledger = buildLedger(ws.data, ahD)
-  const base: AffConfig = cfg ?? ({ phys: {}, saas: {}, test_cap_mult: 2, win_min_orders: 3 } as unknown as AffConfig)
-  const co = coeffsOf({ coeffs: null }, base, { max_test_usd: th.max_test_usd })
-  const appr = ahD ? approvalByModel(ahD, ws.data, t0, { phys: co.phys.payout_days, tools_ai: co.tools.payout_days, saas: co.saas.payout_days }) : null
-  const links = projects.filter((p) => p.ws_reg_id)
-  const items = ledgerItems(ledger, links, th, { capMult: base.test_cap_mult ?? 2, testCost: co.phys.test_cost, roa: co.phys.roas, winner: base.win_min_orders ?? 3 }, ahD, appr, t0)
-  const r = researchProjects(ws.data, ahD, ledger, (id) => links.find((l) => l.ws_reg_id === id)?.ext_reason ?? '')
-  return {
-    projects: r.projects as unknown as AffProject[],
-    entries: r.entries as unknown as AffEntry[],
-    tallies,
-    source: 'research',
-    costMult,
-    flags: flagSum(items),
-    money: ahD ? monthlyMoney(ahD) : [],
-    appr,
-    ws: ws.data,
-    ah: ahD,
-    fin: lastFin,
-    today: t0,
-    missing,
-    warn,
-    at: Date.now(),
-  }
+  return buildAffData({ ...own, ws: lastWs, ah: lastAh, fin: lastFin, today: t0 })
 }
 
 /* ---------- Nguồn số ngoài: Research + Ads-Hub (chỉ đọc) ---------- */

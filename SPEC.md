@@ -69,7 +69,7 @@ TẦM NHÌN (3–10 năm)   mục tiêu theo năm + điều kiện kiểm tra
 | **Ngày → Tuần** | O ngày chọn **"phục vụ"** 1 KR hoặc 1 KA của tuần (chọn từ danh sách). Gắn vào KA thì KA tuần **tự tick** khi % O ngày đạt ngưỡng đạt (mặc định 80%), sửa tay được. | Khuyến nghị. Hiện **Mức tập trung x/7**, không cảnh báo đỏ. |
 | **Tuần → Tháng** | O tuần ghi: **đóng góp vào KR tháng nào** + **chỉ tiêu tuần** (gợi ý sẵn từ kế hoạch cộng dồn/nhịp độ). Kaizen tuần ghi **thực tế tuần**, cộng vào KR tháng nếu bật liên kết. **KR tự đếm** (từ Research / Ads-Hub, hoặc từ lịch lặp lại) không cộng thêm số này, để không đếm trùng. Tuần cắt ngang 2 tháng: ghi vào ngày cuối của tháng chứa tuần đó. | Khuyến nghị. |
 | **Lịch lặp lại → KR tháng** | Mục lặp lại (VD "Chạy bộ 5km") gắn 1 KR tháng (thường MQH/TTT). Mỗi lần Check ở Ngày cộng giá trị (mặc định +1) vào thực tế KR. | Tuỳ chọn. |
-| **Tháng → Quý → Năm → Tầm nhìn** | KR tháng là phân kỳ của KR quý, KR quý là mốc của KR năm (`parent_kr_id`). % tính từ số thực tế, **không lấy trung bình từ cấp dưới**. KR cha **nhập tay** tự cộng số thực tế từ KR con đã gắn, nếu **cùng đơn vị**; tháng nào đã có số từ KR con thì không tính số ghi thẳng ở KR cha trong tháng đó. | Khi lập Tháng, KR CV/TC nên có cha là KR quý. |
+| **Tháng → Quý → Năm → Tầm nhìn** | KR tháng là phân kỳ của KR quý, KR quý là mốc của KR năm (`parent_kr_id`). % tính từ số thực tế, **không lấy trung bình từ cấp dưới**. KR cha **nhập tay** tự cộng số thực tế từ KR con đã gắn, nếu **cùng đơn vị**; tháng nào đã có số từ KR con thì không tính số ghi thẳng ở KR cha trong tháng đó. Có KR con chưa đọc được nguồn thì KR cha hiện "–". | Khi lập Tháng, KR CV/TC nên có cha là KR quý. |
 
 - **Tuần thuộc tháng** theo ngày thứ Năm của tuần (chuẩn ISO). **[Mặc định]**
 - Không có quy tắc 60%, không có cờ "KR liên quan O" ở Ngày.
@@ -412,6 +412,13 @@ Chọn ở O Công việc/Tài chính của Tháng, Quý, Năm, Kỳ khởi đ�
   - 🗓️ Rà tháng (+ quý nếu là tháng cuối quý): ngày cuối tháng [Mặc định] 20:00, nếu Kaizen số liệu tháng chưa quyết định đủ KR và chưa ghi lý do bỏ.
   - Worker gọi hàm `push_due` bằng khoá riêng (chỉ lưu mã băm trong DB), không dùng service_role. Bấm thông báo mở đúng màn hình.
 
+### 13.1 Thông báo theo số
+Worker đọc lại số mỗi 30 phút từ 6:00 đến 22:00 **[Mặc định]**, kể cả khi app đang tắt, và tính KR bằng đúng code của app.
+- **🎯 KR đạt đích / 🔴 KR chuyển đỏ**: KR Tháng, Quý, Năm, Kỳ khởi động. Nhiều KR cùng lúc gộp 1 thông báo; mỗi KR tối đa 1 lần/ngày cho mỗi loại. KR mới lập lấy số hiện tại làm mốc. KR trần chi (§9.5) không báo "đạt" vì hết kỳ mới biết, chỉ báo đỏ khi vượt.
+- **🌆 Bản tin tối** (mặc định 20:00): % O hôm nay, KA còn lại, KR đổi số trong ngày.
+- Nguồn nào chưa đọc được thì KR dùng nguồn đó không báo, giữ mốc cũ; Worker thử lại sau 5 phút, tối đa 3 lần mỗi lượt; bản tin tối ghi rõ nguồn thiếu.
+- **Quyền:** Worker chỉ đọc Research, KQKD, Ads-Hub, bằng khoá riêng không ghi được. Khoá Worker gắn với đúng 1 tài khoản OKR, tài khoản khác không nhận được các số này.
+
 ---
 
 ## 14. Màn hình
@@ -460,6 +467,7 @@ Thẻ nền trắng có tiêu đề xanh, ô cần nhập tô nổi, mục cố 
 | Lệch % thực thi và % O thực tế để gợi ý | 30 điểm |
 | Luật kích hoạt | trễ > 20% × 2 tuần; KR quý trễ > 30% |
 | Trọng số KR/KA | Tắt |
+| Bản tin tối | 20:00, bước 30 phút |
 | Tự khoá kế hoạch ngày | Bật, 08:00 chính ngày đó |
 | Hạn chốt Kaizen ngày | 22:00 |
 | Khoá thêm việc khi đỏ liền | Bật, 2 ngày |
@@ -480,7 +488,7 @@ Thẻ nền trắng có tiêu đề xanh, ô cần nhập tô nổi, mục cố 
 
 ## 16. Dữ liệu
 
-Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`018` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
+Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`019` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
 
 | Nhóm | Bảng |
 |---|---|
@@ -489,7 +497,7 @@ Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`018` (danh
 | Kaizen và điều chỉnh | Kaizen mọi cấp nằm trong `periods.kaizen` (jsonb: đo lường, nhật ký, nguyên nhân, bài học, chẩn đoán, quyết định); `plan_changes` (phiên bản, đề xuất điều chỉnh), `observations`, `events` |
 | Affiliate | `aff_config`, `aff_months`, `aff_projects`, `aff_entries`, `aff_tallies` (chi tiết: `docs/MO-HINH-AFFILIATE.md` §12) |
 | Cài đặt | `settings` (các mục §15) |
-| Thông báo và bản tin | `push_subs`, `push_sent`, `push_keys` (§13); `feed_state` (số ở lần xem trước của bản tin, §14). Không nằm trong bản xuất / sao lưu vì không phải dữ liệu kế hoạch |
+| Thông báo và bản tin | `push_subs`, `push_sent`, `push_keys` (§13); `push_state` (số ở lần Worker đọc trước, §13.1); `feed_state` (số ở lần xem trước của bản tin, §14). Không nằm trong bản xuất / sao lưu vì không phải dữ liệu kế hoạch |
 | Giữ, không dùng | `income_models` (phễu tự cấu hình đã bỏ), các bảng của bản đầu (`visions`, `goals`, `metrics`, `krs`, `actions`, `next_actions`, `validations`) |
 
 Nguồn ngoài, chỉ đọc: Supabase **Research** (`settings`, `project_types`, `projects`, `registrations` + ngày đăng ký/duyệt/từ chối từ `workspace/supabase/09_reg_dates.sql`, `test_runs`; tiền KQKD: `fin_fx`, `fin_wallets`, `fin_wallet_tx`, `fin_ads_topups`, `fin_expenses`) và Supabase **Ads-Hub** (`qa_meta`, `qa_campaigns`, `okr_daily` từ `ads-hub/supabase/12_okr_read.sql`). Đăng nhập cùng một email ở **Mô hình thu nhập → Kết nối nguồn số**.
@@ -547,3 +555,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.4 | 24/12/2026 | §10.2, §14, §16 | Thêm bản tin "Từ lần xem trước" ở Tổng quan và Hôm nay; đường xu hướng thực tế / kế hoạch trên thẻ KR số. Migration 017 (`feed_state`). |
 | v0.5 | 24/12/2026 | §14 | Hôm nay có chế độ Làm việc sau khi chốt OKR; Tổng quan xếp lại (vòng tiến độ, bản tin, tối đa 3 việc cần xử lý, tổng kết tuần); chuỗi ngày Kaizen đúng hạn. Sửa chữ khó đọc ở nền tối. Không có migration. |
 | v0.6 | 24/12/2026 | §3.1, §9.1, §9.5, §10.2, §16 | Thêm 7 số tự đếm cho KR kỳ dài: chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS (Ads-Hub); thực nhận PayPal, tiền nạp gồm phí và thuế, chi phí chung (Workspace KQKD). ROAS tính trên cả kỳ; tiền nạp và chi phí chung là trần chi. Migration 018. |
+| v0.7 | 24/12/2026 | §3.1, §13.1, §15, §16 | Thêm thông báo theo số: KR đạt đích, KR chuyển đỏ, bản tin tối 20:00; Worker đọc số mỗi 30 phút. KR con chưa đọc được nguồn thì KR cha hiện "–" thay cho số thiếu. Migration 019, SQL đọc riêng ở Workspace và Ads-Hub. |

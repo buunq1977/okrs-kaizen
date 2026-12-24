@@ -1,0 +1,50 @@
+/* Dựng dữ liệu Affiliate từ số đã đọc của Research + Ads-Hub. Logic thuần, dùng chung cho app và Worker okrs-push. */
+import { adCharges, coeffsOf, v2Of, type AffConfig } from './affiliate'
+import type { AffData } from './affLink'
+import type { AffEntry, AffProject, Tally } from './affProjects'
+import { approvalByModel, buildLedger, flagSum, ledgerItems, monthlyMoney, researchProjects, sharedThresholds, type AhData, type WsData } from './affSource'
+import type { FinData } from './finSource'
+
+export interface AffRaw {
+  projects: AffProject[]
+  tallies: Tally[]
+  entries: AffEntry[]
+  cfg: AffConfig | undefined
+  ws: WsData | null
+  ah: AhData | null
+  fin: FinData | null
+  today: string
+  missing: NonNullable<AffData['missing']>
+  warn: string[]
+}
+export function buildAffData({ projects, tallies, entries, cfg, ws, ah, fin, today, missing, warn }: AffRaw): AffData {
+  const v = v2Of(cfg ?? {})
+  const costMult = adCharges(1, v.fee_pct, v.tax_pct).mult
+  // dòng nối Research (ws_reg_id) chỉ giữ checklist / lý do, không phải dự án nhập tay → không đếm
+  if (!ws) return { projects: projects.filter((p) => !p.ws_reg_id), tallies, entries, source: 'manual', costMult, missing, warn, at: Date.now() }
+  const th = sharedThresholds(ws, ah)
+  const ledger = buildLedger(ws, ah)
+  const base: AffConfig = cfg ?? ({ phys: {}, saas: {}, test_cap_mult: 2, win_min_orders: 3 } as unknown as AffConfig)
+  const co = coeffsOf({ coeffs: null }, base, { max_test_usd: th.max_test_usd })
+  const appr = ah ? approvalByModel(ah, ws, today, { phys: co.phys.payout_days, tools_ai: co.tools.payout_days, saas: co.saas.payout_days }) : null
+  const links = projects.filter((p) => p.ws_reg_id)
+  const items = ledgerItems(ledger, links, th, { capMult: base.test_cap_mult ?? 2, testCost: co.phys.test_cost, roa: co.phys.roas, winner: base.win_min_orders ?? 3 }, ah, appr, today)
+  const r = researchProjects(ws, ah, ledger, (id) => links.find((l) => l.ws_reg_id === id)?.ext_reason ?? '')
+  return {
+    projects: r.projects as unknown as AffProject[],
+    entries: r.entries as unknown as AffEntry[],
+    tallies,
+    source: 'research',
+    costMult,
+    flags: flagSum(items),
+    money: ah ? monthlyMoney(ah) : [],
+    appr,
+    ws,
+    ah,
+    fin,
+    today,
+    missing,
+    warn,
+    at: Date.now(),
+  }
+}

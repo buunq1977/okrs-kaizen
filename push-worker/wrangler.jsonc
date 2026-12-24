@@ -1,5 +1,6 @@
 // Worker gửi thông báo đẩy nhắc giờ OKRs Kaizen. Deploy: cd push-worker && wrangler deploy
 // Secret (KHÔNG để trong repo): SUPABASE_URL, SUPABASE_ANON_KEY, PUSH_KEY, VAPID_JWK — đặt bằng "wrangler secret put".
+// Thông báo theo số cần thêm: WS_URL, WS_ANON_KEY, WS_READ_KEY, AH_URL, AH_ANON_KEY, AH_READ_KEY (thiếu thì phần đó tắt).
 {
   "name": "okrs-push",
   "main": "src/index.js",
@@ -9,5 +10,8 @@
     "VAPID_PUBLIC": "BKyQbGBc_rwgpCDhT4wONWLnlcr5QI3UQkMOVfsQhJkN4aFYihHA7BQpUrhxSPey-KZx0ssnopjDdyFUhSB72Hs",
     "VAPID_SUB": "https://buunq1977.github.io/okrs-kaizen/"
   },
+  // Tính số cần hơn 10 ms CPU: chạy trong Durable Object (30 giây CPU)
+  "durable_objects": { "bindings": [{ "name": "NUM", "class_name": "NumReader" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NumReader"] }],
   "observability": { "enabled": true }
 }

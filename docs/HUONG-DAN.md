@@ -36,6 +36,8 @@ Ba app (OKRs Kaizen, Ads Hub, Workspace) đều cài được như app và có t
 | ☀️ Chốt OKR hôm nay | hạn chốt OKR − 30 phút (07:30) | OKR hôm nay chưa chốt / chưa lập |
 | 📅 Rà tuần | Chủ nhật 20:00 | Kaizen tuần chưa có bài học / nguyên nhân |
 | 🗓️ Rà tháng / quý | Ngày cuối tháng 20:00 | Kaizen số liệu chưa quyết định đủ KR, chưa ghi lý do bỏ |
+| 🎯 KR đạt đích · 🔴 KR chuyển đỏ | Trong vòng 30 phút sau khi số đổi, 6:00–22:00 | Mỗi KR tối đa 1 lần/ngày cho mỗi loại |
+| 🌆 Bản tin tối | 20:00 (đổi ở Cài đặt → Nhắc giờ) | Ngày nào cũng gửi: % O, KA còn lại, KR đổi trong ngày |
 
 Bật: **Cài đặt → Nhắc giờ → 🔔 Bật thông báo nhắc giờ** → Cho phép → trong ~5 phút có thông báo thử. Bỏ tick từng loại hoặc **Tắt trên máy này** ở cùng chỗ. Bấm thông báo mở đúng màn hình (Hôm nay / Tuần / Tháng).
 
@@ -180,5 +182,6 @@ Chỉ cấu hình trang và hệ thống: Trang Ngày (số KR, khung giờ, l�
 | "Không thể cài đặt ứng dụng này" | Chrome còn bản cũ: kéo trang xuống tải lại 1–2 lần. Vẫn vậy: Chrome → ⋮ → Cài đặt → Cài đặt trang web → xoá dữ liệu trang (phải đăng nhập lại) |
 | Icon có logo Chrome ở góc | Mới là lối tắt, chưa cài: xoá lối tắt, tải lại trang, bấm 📲 Cài app |
 | Bật thông báo rồi mà không có thông báo thử | Đợi ~5 phút (máy chủ kiểm tra 5 phút/lần, không cần PC). Vẫn không: xem hàng dưới |
+| Không nhận báo KR / bản tin tối, nhắc giờ vẫn có | Kiểm tra đã tick loại đó. Bản tin ghi "chưa đọc được" nguồn nào thì khoá đọc của nguồn đó hỏng hoặc bị thu hồi |
 | "Thông báo bị chặn" / không nhận nhắc | Chrome → ⋮ → Cài đặt trang web → Thông báo → Cho phép; Android → Cài đặt → Ứng dụng → OKRs (hoặc Chrome) → Thông báo → Bật; Pin → Không giới hạn |
 | Không nhận nhắc dù chưa làm | Nhắc chỉ gửi trong 30 phút sau giờ hẹn, 1 lần/ngày. Kiểm tra giờ nhắc ở Cài đặt → Nhắc giờ và loại nhắc đang tick |

@@ -6,15 +6,18 @@ import { VAPID_PUBLIC } from './config'
 export { VAPID_PUBLIC }
 
 
-export type PushPrefs = { kaizen: boolean; kaizen_final: boolean; okr: boolean; week: boolean; month: boolean }
+export type PushPrefs = { kaizen: boolean; kaizen_final: boolean; okr: boolean; week: boolean; month: boolean; kr_hit: boolean; kr_red: boolean; digest: boolean }
 export const PUSH_KINDS: { key: keyof PushPrefs; label: string }[] = [
   { key: 'kaizen', label: '🌙 Chốt Kaizen hôm nay (giờ nhắc)' },
   { key: 'kaizen_final', label: '⏰ Sắp hết giờ chốt Kaizen' },
   { key: 'okr', label: '☀️ Chốt OKR hôm nay (sáng)' },
   { key: 'week', label: '📅 Rà tuần (Chủ nhật)' },
   { key: 'month', label: '🗓️ Rà tháng / quý (ngày cuối tháng)' },
+  { key: 'kr_hit', label: '🎯 KR đạt đích' },
+  { key: 'kr_red', label: '🔴 KR chuyển đỏ' },
+  { key: 'digest', label: '🌆 Bản tin tối (% O, KA còn lại, KR đổi trong ngày)' },
 ]
-export const DEFAULT_PREFS: PushPrefs = { kaizen: true, kaizen_final: true, okr: true, week: true, month: true }
+export const DEFAULT_PREFS: PushPrefs = { kaizen: true, kaizen_final: true, okr: true, week: true, month: true, kr_hit: true, kr_red: true, digest: true }
 
 export const pushSupported = () =>
   typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window

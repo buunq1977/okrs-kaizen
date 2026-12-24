@@ -1,5 +1,7 @@
 /* Bản tin "Từ lần xem trước" (SPEC §14): so số hiện tại với số ở lần xem trước. Logic thuần, có test. */
+import { AREA_NAME, KIND_NAME, type LongSum } from './longCalc'
 import type { SColor } from './numeric'
+import { isAutoKr } from './rollup'
 
 /** Số đã xem. a = thực tế, p = %, c = màu tình trạng. KA: 1 = đã xong. */
 export interface Seen {
@@ -108,4 +110,14 @@ export function sourceName(auto: boolean, last: string | undefined): string {
   if (!last) return ''
   if (auto || last.startsWith('KR con')) return last
   return last.startsWith('tuần ') ? 'Kaizen tuần' : 'nhập tay'
+}
+
+/** O kỳ dài kèm KR ở dạng so sánh được. */
+export function fromLong(sm: LongSum): NowO[] {
+  return sm.objs.map(({ o, krs, pct }) => {
+    const ks = krs.map(({ kr, st, src }) => ({ id: kr.id, title: kr.title || 'KR chưa đặt tên', unit: kr.unit ?? '', target: kr.target ?? null, a: st.actual, p: st.pct, c: st.color, source: sourceName(isAutoKr(kr), src) }))
+    // Có KR đủ Từ–Đến mà không ra số = chưa đọc được nguồn: % của O lúc này không tin được
+    const lost = krs.some((x) => x.kr.baseline != null && x.kr.target != null && x.st.actual === null)
+    return { id: o.id, title: o.title, label: `${sm.kind === 'kickoff' ? KIND_NAME.kickoff : 'O ' + KIND_NAME[sm.kind].toLowerCase()} · ${AREA_NAME[o.area!]}`, screen: sm.kind, date: sm.start, p: lost ? null : pct, krs: ks, kas: [] }
+  })
 }

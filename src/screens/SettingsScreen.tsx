@@ -42,6 +42,9 @@ function Row({ label, children, unit }: { label: string; children: ReactNode; un
   )
 }
 
+/** Số được đọc mỗi 30 phút trong 6:00–22:00, nên giờ bản tin đi theo bước 30 phút. */
+const DIGEST_TIMES = Array.from({ length: 33 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
+
 export default function SettingsScreen() {
   const { settings, setSettings, toast } = useApp()
   const [s, setS] = useState<Settings>(settings)
@@ -154,6 +157,15 @@ export default function SettingsScreen() {
               <input type="time" value={(s.push_month_time ?? '20:00').slice(0, 5)} onChange={(e) => set('push_month_time', e.target.value)} />
             </Row>
           </>
+        )}
+        {s.push_digest_time !== undefined && (
+          <Row label="Bản tin tối lúc">
+            <select value={s.push_digest_time.slice(0, 5)} onChange={(e) => set('push_digest_time', e.target.value)}>
+              {DIGEST_TIMES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </Row>
         )}
         <PushBox />
       </Sec>

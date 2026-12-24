@@ -58,7 +58,7 @@ export default function PushBox() {
         </button>
       )}
       <p className="note">
-        Gửi kể cả khi đã đóng app (máy chủ Cloudflare kiểm tra mỗi 5 phút, có thể trễ tối đa ~5 phút). Đã xác nhận Kaizen / đã chốt OKR / đã rà thì không nhắc. Mỗi nhắc 1 lần / ngày.
+        Gửi kể cả khi đã đóng app (máy chủ Cloudflare kiểm tra mỗi 5 phút, có thể trễ tối đa ~5 phút). Đã xác nhận Kaizen / đã chốt OKR / đã rà thì không nhắc. Mỗi nhắc 1 lần / ngày. Số của KR được đọc lại mỗi 30 phút, từ 6:00 đến 22:00. Tên KR và số tiền có thể hiện trên màn hình khoá.
       </p>
     </div>
   )

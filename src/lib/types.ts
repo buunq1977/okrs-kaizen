@@ -298,6 +298,7 @@ export interface Settings {
   push_okr_lead_min?: number // nhắc chốt OKR: x phút trước hạn chốt OKR sáng (016)
   push_week_time?: string // Chủ nhật: nhắc rà tuần (016)
   push_month_time?: string // ngày cuối tháng: nhắc rà tháng / quý (016)
+  push_digest_time?: string // bản tin tối (019), theo bước 30 phút
   gap_suggest_pts: number
   ka_autotick: boolean
   status_red: number
