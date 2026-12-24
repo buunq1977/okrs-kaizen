@@ -3,8 +3,8 @@ import { useApp } from '../../lib/ctx'
 import { errMsg, getMainObjective, getPeriod, insert, listBy } from '../../lib/db'
 import { addDays, fmtDM } from '../../lib/dates'
 import { ACTION_CRITERIA, GAP_KEYWORD, gapSuggest, highlight } from '../../lib/okr'
-import type { JournalRow, KA, KaizenData, KR, Lesson, NextAction, Objective, Period, PeriodKind } from '../../lib/types'
-import { Criteria, FocusBand, PctPill, Step, Txt, toNum } from '../ui'
+import type { JournalRow, KaizenData, KR, Lesson, NextAction, Objective, Period, PeriodKind } from '../../lib/types'
+import { Criteria, Step, Txt, toNum } from '../ui'
 
 type ActRows = {
   rows: NextAction[]
@@ -13,40 +13,6 @@ type ActRows = {
   del: (id: string) => Promise<void>
 }
 const uid = () => Math.random().toString(36).slice(2, 10)
-
-/** Tóm tắt OKR chỉ đọc ở đầu tab Kaizen (C19). */
-export function OkrSummary({ o, krs, kas, pcts }: { o: Objective; krs: KR[]; kas: KA[]; pcts: number[] }) {
-  return (
-    <section className="summary">
-      <div className="fld-l">Kế hoạch đã lập (chỉ đọc)</div>
-      <b className="sum-o">{o.title || 'Chưa đặt tiêu điểm'}</b>
-      {(o.o_metric || o.o_target !== null) && (
-        <span className="note">
-          Số đo O: {o.o_metric} {o.o_target !== null && `· đích ${o.o_target}`}
-        </span>
-      )}
-      <div className="sum-krs">
-        {krs.map((k, i) => (
-          <div key={k.id} className="sum-kr">
-            <div>
-              <b>KR{i + 1}</b> {k.title} <PctPill pct={pcts[i]} />
-            </div>
-            <ul>
-              {kas
-                .filter((a) => a.kr_id === k.id)
-                .map((a) => (
-                  <li key={a.id} className={a.done ? 'done' : ''}>
-                    {a.done ? '✓' : '○'} {a.title}
-                    {a.aff_target != null && a.aff_count != null && ` (${a.aff_count}/${a.aff_target})`}
-                  </li>
-                ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
 
 const NEXT_LABEL = { day: 'ngày mai', week: 'tuần sau' } as const
 
@@ -97,8 +63,9 @@ export function Kaizen(props: {
 
   return (
     <div className="kaizen">
+      <div className="kz-cols">
+      <div className="kz-col">
       <Step n="1" title="Đo lường" hint="% thực thi lấy tự động từ KR/KA. Đo thêm O thực tế: tiêu điểm có đạt thật không?" open done={actual !== null}>
-        <FocusBand title={o.title} exec={exec} actual={actual} />
         {o.o_target !== null ? (
           <label className="fld inline">
             <span>O thực tế ({o.o_metric || 'số đo'})</span>
@@ -142,16 +109,18 @@ export function Kaizen(props: {
         open
         done={journal.some((r) => r.result.trim())}
       >
-        <button className="btn" onClick={prefill}>
+        <button className="btn kz-fill" onClick={prefill}>
           {level === 'day' ? 'Điền sẵn từ lịch và KA đã tick' : 'Điền sẵn từ các ngày trong tuần'}
         </button>
         <div className="journal">
-          <div className="jr jh">
-            <span>{level === 'day' ? 'Giờ' : 'Ngày'}</span>
-            <span>Đã làm gì</span>
-            <span>Kết quả</span>
-            <span />
-          </div>
+          {journal.length > 0 && (
+            <div className="jr jh">
+              <span>{level === 'day' ? 'Giờ' : 'Ngày'}</span>
+              <span>Đã làm gì</span>
+              <span>Kết quả</span>
+              <span />
+            </div>
+          )}
           {journal.map((r) => (
             <div key={r.id} className="jr">
               <Txt value={r.time} onSave={(v) => setRow(r.id, { time: v })} placeholder={level === 'day' ? '09:30' : 'T2 02/11'} label={level === 'day' ? 'Giờ' : 'Ngày'} />
@@ -168,6 +137,8 @@ export function Kaizen(props: {
         </button>
       </Step>
 
+      </div>
+      <div className="kz-col">
       <Step n="2b" title="Nguyên nhân % tiêu điểm" hint="Nguyên nhân của cả thành công lẫn thất bại, tới tận cùng, dừng ở nguyên nhân đổi được bằng 1 hành động. Bôi đỏ từ khoá." open done={keywords.length > 0}>
         <Txt multiline rows={4} value={k.causes} onSave={(v) => save({ causes: v })} placeholder="VD: Chưa tập trung vì không rõ tiêu điểm từ tối hôm trước…" />
         <div className="addrow">
@@ -287,6 +258,8 @@ export function Kaizen(props: {
           </button>
         </div>
       </Step>
+      </div>
+      </div>
 
       <section className="selfcheck">
         <p className="redq">Bản Kaizen đã cụ thể chưa? Bạn hài lòng với nó chưa? Nếu chưa thì chưa hài lòng chỗ nào? Ai có thể giúp mình làm rõ phần này? Liên hệ tham vấn ngay.</p>

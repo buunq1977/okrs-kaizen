@@ -192,7 +192,7 @@ export function KaizenSave({ label }: { label: string }) {
       <button className="btn primary" onClick={save}>
         💾 Lưu {label}
       </button>
-      <span className="note">{at ? `Đã lưu lúc ${at}.` : 'Các ô tự lưu khi rời ô; bấm Lưu để chắc chắn trước khi đóng trang.'}</span>
+      <span className={'note' + (at ? '' : ' kz-hint')}>{at ? `Đã lưu lúc ${at}.` : 'Các ô tự lưu khi rời ô; bấm Lưu để chắc chắn trước khi đóng trang.'}</span>
     </div>
   )
 }

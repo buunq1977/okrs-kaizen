@@ -3,6 +3,7 @@ import { Analyze, CarryOver, Observe, RootCauses } from '../components/day/Obser
 import { ChangeDialog } from '../components/long/ChangeDialog'
 import { AffDiagnosis, AffLongKrs, AffPulse } from '../components/aff/AffOkr'
 import { Events } from '../components/long/Events'
+import { TriggerPanel } from '../components/KzNum'
 import { KaizenLong } from '../components/long/KaizenLong'
 import { NumericKr, StatusPill } from '../components/long/NumericKr'
 import { Criteria, KaizenSave, Step, Txt, UpperBand, type Upper } from '../components/ui'
@@ -237,28 +238,10 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
           <Txt value={p.kaizen?.skip_reason} onSave={(v) => patchKaizen({ skip_reason: v })} placeholder="Lý do bỏ buổi rà" />
         </div>
       )}
-      {triggered.map(({ kr, st }) => {
-        const d = p.kaizen?.decisions?.[kr.id]
-        if (d && d.week === thisWeek) return null
-        return (
-          <div key={kr.id} className="alert red">
-            <b>{kr.title}</b> trễ &gt;{s.trigger_lag_pct}% {s.trigger_weeks} tuần liên tiếp (tình trạng {st.status}%). Bắt buộc chọn quyết định ngay tuần này:
-            {(
-              [
-                ['keep', 'Giữ'],
-                ['increase', 'Tăng nỗ lực'],
-                ['cut', 'Cắt phạm vi'],
-                ['change', 'Đổi cách làm'],
-                ['stop', 'Dừng'],
-              ] as const
-            ).map(([v, l]) => (
-              <button key={v} className="btn" onClick={() => patchKaizen({ decisions: { ...(p.kaizen?.decisions ?? {}), [kr.id]: { decision: v, reason: '', at: new Date().toISOString(), week: thisWeek } } })}>
-                {l}
-              </button>
-            ))}
-          </div>
-        )
-      })}
+      <TriggerPanel
+        items={triggered.filter(({ kr }) => p.kaizen?.decisions?.[kr.id]?.week !== thisWeek)}
+        onPick={(id, v) => patchKaizen({ decisions: { ...(p.kaizen?.decisions ?? {}), [id]: { decision: v, reason: '', at: new Date().toISOString(), week: thisWeek } } })}
+      />
       {qTrig.length > 0 && (
         <div className="alert red">
           {qTrig.map((x) => x.kr.title).join(', ')}: trễ &gt;{s.trigger_quarter_pct}%. Mở chẩn đoán đầy đủ ở tab Kaizen số liệu.{' '}
@@ -457,9 +440,13 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
         </div>
       ) : (
         <>
-        <AffPulse level={kind} start={start} end={end} />
-        <AffDiagnosis level={kind} start={start} end={end} k={p.kaizen ?? {}} save={patchKaizen} />
         <KaizenLong
+          affiliate={
+            <>
+              <AffPulse level={kind} start={start} end={end} />
+              <AffDiagnosis level={kind} start={start} end={end} k={p.kaizen ?? {}} save={patchKaizen} />
+            </>
+          }
           sum={sum}
           k={p.kaizen ?? {}}
           save={patchKaizen}

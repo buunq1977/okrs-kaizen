@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AffPulse } from '../aff/AffOkr'
-import { Kaizen, OkrSummary } from './Kaizen'
+import { Kaizen } from './Kaizen'
+import { KaizenHero } from '../KzNum'
 import { useApp, useMainObjective, usePeriod, useRows } from '../../lib/ctx'
 import { errMsg, eventsBetween, findPeriods, listBy, objectivesOf, seriesActiveOn } from '../../lib/db'
 import { loadKas } from '../../lib/kas'
@@ -70,7 +71,7 @@ export function DayKaizenPane({ date }: { date: string }) {
   const exec = execPercent(krs.rows.map((k, i) => ({ pct: pcts[i], weight: k.weight })), s.weights_enabled)
   return (
     <div className="stack">
-      <OkrSummary o={o} krs={krs.rows} kas={kas.rows} pcts={pcts} />
+      <KaizenHero label={`Tiêu điểm ngày ${fmtDM(date)}`} o={o} krs={krs.rows} kas={kas.rows} pcts={pcts} exec={exec} actual={oActualPercent(o)} />
       <Kaizen
         level="day"
         p={p}

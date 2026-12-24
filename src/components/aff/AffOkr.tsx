@@ -12,6 +12,7 @@ import { krKind } from '../../lib/krKind'
 import { fmtNum } from '../../lib/pace'
 import type { AffMetric, KA, KaizenData, KR, Objective } from '../../lib/types'
 import SrcLink from '../SrcLink'
+import { StatTile, TargetTile } from '../KzNum'
 import { toNum } from '../ui'
 import { useAff } from './useAff'
 
@@ -306,19 +307,11 @@ export function AffPulse({ level, start, end }: { level: 'day' | 'week' | 'month
           Mở Sổ dự án để cập nhật
         </button>
       </div>
-      <div className="aff-q-h">
-        {rows.map(([m, v]) => {
-          const n = sum(m)
-          return (
-            <span key={m} className={'pace-n ' + (n !== null && (v === null || n >= v) ? 'ok' : '')}>
-              {METRIC_NAME[m]} <b>{n ?? '–'}</b>
-              {v !== null ? ` / ${m === 'win' ? winsLabel(v) : v}` : ''}
-            </span>
-          )
-        })}
-        <span className={'pace-n ' + (profit !== null && profit >= 0 ? 'ok' : '')}>
-          Lợi nhuận đã nhận <b>{profit === null ? '–' : usd(profit)}</b>
-        </span>
+      <div className="stiles">
+        {rows.map(([m, v]) => (
+          <TargetTile key={m} label={METRIC_NAME[m]} n={sum(m)} target={v} targetLabel={v !== null && m === 'win' ? winsLabel(v) : undefined} ended={end < today()} />
+        ))}
+        <StatTile label="Lợi nhuận đã nhận" value={profit === null ? '–' : usd(profit)} tone={profit === null || profit === 0 ? 'none' : profit > 0 ? 'green' : 'red'} sub={profit === null || profit === 0 ? undefined : profit > 0 ? 'đang lãi' : 'đang âm'} />
       </div>
       <ul className="alerts">
         {noCost > 0 && <li className="yellow">🟡 {noCost} camp đang test chưa nhập chi phí hôm nay (lấy số từ Google Ads).</li>}
@@ -328,8 +321,12 @@ export function AffPulse({ level, start, end }: { level: 'day' | 'week' | 'month
         {level === 'week' && !fromRs && <li>Cuối tuần: nhập Doanh số + Thực nhận từ network cho các dự án đang chạy.</li>}
         {isLong && (
           <li>
-            Ngân sách test tháng sau: <b>{usd(nb)}</b> = lớn hơn trong hai số: sàn nhịp {usd(floor)} ({v2Of(cfg).kickoff_tests_month} test × maxtest {usd(c.phys.test_cost)}) hoặc {cfg.reinvest_pct}% lợi nhuận đã nhận tháng {curMonth.slice(5, 7)} sau phí, thuế ({usd(netRecv)}; trước phí {usd(recvMonth)}). Vốn ngoài cần bù:{' '}
-            <b>{usd(extraNeeded(adCharges(nb, v2Of(cfg).fee_pct, v2Of(cfg).tax_pct).total, cfg.reinvest_pct, netRecv))}</b>.
+            <details className="kzd-in">
+              <summary>
+                Ngân sách test tháng sau <b>{usd(nb)}</b> · vốn ngoài cần bù <b>{usd(extraNeeded(adCharges(nb, v2Of(cfg).fee_pct, v2Of(cfg).tax_pct).total, cfg.reinvest_pct, netRecv))}</b>
+              </summary>
+              Lấy số lớn hơn trong hai số: sàn nhịp {usd(floor)} ({v2Of(cfg).kickoff_tests_month} test × maxtest {usd(c.phys.test_cost)}) hoặc {cfg.reinvest_pct}% lợi nhuận đã nhận tháng {curMonth.slice(5, 7)} sau phí, thuế ({usd(netRecv)}; trước phí {usd(recvMonth)}).
+            </details>
           </li>
         )}
       </ul>
@@ -399,56 +396,65 @@ export function AffDiagnosis({ level, start, end, k, save }: { level: Level; sta
       ? ['% duyệt hoa hồng (đơn quá hạn payout)', `cảnh báo < ${v2Of(cfg).approval_warn_pct}%`, apprR ? pct(apprR.pct) : '–', '', data.appr ? pct(data.appr.saas.pct) : '–']
       : ['% duyệt hoa hồng', `${BENCH.commission_approval}% (giả định)`, pct(mp.approval), '', pct(ms.approval)],
   ]
+  const finding = (f: (typeof fs)[number]) => {
+      const text = `${f.stage}: ${f.text} → ${f.action}`
+      return (
+        <li key={f.key} className={f.level === 'info' ? '' : f.level}>
+          {icon[f.level]} <b>{f.stage}:</b> {f.text}. {f.action}{' '}
+          {f.level !== 'green' &&
+            (saved.has(text) ? (
+              <span className="note">· đã ghi bài học</span>
+            ) : (
+              <button className="btn mini" onClick={() => save({ num_lessons: [...lessons, { id: Math.random().toString(36).slice(2, 10), text, number: f.number }] })}>
+                Ghi thành bài học có số
+              </button>
+            ))}
+        </li>
+      )
+  }
+  const jam = fs.filter((f) => f.level === 'red' || f.level === 'yellow')
+  const rest = fs.filter((f) => f.level !== 'red' && f.level !== 'yellow')
   return (
     <div className="aff-q">
       <div className="aff-q-h">
-        <b>Chẩn đoán phễu Affiliate</b>
+        <b>Phễu Affiliate đang nghẽn ở đâu</b>
         <span className="note">Khối lượng tính trong kỳ; tỷ lệ đo trên 3 tháng gần nhất để đủ mẫu</span>
       </div>
-      <div className="tbl">
-        <table className="ktable aff-t">
-          <thead>
-            <tr>
-              <th />
-              <th>Vật lý: đặt / chuẩn</th>
-              <th>Vật lý: đo được</th>
-              <th>SaaS: đặt</th>
-              <th>SaaS: đo được</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rowsM.map((r) => (
-              <tr key={r[0]}>
-                <td>{r[0]}</td>
-                <td className="n">{r[1]}</td>
-                <td className="n">{r[2]}</td>
-                <td className="n">{r[3]}</td>
-                <td className="n">{r[4]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <ul className="alerts">
-        {fs.map((f) => {
-          const text = `${f.stage}: ${f.text} → ${f.action}`
-          return (
-            <li key={f.key} className={f.level === 'info' ? '' : f.level}>
-              {icon[f.level]} <b>{f.stage}:</b> {f.text}. {f.action}{' '}
-              {f.level !== 'green' &&
-                (saved.has(text) ? (
-                  <span className="note">· đã ghi bài học</span>
-                ) : (
-                  <button className="btn mini" onClick={() => save({ num_lessons: [...lessons, { id: Math.random().toString(36).slice(2, 10), text, number: f.number }] })}>
-                    Ghi thành bài học có số
-                  </button>
+      {jam.length > 0 ? <ul className="alerts">{jam.map(finding)}</ul> : <p className="note">Chưa thấy khâu nghẽn.</p>}
+      <details className="kzd">
+        <summary>
+          <span className="kzd-more">Xem bảng tỷ lệ phễu, ROI{rest.length > 0 ? ` và ${rest.length} ghi chú` : ''}</span>
+        </summary>
+        <div className="kzd-b">
+          {rest.length > 0 && <ul className="alerts">{rest.map(finding)}</ul>}
+          <div className="tbl">
+            <table className="ktable aff-t">
+              <thead>
+                <tr>
+                  <th />
+                  <th>Vật lý: đặt / chuẩn</th>
+                  <th>Vật lý: đo được</th>
+                  <th>SaaS: đặt</th>
+                  <th>SaaS: đo được</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rowsM.map((r) => (
+                  <tr key={r[0]}>
+                    <td>{r[0]}</td>
+                    <td className="n">{r[1]}</td>
+                    <td className="n">{r[2]}</td>
+                    <td className="n">{r[3]}</td>
+                    <td className="n">{r[4]}</td>
+                  </tr>
                 ))}
-            </li>
-          )
-        })}
-      </ul>
-      {fromRs && data.ws && <RoiByField data={data} />}
-      <p className="note">Hệ số đo được khác số đặt nhiều thì cập nhật ở Mô hình thu nhập → Cấu hình mô hình trong buổi rà đầu kỳ (nút "Dùng số đo").</p>
+              </tbody>
+            </table>
+          </div>
+          {fromRs && data.ws && <RoiByField data={data} />}
+          <p className="note">Hệ số đo được khác số đặt nhiều thì cập nhật ở Mô hình thu nhập → Cấu hình mô hình trong buổi rà đầu kỳ (nút "Dùng số đo").</p>
+        </div>
+      </details>
     </div>
   )
 }

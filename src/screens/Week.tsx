@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Kaizen, OkrSummary } from '../components/day/Kaizen'
+import { Kaizen } from '../components/day/Kaizen'
+import { KaizenHero, StatTile, TriggerPanel } from '../components/KzNum'
+import { recapOf } from '../lib/recap'
 import { KrBlocks, ObjectiveBlock } from '../components/day/Okr'
 import { Analyze, CarryOver, Observe, RootCauses } from '../components/day/Observe'
 import { FocusBand, KaizenSave, PctPill, Step, UpperBand, type Upper } from '../components/ui'
@@ -199,14 +201,8 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
     return ''
   }
 
-  const daysTable = (
-    <section className="sec">
-      <h3>
-        Ngày trong tuần
-        <span className="hint">
-          Mức tập trung: <b>{focus}/7</b> ngày có O phục vụ KR/KA tuần (thông tin, không bắt buộc)
-        </span>
-      </h3>
+  const wkRecap = recapOf(days.map((d) => ({ date: d.date, score: d.score, kaDone: 0, kaAll: 0, confirm: 'none' as const, lessons: 0 })), ws, we, today(), s.pass_pct)
+  const daysList = (
       <div className="list">
         {days.map((d) => (
           <div key={d.date} className="wkday">
@@ -221,6 +217,16 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
           </div>
         ))}
       </div>
+  )
+  const daysTable = (
+    <section className="sec">
+      <h3>
+        Ngày trong tuần
+        <span className="hint">
+          Mức tập trung: <b>{focus}/7</b> ngày có O phục vụ KR/KA tuần (thông tin, không bắt buộc)
+        </span>
+      </h3>
+      {daysList}
     </section>
   )
 
@@ -237,24 +243,7 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
           </>
         }
       />
-      {triggered.map(({ kr, st }) => (
-        <div key={kr.id} className="alert red">
-          Luật kích hoạt: KR tháng <b>{kr.title}</b> trễ &gt;{s.trigger_lag_pct}% {s.trigger_weeks} tuần liên tiếp (tình trạng {st.status}%). Bắt buộc chọn quyết định ngay tuần này:
-          {(
-            [
-              ['keep', 'Giữ'],
-              ['increase', 'Tăng nỗ lực'],
-              ['cut', 'Cắt phạm vi'],
-              ['change', 'Đổi cách làm'],
-              ['stop', 'Dừng'],
-            ] as const
-          ).map(([v, l]) => (
-            <button key={v} className="btn" onClick={() => decide(kr.id, v)}>
-              {l}
-            </button>
-          ))}
-        </div>
-      ))}
+      <TriggerPanel items={triggered} scope="tháng" onPick={decide} />
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'okr'} onClick={() => setTab('okr')}>
           OKR tuần
@@ -412,8 +401,36 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
         </div>
       ) : (
         <div className="stack">
-          <OkrSummary o={o} krs={krs.rows} kas={kas.rows} pcts={krPcts} />
-          {daysTable}
+          <KaizenHero label="Tiêu điểm tuần" o={o} krs={krs.rows} kas={kas.rows} pcts={krPcts} exec={exec} actual={actual} />
+          <section className="sec">
+            <h3>7 ngày trong tuần</h3>
+            <div className="wk7">
+              <div className="bars wk7-bars">
+                {days.map((d) => (
+                  <button key={d.date} type="button" className={'b ' + colorOf(d.score, s) + (d.date === today() ? ' cur' : '')} title={d.o?.title.trim() || 'Chưa lập O'} aria-label={`${DOW[isoDow(d.date)]} ${fmtDM(d.date)}: ${d.score === null ? 'chưa có số' : d.score + '%'}. Mở ngày này`} onClick={() => go('day', d.date)}>
+                    <b>{d.score === null ? '–' : d.score + '%'}</b>
+                    <i style={{ height: (d.score ?? 0) * 0.62 + '%' }} />
+                    <span>
+                      {DOW[isoDow(d.date)]}
+                      <br />
+                      {fmtDM(d.date)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <div className="stiles">
+                <StatTile label="Trung bình ngày" value={wkRecap.avg === null ? '–' : wkRecap.avg + '%'} sub="không tính hôm nay" />
+                <StatTile label={`Ngày đạt ≥ ${s.pass_pct}%`} value={wkRecap.passed} unit={`/ ${wkRecap.scored}`} sub="ngày đã qua" />
+                <StatTile label="Tập trung" value={focus} unit="/ 7" sub="ngày phục vụ KR, KA tuần" />
+              </div>
+            </div>
+            <details className="kzd">
+              <summary>
+                <span className="kzd-more">Xem O từng ngày</span>
+              </summary>
+              {daysList}
+            </details>
+          </section>
           <Kaizen
             level="week"
             p={p}

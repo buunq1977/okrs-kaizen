@@ -445,12 +445,16 @@ Thanh trên cùng: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng ·
 5. **Sổ dự án:** mục tiêu tuần & tháng, bộ đếm search + lý do loại, danh sách **Cần xử lý** (dự án Research + số Ads-Hub, cờ dừng/thắng), dự án nhập tay cũ.
 6. **Mô hình thu nhập:** 3 tab **Kế hoạch Affiliate** (cổng, nguồn lực & cảnh báo, chỉ tiêu Năm → Ngày, bảng phân bổ, hệ số đang dùng) · **Cấu hình mô hình** (mục tiêu, ngân sách, phí, vốn, cổng, hệ số 3 mô hình, số đo) · **Kết nối nguồn số** (đăng nhập Research + Ads-Hub, ngưỡng dùng chung).
 7. **Cây liên kết:** Tầm nhìn → … → KA, màu theo tình trạng.
-8. **Lịch sử Kaizen:** tìm theo từ khoá đỏ, nhóm nguyên nhân, quyết định.
+8. **Lịch sử Kaizen:** lọc theo cấp, xếp hạng từ khoá đỏ lặp lại, tìm theo từ khoá, nhóm nguyên nhân, quyết định; mỗi kỳ 1 dòng, bấm để mở chi tiết.
 9. **Hướng dẫn:** nội dung `docs/HUONG-DAN.md`.
 10. **Cài đặt:** chỉ cấu hình trang và hệ thống (§15), chia 2 cột.
 
 Mỗi cấp có **2 tab OKR | Kaizen**, chuyển bằng 1 chạm, không chia đôi màn hình.
-- Tab Kaizen có phần đầu **tóm tắt OKR chỉ đọc** (O, KR, %, KA đã tick).
+- Tab Kaizen Ngày/Tuần có phần đầu **tóm tắt OKR chỉ đọc**: dải tiêu điểm + % hoàn thành, 3 ô số (thực thi, O thực tế, KA xong), thanh % từng KR; danh sách KA thu gọn, bấm để mở.
+- **Ô số có chỉ tiêu** (khối Affiliate): đủ thì xanh; chưa đủ thì màu trung tính khi kỳ còn chạy, hết kỳ mới đỏ.
+- **Kaizen Tuần:** biểu đồ cột % 7 ngày, bấm cột để mở ngày. Các KR bị luật kích hoạt (§11.3) gom vào 1 khối, mỗi KR 1 dòng.
+- **Kaizen số liệu:** bước Số liệu lên đầu, đếm KR đỏ / vàng / xanh / đã quyết định; mỗi KR 1 thanh thực tế có vạch mốc kế hoạch đến nay. Khối Affiliate chỉ hiện sẵn khâu nghẽn, bảng tỷ lệ và ROI thu gọn.
+- Máy tính chia 2 cột, điện thoại 1 cột và không kéo ngang. Bản in / PDF tự mở các phần thu gọn.
 - Tab mở sẵn: trước giờ nhắc (giờ chốt − 60–90 phút) → OKR; sau giờ nhắc → Kaizen; lập kế hoạch kỳ tới → OKR. Tháng/Quý/Năm: trong cửa sổ rà → Kaizen, ngoài cửa sổ → OKR.
 
 Thẻ nền trắng có tiêu đề xanh, ô cần nhập tô nổi, mục cố định vàng đậm, dải **TIÊU ĐIỂM + % HOÀN THÀNH**, câu hỏi gợi ý dạng placeholder/tooltip. Responsive cho điện thoại, lưu tự động, xuất PDF/Excel từng kỳ.
@@ -560,3 +564,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.7 | 24/12/2026 | §3.1, §13.1, §15, §16 | Thêm thông báo theo số: KR đạt đích, KR chuyển đỏ, bản tin tối 20:00; Worker đọc số mỗi 30 phút. KR con chưa đọc được nguồn thì KR cha hiện "–" thay cho số thiếu. Migration 019, SQL đọc riêng ở Workspace và Ads-Hub. |
 | v0.8 | 24/12/2026 | §9.1 | Nút mở trang nguồn (Workspace, Ads-Hub) ở KR/KA tự đếm. Không có migration. |
 | v0.9 | 24/12/2026 | §13.1 | Thẻ OKR hôm nay trên Workspace, đọc số Worker đã tính. Không có migration. |
+| v0.10 | 24/12/2026 | §14 | Trang Kaizen các cấp và Lịch sử: số nổi bật, bố cục gọn cho máy tính và điện thoại; số có chỉ tiêu chỉ đỏ khi hết kỳ. Các bước, công thức và luật giữ nguyên. Không có migration. |

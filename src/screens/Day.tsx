@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ConfirmBar, DayKaizenPane, DayPeek } from '../components/day/DayKaizen'
-import { Kaizen, OkrSummary } from '../components/day/Kaizen'
+import { Kaizen } from '../components/day/Kaizen'
+import { KaizenHero } from '../components/KzNum'
 import { KrBlocks, ObjectiveBlock } from '../components/day/Okr'
 import { Analyze, CarryOver, Observe, RootCauses } from '../components/day/Observe'
 import { Schedule, toggleEntry } from '../components/day/Schedule'
@@ -406,7 +407,7 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
         </div>
       ) : date <= t0 ? (
         <div className="stack">
-          <OkrSummary o={o} krs={krs.rows} kas={kas.rows} pcts={krPcts} />
+          <KaizenHero label={`Tiêu điểm ngày ${fmtDM(date)}`} o={o} krs={krs.rows} kas={kas.rows} pcts={krPcts} exec={exec} actual={actual} />
           <Kaizen
             level="day"
             p={p}

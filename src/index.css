@@ -795,3 +795,167 @@ main.thm .work .wk-top { flex-direction: row; flex-wrap: wrap; align-items: cent
 .wk-list small { color: var(--ink-2) }
 .wk-ev { width: 22px; flex: none }
 .wk-back { align-self: flex-start; justify-self: start; margin-bottom: 10px }
+
+/* ===== Trang Kaizen: số nổi bật, gọn trên cả máy tính và điện thoại (SPEC §14) ===== */
+.stiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px }
+.stile { --tc: var(--ink-2); display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 11px; border-radius: 9px; background: var(--sheet); border: 1px solid var(--rule) }
+.stile.green { --tc: var(--good) }
+.stile.yellow { --tc: var(--warn) }
+.stile.red { --tc: var(--signal) }
+.stile-l { font: 600 11.5px/1.3 var(--f-body); color: var(--ink-2) }
+.stile-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px }
+.stile-v b { font: 700 24px/1.15 var(--f-display); color: var(--ink); font-variant-numeric: tabular-nums }
+.stile-v small { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums }
+.stile-s { font-size: 11.5px; line-height: 1.35; color: var(--tc); overflow-wrap: anywhere }
+.stile:is(.green, .yellow, .red) .stile-s { font-weight: 600 }
+.stile-bar { display: block; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden }
+.stile-bar i { display: block; height: 100%; border-radius: 3px; background: var(--navy) }
+.stile:is(.green, .red) .stile-bar i { background: var(--tc) }
+
+.kzh { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 12px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) }
+.kzh-top { display: flex; align-items: center; gap: 18px; padding: 14px 18px; background: var(--brand); color: #fff; min-width: 0 }
+.kzh-top.red { background: var(--signal) }
+.kzh-top.yellow { background: var(--warn) }
+.kzh-top.green { background: var(--good) }
+.kzh-top small { display: block; font: 600 11px/1.4 var(--f-body); text-transform: uppercase; letter-spacing: .06em }
+@media (prefers-color-scheme: dark) { .kzh-top:is(.red, .yellow, .green) { color: #0d1420 } }
+.kzh-p { flex: none; text-align: center }
+.kzh-p b { display: block; font: 700 44px/1 var(--f-display); font-variant-numeric: tabular-nums }
+.kzh-t { min-width: 0 }
+.kzh-t b { font: 700 18px/1.3 var(--f-display); overflow-wrap: anywhere }
+.kzh-s { padding: 10px; background: var(--paper); grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.kzh > .kzd { grid-column: 1 / -1; padding: 10px 14px }
+.kzh-krs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 18px; width: 100% }
+.kzh-kr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; font-size: 13px }
+.kzh-kr .stile-bar { grid-column: 1 / -1 }
+.kzh-kr.red .stile-bar i { background: var(--signal) }
+.kzh-kr.yellow .stile-bar i { background: var(--warn) }
+.kzh-kr.green .stile-bar i { background: var(--good) }
+.kzh .sum-kr { background: var(--paper) }
+
+.kzd > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.kzd > summary::-webkit-details-marker { display: none }
+.kzd-more { color: var(--navy); font: 600 13px var(--f-body); padding: 4px 0 }
+.kzd-more::before { content: '▸ ' }
+.kzd[open] > summary .kzd-more::before { content: '▾ ' }
+.kzd > summary + * { margin-top: 8px }
+.kzd-b { display: grid; gap: 10px; min-width: 0 }
+.kzd-in > summary { cursor: pointer }
+
+.kz-cols, .kz-col { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+@media (min-width: 1000px) { .kz-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start } }
+.kz-fill { align-self: flex-start }
+.step .aff-q { margin: 0 }
+
+.trig { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--signal-soft); border-left: 4px solid var(--signal) }
+.trig p { margin: 0 0 4px; color: var(--signal) }
+.trig-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 6px 14px; align-items: center; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--signal) 22%, transparent) }
+.trig-t { overflow-wrap: anywhere }
+.trig-t .pill { background: var(--sheet) }
+
+.decbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--rule-2); border-radius: 8px; overflow: hidden; background: var(--sheet) }
+.decbar button { border: 0; border-left: 1px solid var(--rule); background: none; color: var(--ink); font: 600 12px/1.2 var(--f-body); padding: 7px 3px; min-height: 36px; cursor: pointer }
+.decbar button:first-child { border-left: 0 }
+.decbar button:hover:not(:disabled) { background: var(--brand-soft) }
+.decbar button[aria-pressed='true'] { background: var(--brand); color: #fff }
+.decbar button:disabled { opacity: .4; cursor: not-allowed }
+.decbar button:focus-visible { outline-offset: -2px }
+
+.kz-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px }
+.causebar { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 6px }
+.causebar .chip { padding: 6px 6px; font-size: 12px }
+.kaizen .decide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 14px; padding: 0 0 10px }
+.kaizen .decide:last-child { border-bottom: 0; padding-bottom: 0 }
+.kz-four { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+@media (min-width: 1000px) {
+  .kz-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .kaizen .decide { grid-template-columns: minmax(0, 1fr) 520px; align-items: center }
+  .kaizen .decide > input { grid-column: 1 / -1 }
+}
+.kz-adj { font-size: 12.5px; padding: 6px 10px; white-space: normal; text-align: left }
+
+.kzr-list { display: grid }
+.kzr { --tc: var(--ink-2); display: grid; grid-template-columns: minmax(0, 3fr) minmax(120px, 1.3fr) minmax(0, 4fr) 76px; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule) }
+.kzr:first-child { border-top: 0 }
+.kzr.red { --tc: var(--signal) }
+.kzr.yellow { --tc: var(--warn) }
+.kzr.green { --tc: var(--good) }
+.kzr small { color: var(--ink-2); font-size: 12px }
+.kzr-t { min-width: 0; overflow-wrap: anywhere }
+.kzr-t small, .kzr-t b { display: block }
+.kzr-n small { margin-left: 4px }
+.kzr-n b { font: 700 22px/1.1 var(--f-display); font-variant-numeric: tabular-nums }
+.kzr-b { min-width: 0 }
+.kzr-b small b { color: var(--tc) }
+.kzr-bar { position: relative; display: block; height: 10px; border-radius: 5px; background: var(--rule); margin: 3px 0 5px }
+.kzr-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--tc) }
+.kzr-bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); outline: 1px solid var(--sheet) }
+.kzr-key { margin: 0; font-size: 12px }
+.kzr-key i { display: inline-block; width: 16px; height: 8px; border-radius: 4px; background: var(--ink-2) }
+.kzr-key em { display: inline-block; width: 2px; height: 12px; background: var(--ink); vertical-align: -2px; margin-left: 10px }
+
+.wk7 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: center }
+.wk7-bars { height: 150px; margin: 0 }
+.wk7-bars .b { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); cursor: pointer; border-radius: 6px }
+.wk7-bars .b:hover { background: var(--brand-soft) }
+.wk7-bars b { font-size: 13px }
+.wk7-bars span { font-size: 11px; line-height: 1.3 }
+.wk7-bars .cur span { color: var(--brand-t); font-weight: 700 }
+
+.hk-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start }
+.hk-rank { display: grid; gap: 2px }
+.hk-rank button { display: grid; grid-template-columns: minmax(0, 1fr) 40% 34px; gap: 10px; align-items: center; border: 0; background: none; color: var(--ink); font: 500 13px var(--f-body); text-align: left; padding: 6px 4px; border-radius: 6px; cursor: pointer }
+.hk-rank button:hover { background: var(--brand-soft) }
+.hk-rank .stile-bar i { background: var(--signal) }
+.hk-rank b { text-align: right; font-variant-numeric: tabular-nums }
+.hk-f { display: flex; flex-wrap: wrap; gap: 6px }
+.hk-f .chip { padding: 6px 12px; font-size: 12.5px }
+.hk-row { border-top: 1px solid var(--rule) }
+.hk-row:first-child { border-top: 0 }
+.hk-row > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 9px 4px }
+.hk-row > summary::-webkit-details-marker { display: none }
+.hk-row > summary:hover { background: var(--brand-soft) }
+.hk-row > summary > b { color: var(--brand-t) }
+.hk-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hk-d { display: grid; gap: 6px; padding: 2px 4px 12px 148px }
+.hk-d p { margin: 0 }
+
+@media (max-width: 900px) { .wk7, .hk-top { grid-template-columns: minmax(0, 1fr) } .kzh { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 640px) {
+  .kaizen, .kz-cols, .kz-col { gap: 10px }
+  .kzh-top { padding: 12px 14px; gap: 14px }
+  .kzh-p b { font-size: 36px }
+  .kzh-t b { font-size: 16px }
+  .stile { padding: 8px 9px }
+  .stile-v b { font-size: 21px }
+  .stiles { gap: 6px; grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)) }
+  .trig-r { grid-template-columns: minmax(0, 1fr) }
+  .decbar button { font-size: 11.5px; min-height: 42px; padding: 5px 2px }
+  .causebar { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .causebar .chip { min-height: 34px }
+  .kzr { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px }
+  .kzr-t { grid-column: 1; grid-row: 1 }
+  .kzr > .pill { grid-column: 2; grid-row: 1 }
+  .kzr-n, .kzr-b { grid-column: 1 / -1 }
+  .journal { gap: 8px; overflow-x: visible }
+  .jr { min-width: 0; grid-template-columns: 82px minmax(0, 1fr) 28px; padding: 8px; border: 1px solid var(--rule); border-radius: 8px }
+  .jr.jh { display: none }
+  .jr > :nth-child(1) { grid-column: 1; grid-row: 1 }
+  .jr > :nth-child(4) { grid-column: 3; grid-row: 1 }
+  .jr > :nth-child(2) { grid-column: 2; grid-row: 1 }
+  .jr > :nth-child(3) { grid-column: 2 / -1; grid-row: 2 }
+  .stiles.kz-four { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .kz-four .stile { padding: 7px }
+  .kaizen .fld.inline { gap: 6px 8px }
+  .kaizen .fld.inline > span:first-child { min-width: 0; flex: 0 1 auto; max-width: 55% }
+  .kaizen .fld.inline input { width: 84px }
+  .kz-save { padding: 7px 10px; flex-wrap: nowrap }
+  .kz-hint { display: none }
+  .kzd-b .ktable { font-size: 11.5px }
+  main.thm .kzd-b .ktable :is(th, td) { padding: 6px 4px; white-space: normal; letter-spacing: 0; min-width: 0 }
+  .kzd-b .aff-q { padding: 8px }
+  .hk-row > summary { grid-template-columns: minmax(0, 1fr) auto }
+  .hk-l { grid-column: 1 / -1; white-space: normal }
+  .hk-d { padding-left: 4px }
+}
+@media print { .kzh-top, .stile-bar i, .kzr-bar i, .kzr-bar em, .bars i { print-color-adjust: exact; -webkit-print-color-adjust: exact } }

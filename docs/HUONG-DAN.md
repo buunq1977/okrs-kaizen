@@ -116,7 +116,7 @@ Bấm **Xác nhận** trước 22:00 (cần nhật ký hoặc đánh giá + ≥ 
 - KR tự đếm có nút **Mở … ↗** để xem trang nguồn (Research, Ads-Hub, Ví PayPal, Nộp tiền, Chi phí chung). Research hiện trạng thái hiện tại nên số dự án ở đó có thể khác số OKR đếm theo ngày.
 - **KR nhập tay cộng lên cấp trên**: chọn KR cha ở ô "Phân kỳ của KR quý/năm" và để **cùng đơn vị**, thì ghi số ở KR tháng là KR quý, KR năm tự tăng. Tháng nào đã có số từ KR con thì số ghi thẳng ở KR cha trong tháng đó không tính. KR chi phí, trần chi và ROAS không cộng lên.
 - **Sự kiện & mốc quan trọng**: tự hiện xuống lịch Tuần/Ngày. **Dự án trọng tâm** (Quý, Kỳ khởi động).
-- **Kaizen số liệu** (5 bước): Số liệu → Chẩn đoán (4 nhóm nguyên nhân) → Quyết định (Giữ · Tăng nỗ lực · Cắt phạm vi · Đổi cách làm · Dừng) → Bài học có số → Điều chỉnh. Khối **Chẩn đoán phễu Affiliate** chỉ khâu nghẽn; nút **Ghi thành bài học có số**.
+- **Kaizen số liệu** (5 bước): Số liệu → Chẩn đoán (4 nhóm nguyên nhân) → Quyết định (Giữ · Tăng nỗ lực · Cắt phạm vi · Đổi cách làm · Dừng) → Bài học có số → Điều chỉnh. Khối **Phễu Affiliate đang nghẽn ở đâu** chỉ khâu nghẽn; nút **Ghi thành bài học có số**.
 - **Điều chỉnh kế hoạch** có luật: thêm/nâng tự do trong trần KR; hạ đích ≤ 1 lần/KR/quý và không hạ khi nguyên nhân là "làm chưa đủ"; dừng ≤ 1 lần/quý; sửa ngoài buổi rà chờ 48 giờ. **Kế hoạch năm chỉ sửa ở Quý.**
 - **Đường xu hướng** trên thẻ KR: nét liền là thực tế, nét đứt là kế hoạch. Rê chuột hoặc chạm để xem số từng ngày. Hiện khi KR có số ở ít nhất 2 ngày.
 - Màu Tình trạng: đỏ < 70, vàng 70–89, xanh ≥ 90 (thực tế cộng dồn ÷ kế hoạch cộng dồn).
