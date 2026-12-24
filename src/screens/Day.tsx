@@ -204,8 +204,12 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
           ] as [DayTab, string, string][]
         ).map(([k, label, mark]) => (
           <span key={k} className="dtab">
-            <button role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
-              {label}
+            <button role="tab" aria-label={label + (mark === '✓' ? ', đã xác nhận' : mark === '!' ? ', chưa xác nhận' : mark ? ', đã chốt' : '')} aria-selected={tab === k} onClick={() => setTab(k)}>
+              <span className="tk">{label.split(' ')[0]}</span>{' '}
+              <span className="td">
+                {label.split(' ')[1].slice(0, 5)}
+                <span className="yr">{label.split(' ')[1].slice(5)}</span>
+              </span>
               {mark && <i className={'mk ' + (mark === '!' ? 'warn' : '')}>{mark}</i>}
             </button>
             {tab !== k && (

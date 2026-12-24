@@ -1041,3 +1041,18 @@ main.thm .entry input.et:not(:focus) { background: transparent; border-color: tr
 }
 main.thm .step.locked > h3 .n { color: var(--ink) }
 .entry.fixed .x { color: inherit }
+/* Điện thoại: 3 tab ngày nằm một hàng, tên ở trên, ngày ở dưới */
+@media (max-width: 640px) {
+  main.thm .daytabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px }
+  main.thm .daytabs .dtab { min-width: 0 }
+  main.thm .daytabs .dtab > button[role='tab'] { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 5px 4px; font-size: 14px; line-height: 1.25 }
+  main.thm .daytabs .tk { display: block; font-size: 12px }
+  main.thm .daytabs .yr { display: none }
+  main.thm .daytabs .mk { margin-left: 3px }
+  main.thm .daytabs .peek-btn { flex: 0 0 32px; min-height: 44px; margin: 0; padding: 0 }
+}
+@media (max-width: 350px) {
+  main.thm .daytabs { gap: 2px }
+  main.thm .daytabs .dtab > button[role='tab'] { padding: 5px 2px; font-size: 13px }
+  main.thm .daytabs .peek-btn { flex-basis: 26px }
+}
