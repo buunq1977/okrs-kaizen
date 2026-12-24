@@ -211,6 +211,7 @@ Không có lưới giờ, không có nhật ký. Kaizen dùng **Kaizen số li�
 - Bảng gồm: Năm thứ · Mục tiêu · **Điều kiện kiểm tra** (bắt buộc) · trạng thái hợp lệ.
 - Người dùng chọn **ngày bắt đầu Năm 1**.
 - **Kỳ khởi động:** nếu bắt đầu giữa năm (VD 04/11/2026), phần còn lại của năm là kỳ khởi động dùng cấu trúc Quý (3 O, KR số, dự án trọng tâm). Chu kỳ năm chuẩn bắt đầu từ cửa sổ 1–5/1 năm sau.
+- **Đổi thời gian kỳ khởi động:** chọn ngày bắt đầu kỳ và ngày bắt đầu Năm 1, kỳ kết thúc ngay trước Năm 1. Đích KR giữ nguyên; hạn nằm ngoài kỳ mới dời về cuối kỳ, mốc kế hoạch chia lại khi số mốc đổi. Kế hoạch đã chốt thì phải ghi lý do, và kéo dài kỳ không tự lùi hạn KR.
 
 | Năm | Mục tiêu (ví dụ người dùng nhập) | Điều kiện kiểm tra |
 |---|---|---|
@@ -567,3 +568,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.10 | 24/12/2026 | §14 | Trang Kaizen các cấp và Lịch sử: số nổi bật, bố cục gọn cho máy tính và điện thoại; số có chỉ tiêu chỉ đỏ khi hết kỳ. Các bước, công thức và luật giữ nguyên. Không có migration. |
 | v0.11 | 24/12/2026 | §14 | Tỷ lệ phễu và ROI trong Kaizen số liệu đổi từ bảng sang ô số so với chuẩn và thanh lãi / lỗ. Cách tính giữ nguyên. Không có migration. |
 | v0.12 | 24/12/2026 | §14 | Trang Hướng dẫn: viết lại theo bản mới, mục gập/mở, ô tìm, bảng thành thẻ trên điện thoại. Không đổi luật. Không có migration. |
+| v0.13 | 24/12/2026 | §8.2 | Đổi được ngày bắt đầu Kỳ khởi động và Năm 1 ngay trên trang Kỳ khởi động. Không có migration. |

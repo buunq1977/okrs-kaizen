@@ -998,3 +998,12 @@ main.thm .work .wk-top { flex-direction: row; flex-wrap: wrap; align-items: cent
   .hk-d { padding-left: 4px }
 }
 @media print { .kzh-top, .stile-bar i, .kzr-bar i, .kzr-bar em, .bars i, .roi-b i { print-color-adjust: exact; -webkit-print-color-adjust: exact } }
+
+/* Kỳ khởi động: đổi thời gian */
+.kick-dates { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 10px; padding: 0 14px; margin: 0 0 12px }
+.kick-dates > summary { cursor: pointer; padding: 11px 0; font-weight: 600; color: var(--brand-t) }
+.kick-dates[open] { padding-bottom: 14px }
+.kick-f { display: flex; flex-wrap: wrap; gap: 10px; align-items: end }
+.kick-dates ul { margin: 10px 0; padding-left: 18px }
+.kick-dates > input { margin: 0 0 10px }
+.kick-dates > .btn { margin-top: 10px }

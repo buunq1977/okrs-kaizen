@@ -39,7 +39,7 @@ export default function Vision() {
             Mở Kỳ khởi động
           </button>
         </div>
-        {settings.vision_start && <p className="note">Năm 1 bắt đầu {fmtDMY(settings.vision_start)}.</p>}
+        {settings.vision_start && <p className="note">Năm 1 bắt đầu {fmtDMY(settings.vision_start)}. Muốn đổi cả thời gian Kỳ khởi động thì mở Kỳ khởi động → Đổi thời gian.</p>}
       </Sec>
 
       <Sec title="Mục tiêu theo năm">

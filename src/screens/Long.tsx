@@ -14,6 +14,7 @@ import { useApp, usePeriod, useRows } from '../lib/ctx'
 import { useFocusTab } from '../lib/focus'
 import { errMsg, findPeriods, insert, listAll, listBy, listIn, objectivesOf, update } from '../lib/db'
 import { fmtDM, fmtDMY, fmtMonth, mondayOf, today } from '../lib/dates'
+import KickoffDates from '../components/long/KickoffDates'
 import { AREA_NAME, AREAS, checkpoints, ensureAreas, getKickoff, KIND_NAME, krEntries, loadLongSummary, longEnd, longShift, longStart, summarize } from '../lib/long'
 import { carryCandidates, effectiveLock, O_CRITERIA } from '../lib/okr'
 import { changeRule, inWindow, longLockCheck, quarterOf, quarterStart, quarterTriggered, reviewMissed, reviewWindow, type LongKind } from '../lib/numeric'
@@ -32,11 +33,11 @@ export default function Long({ kind, date, setDate }: { kind: LongKind; date: st
       .then(setKick)
       .catch((e) => toast(errMsg(e)))
   }, [kind, uid, toast])
-  if (kind === 'kickoff') return kick ? <LongInner kind="kickoff" start={kick.start_date} setDate={setDate} /> : <p className="note">Đang mở kỳ khởi động…</p>
+  if (kind === 'kickoff') return kick ? <LongInner key={kick.id + kick.start_date + kick.end_date} kind="kickoff" start={kick.start_date} setDate={setDate} onDates={setKick} /> : <p className="note">Đang mở kỳ khởi động…</p>
   return <LongInner key={kind + longStart(kind, date)} kind={kind} start={longStart(kind, date)} setDate={setDate} />
 }
 
-function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; setDate: (d: string) => void }) {
+function LongInner({ kind, start, setDate, onDates }: { kind: LongKind; start: string; setDate: (d: string) => void; onDates?: (p: Period) => void }) {
   const { uid, settings: s, toast, go, sync } = useApp()
   const { p, patch, patchKaizen } = usePeriod(kind, start)
   const pid = p?.id ?? ''
@@ -223,6 +224,7 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
         </span>
         <ExportButtons p={p} title={`OKR + Kaizen ${title(kind, start, end)}`} />
       </div>
+      {onDates && <KickoffDates p={p} end={end} krs={krs.rows} locked={locked} onSaved={onDates} />}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'okr'} onClick={() => setTab('okr')}>
           OKR {KIND_NAME[kind].toLowerCase()}

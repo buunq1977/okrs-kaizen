@@ -54,7 +54,7 @@ Bấm biểu tượng con mắt cạnh tên tab để xem nhanh tab khác mà kh
 | Quý | Ngày cuối quý hoặc ngày đầu quý sau | Rà KR, dự án trọng tâm. Đây là nơi duy nhất sửa kế hoạch năm |
 | Năm | 1–5/1 | Rà Tầm nhìn, OKR năm |
 
-Kỳ khởi động dùng cách làm giống Quý, cho phần thời gian trước Năm 1.
+Kỳ khởi động dùng cách làm giống Quý, cho phần thời gian trước Năm 1. Bấm **Đổi thời gian** ở đầu trang để chọn ngày bắt đầu kỳ và ngày bắt đầu Năm 1; kỳ tự kết thúc ngay trước Năm 1. Đích KR giữ nguyên, nhớ xem lại cho vừa số ngày.
 
 ### OKR: 3 O và KR số
 - Mỗi kỳ có 3 O: Công việc/Tài chính, Mối quan hệ, Thân–Tâm–Trí.
