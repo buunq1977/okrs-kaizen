@@ -446,7 +446,7 @@ Thanh trên cùng: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng ·
 6. **Mô hình thu nhập:** 3 tab **Kế hoạch Affiliate** (cổng, nguồn lực & cảnh báo, chỉ tiêu Năm → Ngày, bảng phân bổ, hệ số đang dùng) · **Cấu hình mô hình** (mục tiêu, ngân sách, phí, vốn, cổng, hệ số 3 mô hình, số đo) · **Kết nối nguồn số** (đăng nhập Research + Ads-Hub, ngưỡng dùng chung).
 7. **Cây liên kết:** Tầm nhìn → … → KA, màu theo tình trạng.
 8. **Lịch sử Kaizen:** lọc theo cấp, xếp hạng từ khoá đỏ lặp lại, tìm theo từ khoá, nhóm nguyên nhân, quyết định; mỗi kỳ 1 dòng, bấm để mở chi tiết.
-9. **Hướng dẫn:** nội dung `docs/HUONG-DAN.md`.
+9. **Hướng dẫn:** nội dung `docs/HUONG-DAN.md`, việc hằng ngày lên đầu. Mỗi mục `##` gập/mở được, mục 1 mở sẵn; ô tìm nhận chữ không dấu, chỉ hiện dòng khớp; trên điện thoại bảng thành thẻ.
 10. **Cài đặt:** chỉ cấu hình trang và hệ thống (§15), chia 2 cột.
 
 Mỗi cấp có **2 tab OKR | Kaizen**, chuyển bằng 1 chạm, không chia đôi màn hình.
@@ -566,3 +566,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.9 | 24/12/2026 | §13.1 | Thẻ OKR hôm nay trên Workspace, đọc số Worker đã tính. Không có migration. |
 | v0.10 | 24/12/2026 | §14 | Trang Kaizen các cấp và Lịch sử: số nổi bật, bố cục gọn cho máy tính và điện thoại; số có chỉ tiêu chỉ đỏ khi hết kỳ. Các bước, công thức và luật giữ nguyên. Không có migration. |
 | v0.11 | 24/12/2026 | §14 | Tỷ lệ phễu và ROI trong Kaizen số liệu đổi từ bảng sang ô số so với chuẩn và thanh lãi / lỗ. Cách tính giữ nguyên. Không có migration. |
+| v0.12 | 24/12/2026 | §14 | Trang Hướng dẫn: viết lại theo bản mới, mục gập/mở, ô tìm, bảng thành thẻ trên điện thoại. Không đổi luật. Không có migration. |

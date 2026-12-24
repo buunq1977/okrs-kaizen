@@ -102,7 +102,7 @@ export default function SettingsScreen() {
       </Sec>
 
       <Sec title="Kỷ luật & khoá" hint="Giờ chốt, chuỗi đỏ, ngày nghỉ">
-        {flag('auto_lock', 'Tự khoá kế hoạch ngày D vào giờ chốt của ngày D-1')}
+        {flag('auto_lock', 'Tự khoá kế hoạch ngày khi tới giờ chốt OKR của chính ngày đó')}
         <Row label="Chốt OKR ngày (tự khoá kế hoạch)">{time('okr_lock_time')}</Row>
         <Row label="Chốt Kaizen ngày">{time('lock_time')}</Row>
         {flag('red_lock', 'Đỏ nhiều ngày liền mà chưa viết Bài học thì khoá thêm KR/KA mới')}
@@ -197,7 +197,7 @@ export default function SettingsScreen() {
             <option value="quarter">4 quý</option>
           </select>
         </Row>
-        <p className="note">Chia năm: dùng khi làm trang Năm (giai đoạn sau).</p>
+        <p className="note">Chia năm: hiện chỉ lưu lựa chọn, chưa ảnh hưởng tới phép tính nào.</p>
       </Sec>
 
       <Sec title="Tài khoản & sao lưu" hint="Supabase gói Free không tự sao lưu">

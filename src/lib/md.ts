@@ -85,7 +85,7 @@ export function parseMd(src: string): Block[] {
     if (li.test(line)) {
       const ordered = /^\s*\d+\./.test(line)
       const items: string[] = []
-      while (i < lines.length && lines[i].trim()) {
+      while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|>|\s*\||\s*-{3,}\s*$)/.test(lines[i])) {
         if (li.test(lines[i])) items.push(lines[i].replace(li, ''))
         else items[items.length - 1] += ' ' + lines[i].trim() // dòng nối của mục trước
         i++
@@ -98,6 +98,73 @@ export function parseMd(src: string): Block[] {
     while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|>|\s*([-*]|\d+\.)\s|\s*\|)/.test(lines[i]) && !/^\s*-{3,}\s*$/.test(lines[i])) buf.push(lines[i++].trim())
     if (!buf.length) buf.push(lines[i++].trim())
     out.push({ t: 'p', text: parseInline(buf.join(' ')) })
+  }
+  return out
+}
+
+/** Một mục (##) của hướng dẫn: tiêu đề và các khối bên trong. */
+export interface Section {
+  id: string
+  title: string
+  blocks: Block[]
+}
+/** Tách phần mở đầu và các mục ##. Bỏ đường kẻ ---. */
+export function splitSections(blocks: Block[]): { intro: Block[]; sections: Section[] } {
+  const intro: Block[] = []
+  const sections: Section[] = []
+  for (const b of blocks) {
+    if (b.t === 'hr') continue
+    if (b.t === 'h' && b.level === 2) sections.push({ id: b.id, title: b.raw, blocks: [] })
+    else (sections.length ? sections[sections.length - 1].blocks : intro).push(b)
+  }
+  return { intro, sections }
+}
+
+/** Chữ thường, bỏ dấu, để gõ "chot kaizen" vẫn ra "Chốt Kaizen". */
+export const plain = (s: string) => slug(s).replace(/-/g, ' ')
+const textOf = (v: Inline[]) => v.map((x) => x.v).join('')
+/** Tìm trong hướng dẫn: mọi từ đều phải có. Chỉ giữ dòng / ô khớp; tiêu đề khớp thì giữ cả phần dưới nó. */
+export function searchSections(sections: Section[], q: string): Section[] {
+  const words = plain(q).split(' ').filter(Boolean)
+  if (!words.length) return sections
+  const hit = (s: string) => {
+    const t = plain(s)
+    return words.every((w) => t.includes(w))
+  }
+  const out: Section[] = []
+  for (const s of sections) {
+    if (hit(s.title)) {
+      out.push(s)
+      continue
+    }
+    const keep: Block[] = []
+    let head: Block | null = null // tiêu đề ### đang chờ có nội dung khớp
+    let all = false // tiêu đề ### khớp: giữ cả phần dưới
+    for (const b of s.blocks) {
+      if (b.t === 'h') {
+        all = hit(b.raw)
+        head = b
+        if (all) {
+          keep.push(b)
+          head = null
+        }
+        continue
+      }
+      let r: Block | null = null
+      if (all) r = b
+      else if (b.t === 'ul' || b.t === 'ol') {
+        const items = b.items.filter((i) => hit(textOf(i)))
+        r = items.length ? { t: 'ul', items } : null
+      } else if (b.t === 'table') {
+        const rows = b.rows.filter((c) => hit(c.map(textOf).join(' ')))
+        r = rows.length ? { ...b, rows } : null
+      } else if (b.t === 'p' || b.t === 'quote') r = hit(textOf(b.text)) ? b : null
+      if (!r) continue
+      if (head) keep.push(head)
+      head = null
+      keep.push(r)
+    }
+    if (keep.length) out.push({ ...s, blocks: keep })
   }
   return out
 }

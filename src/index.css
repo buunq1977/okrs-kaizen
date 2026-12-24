@@ -654,19 +654,39 @@ main.thm.scr-settings .sec .days { display: flex; flex-wrap: wrap; gap: 6px 14px
 /* Trang Hướng dẫn (docs/HUONG-DAN.md) */
 main.scr-guide .guide { width: 100%; max-width: 860px; min-width: 0; margin: 0 auto }
 main.scr-guide .guide > * { min-width: 0; max-width: 100% }
-main.scr-guide .guide-toc { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: var(--top-h, 0px); z-index: 2; background: var(--paper); padding: 8px 0 }
-main.scr-guide .guide-body { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 8px 22px 22px; line-height: 1.6 }
-main.scr-guide .guide-body h1 { margin: 12px 0 4px }
-main.scr-guide .guide-body h2 { margin: 26px 0 8px; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--navy); scroll-margin-top: 120px }
-main.scr-guide .guide-body h2:first-of-type { border-top: 0 }
-main.scr-guide .guide-body h3 { margin: 16px 0 6px; font-size: 15px }
-main.scr-guide .guide-body p, main.scr-guide .guide-body li { font-size: 14px }
-main.scr-guide .guide-body ul, main.scr-guide .guide-body ol { padding-left: 22px; margin: 6px 0 }
-main.scr-guide .guide-body code { background: var(--brand-soft); border-radius: 4px; padding: 0 4px; font-size: 13px }
-main.scr-guide .guide-quote { border-left: 3px solid var(--navy); padding: 4px 10px; background: var(--brand-soft) }
-main.scr-guide .guide-tw { overflow-x: auto; margin: 8px 0 }
-main.scr-guide .guide-tw table { min-width: 520px }
-@media (max-width: 640px) { main.scr-guide .guide-body { padding: 4px 12px 16px } main.scr-guide .guide-toc { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap } main.scr-guide .guide-toc .chip { flex: none } }
+.guide-intro h1 { margin: 6px 0 4px }
+.guide-intro p { margin: 0; color: var(--ink-2) }
+.guide-find { display: flex; gap: 8px; position: sticky; top: var(--top-h, 0px); z-index: 2; background: var(--paper); padding: 8px 0 }
+main.thm.scr-guide .guide-find input[type] { background: var(--sheet) !important; border-color: var(--rule-2) !important; min-height: 42px }
+.guide-s { background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 12px; overflow: hidden }
+.guide-s h2 { margin: 0; font-size: inherit }
+.guide-s h2 button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; color: var(--brand-t); font: 700 16px/1.35 var(--f-display); text-align: left; padding: 13px 18px; min-height: 48px; cursor: pointer }
+.guide-s h2 button:hover:not(:disabled) { background: var(--brand-soft) }
+.guide-s h2 button:disabled { cursor: default }
+.guide-s h2 button:focus-visible { outline-offset: -3px }
+.guide-s h2 i { font: 500 20px/1 var(--f-body); color: var(--ink-2) }
+.guide-s h2 button:disabled i { display: none }
+.guide-body { padding: 2px 18px 16px; line-height: 1.6; border-top: 1px solid var(--rule) }
+.guide-body h3 { margin: 18px 0 4px; font: 700 15px var(--f-display) }
+.guide-body p { margin: 10px 0 }
+.guide-body ul, .guide-body ol { padding-left: 22px; margin: 6px 0 }
+.guide-body li { margin: 5px 0 }
+.guide-body :is(ul, ol) li::marker { color: var(--brand-t); font-weight: 700 }
+.guide-body code { background: var(--brand-soft); border-radius: 4px; padding: 0 4px; font-size: 13px; overflow-wrap: anywhere }
+.guide-quote { border-left: 3px solid var(--navy); padding: 4px 10px; background: var(--brand-soft) }
+.guide-tw { margin: 10px 0 }
+.guide-tw td:first-child { font-weight: 600 }
+@media (max-width: 640px) {
+  .guide-s h2 button { padding: 12px 14px }
+  .guide-body { padding: 2px 14px 14px }
+  .guide-tw thead { display: none }
+  .guide-tw :is(table, tbody, tr, td) { display: block }
+  .guide-tw tr { padding: 9px 0; border-bottom: 1px solid var(--rule) }
+  .guide-tw tr:last-child { border-bottom: 0 }
+  main.thm .guide-tw .ktable tbody tr td { border: 0; padding: 1px 0; background: none; overflow-wrap: anywhere }
+  .guide-tw td:first-child { font-size: 14px; font-weight: 700 }
+  .guide-tw td:not(:first-child)::before { content: attr(data-h) ': '; color: var(--ink-2) }
+}
 
 /* PWA: nút "📲 Cài app" (src/pwa.ts) */
 .pwa-chip { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 9999;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseInline, parseMd, slug } from './md'
+import { parseInline, parseMd, searchSections, slug, splitSections } from './md'
 import guide from '../../docs/HUONG-DAN.md?raw'
 
 describe('parseInline', () => {
@@ -42,5 +42,31 @@ describe('parseMd', () => {
     // không còn dấu ** hay | lọt ra ngoài thành chữ thường
     const flat = JSON.stringify(b.filter((x) => x.t === 'p' || x.t === 'ul' || x.t === 'ol'))
     expect(flat).not.toContain('**')
+  })
+})
+
+describe('Mục và tìm kiếm', () => {
+  const { intro, sections } = splitSections(parseMd(['# T', 'mở đầu', '## 1. Ngày', '- Bấm **Chốt** kế hoạch', '- Tick KA', '### Kaizen', 'Viết bài học', '---', '## 2. Sự cố', '| Thấy | Làm |', '|---|---|', '| Màu vàng | Đăng nhập lại |', '| Bị khoá | Ghi lý do |'].join('\n')))
+  it('tách phần mở đầu và các mục ##, bỏ đường kẻ', () => {
+    expect(intro).toHaveLength(2)
+    expect(sections.map((s) => s.title)).toEqual(['1. Ngày', '2. Sự cố'])
+    expect(sections[0].blocks.map((b) => b.t)).toEqual(['ul', 'h', 'p'])
+  })
+  it('gõ không dấu vẫn ra; chỉ giữ dòng khớp', () => {
+    const r = searchSections(sections, 'chot ke hoach')
+    expect(r).toHaveLength(1)
+    expect(r[0].blocks).toHaveLength(1)
+    expect((r[0].blocks[0] as { items: unknown[] }).items).toHaveLength(1)
+    const t = searchSections(sections, 'dang nhap')[0].blocks[0] as { rows: unknown[] }
+    expect(t.rows).toHaveLength(1)
+  })
+  it('tiêu đề khớp thì giữ cả phần dưới; nội dung khớp kèm tiêu đề nhỏ của nó', () => {
+    expect(searchSections(sections, 'su co')[0].blocks).toEqual(sections[1].blocks)
+    expect(searchSections(sections, 'kaizen')[0].blocks.map((b) => b.t)).toEqual(['h', 'p'])
+    expect(searchSections(sections, 'bai hoc')[0].blocks.map((b) => b.t)).toEqual(['h', 'p'])
+  })
+  it('ô tìm trống trả đủ; không khớp trả rỗng', () => {
+    expect(searchSections(sections, '  ')).toBe(sections)
+    expect(searchSections(sections, 'xyz')).toEqual([])
   })
 })

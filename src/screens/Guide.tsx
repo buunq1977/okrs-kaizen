@@ -1,26 +1,52 @@
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import guide from '../../docs/HUONG-DAN.md?raw'
-import { parseMd, type Block, type Inline } from '../lib/md'
+import { parseMd, searchSections, splitSections, type Block, type Inline } from '../lib/md'
 
 /** Trang Hướng dẫn: vẽ thẳng docs/HUONG-DAN.md (một nguồn cho repo và app). Sửa hướng dẫn thì sửa file .md. */
 export default function Guide() {
-  const blocks = useMemo(() => parseMd(guide), [])
-  const toc = blocks.filter((b): b is Extract<Block, { t: 'h' }> => b.t === 'h' && b.level === 2)
-  const jump = (id: string) => document.getElementById('g-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const { intro, sections } = useMemo(() => splitSections(parseMd(guide)), [])
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<string[]>(() => sections.slice(0, 1).map((s) => s.id))
+  const searching = q.trim() !== ''
+  const shown = useMemo(() => searchSections(sections, q), [sections, q])
+  const allOpen = open.length === sections.length
+  const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))
   return (
     <div className="stack guide">
-      <nav className="guide-toc" aria-label="Mục lục hướng dẫn">
-        {toc.map((h) => (
-          <button key={h.id} className="chip" onClick={() => jump(h.id)}>
-            {h.raw}
-          </button>
-        ))}
-      </nav>
-      <article className="guide-body">
-        {blocks.map((b, i) => (
+      <header className="guide-intro">
+        {intro.map((b, i) => (
           <BlockView key={i} b={b} />
         ))}
-      </article>
+      </header>
+      <div className="guide-find">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm: chốt kaizen, thông báo, ROI…" aria-label="Tìm trong hướng dẫn" />
+        {!searching && (
+          <button className="btn" onClick={() => setOpen(allOpen ? [] : sections.map((s) => s.id))}>
+            {allOpen ? 'Thu gọn hết' : 'Mở hết'}
+          </button>
+        )}
+      </div>
+      {searching && !shown.length && <p className="note">Không thấy mục nào khớp. Thử từ ngắn hơn, không cần gõ dấu.</p>}
+      {shown.map((s) => {
+        const on = searching || open.includes(s.id)
+        return (
+          <section key={s.id} className="guide-s">
+            <h2>
+              <button aria-expanded={on} aria-controls={'g-' + s.id} disabled={searching} onClick={() => toggle(s.id)}>
+                <span>{s.title}</span>
+                <i aria-hidden>{on ? '−' : '+'}</i>
+              </button>
+            </h2>
+            {on && (
+              <div className="guide-body" id={'g-' + s.id}>
+                {s.blocks.map((b, i) => (
+                  <BlockView key={i} b={b} />
+                ))}
+              </div>
+            )}
+          </section>
+        )
+      })}
     </div>
   )
 }
@@ -30,7 +56,7 @@ function BlockView({ b }: { b: Block }) {
     case 'h': {
       const H = (`h${Math.min(4, b.level)}` as 'h1' | 'h2' | 'h3' | 'h4')
       return (
-        <H id={'g-' + b.id}>
+        <H>
           <Text v={b.text} />
         </H>
       )
@@ -77,7 +103,7 @@ function BlockView({ b }: { b: Block }) {
               {b.rows.map((r, i) => (
                 <tr key={i}>
                   {r.map((c, j) => (
-                    <td key={j}>
+                    <td key={j} data-h={b.head[j]?.map((x) => x.v).join('')}>
                       <Text v={c} />
                     </td>
                   ))}
