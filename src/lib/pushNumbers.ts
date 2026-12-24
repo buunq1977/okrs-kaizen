@@ -88,6 +88,8 @@ export interface NumState {
   /** "loại:id KR" đã báo trong ngày. */
   sent: string[]
   digest: boolean
+  /** Số hôm nay cho thẻ OKR ở Workspace (chỉ đọc). null = hôm nay chưa có OKR. */
+  card?: (DayNow & { missing: string[] }) | null
 }
 export type NumKind = 'kr_hit' | 'kr_red' | 'digest'
 export interface KrEvent {
@@ -126,7 +128,7 @@ export function step(old: NumState | null, now: NowAll, today: string, digestDue
     }
   const send = digestDue && !st.digest
   return {
-    state: { day: today, seen: snapshot(now.os, st.seen), base, sent: [...st.sent, ...events.map((e) => `${e.kind}:${e.kr.id}`)], digest: st.digest || send },
+    state: { day: today, seen: snapshot(now.os, st.seen), base, sent: [...st.sent, ...events.map((e) => `${e.kind}:${e.kr.id}`)], digest: st.digest || send, card: now.day && { ...now.day, missing: now.missing } },
     events,
     digest: send ? digestText(now, base) : null,
   }

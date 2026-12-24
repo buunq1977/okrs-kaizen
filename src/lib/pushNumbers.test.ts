@@ -47,6 +47,13 @@ describe('bản tin tối', () => {
   })
   it('chưa có OKR ngày, không có gì đổi', () => expect(step(start.state, all([kr('a', 50, 50, 'yellow'), kr('b', 90, 90, 'green')], { day: null }), D, true).digest).toEqual({ title: '🌆 Hôm nay chưa có OKR', body: 'KR hôm nay chưa đổi số.' }))
 })
+describe('thẻ OKR ở Workspace', () => {
+  it('lưu O hôm nay kèm nguồn thiếu, luôn là số mới nhất', () => {
+    const r = step(start.state, all([], { day: { title: 'Lên 2 camp', pct: 80, left: 1, total: 5 }, missing: ['Ads-Hub'] }), D, false)
+    expect(r.state.card).toEqual({ title: 'Lên 2 camp', pct: 80, left: 1, total: 5, missing: ['Ads-Hub'] })
+  })
+  it('hôm nay chưa có OKR thì là null', () => expect(step(start.state, all([], { day: null }), D, false).state.card).toBeNull())
+})
 describe('lịch đọc theo giờ VN', () => {
   it('6:00–22:00, mỗi 30 phút', () => {
     expect(slotOf(Date.parse('2026-12-24T13:04:00Z'))).toEqual({ id: '2026-12-24 20:00', day: '2026-12-24', time: '20:00' })

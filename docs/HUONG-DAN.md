@@ -12,6 +12,7 @@ App lập mục tiêu từ **Tầm nhìn → Năm → Quý → Tháng → Tuần
 - Đăng nhập bằng email + mật khẩu. Đổi mật khẩu ở **Cài đặt → Tài khoản & sao lưu**.
 - Thanh trên: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng · Quý · Năm**. Màn khác nằm trong menu **Thêm**.
 - **← Workspace** về trang Workspace. **Đăng xuất** ở cạnh đó.
+- **Thẻ OKR trên Workspace**: đầu trang Workspace hiện O hôm nay, % và KA còn lại, bấm vào mở trang Hôm nay. Lần đầu bấm **Kết nối OKR** và đăng nhập đúng tài khoản nhận bản tin tối. Số cập nhật mỗi 30 phút, từ 6:00 đến 22:00.
 - Dòng **Cập nhật lúc…**: app tự đọc lại số từ Research / Ads-Hub khi mở, khi quay lại app và mỗi 5 phút. Muốn có ngay thì bấm **Làm mới**. Dòng này chuyển vàng khi mất kết nối nguồn.
 - Mọi ô **lưu tự động** khi gõ xong và bấm ra ngoài. Tab Kaizen của Tuần/Tháng/Quý có thêm nút **Lưu** để chắc chắn.
 - **Cài như app trên điện thoại + thông báo nhắc giờ:** xem mục 1.2.

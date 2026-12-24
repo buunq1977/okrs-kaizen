@@ -57,7 +57,7 @@ Deploy: `cd push-worker && wrangler deploy`. Secret đặt bằng `wrangler secr
 2. Ở Workspace và Ads-Hub, chạy `select public.create_okr_read_key('okrs-push');` để lấy khoá đọc (hiện 1 lần, chỉ đọc được, không ghi được).
 3. Secret thêm cho Worker: `WS_URL`, `WS_ANON_KEY`, `WS_READ_KEY`, `AH_URL`, `AH_ANON_KEY`, `AH_READ_KEY`. Thiếu một cái thì phần này tắt, nhắc giờ vẫn chạy. Dán nhầm ô thì log Worker báo tên ô sai, không in giá trị.
 
-Worker dùng chung code trong `src/lib`: đổi luật tính KR thì phải deploy lại cả Worker.
+Worker dùng chung code trong `src/lib`: đổi luật tính KR thì phải deploy lại cả Worker. Thẻ OKR ở Workspace (`workspace/web/js/okr-card.js`) đọc `push_state.state.card` do Worker ghi.
 
 ## Nguồn số Affiliate: Research + Ads-Hub (chỉ đọc)
 

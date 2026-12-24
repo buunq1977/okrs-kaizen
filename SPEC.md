@@ -418,6 +418,7 @@ Worker đọc lại số mỗi 30 phút từ 6:00 đến 22:00 **[Mặc định]
 - **🎯 KR đạt đích / 🔴 KR chuyển đỏ**: KR Tháng, Quý, Năm, Kỳ khởi động. Nhiều KR cùng lúc gộp 1 thông báo; mỗi KR tối đa 1 lần/ngày cho mỗi loại. KR mới lập lấy số hiện tại làm mốc. KR trần chi (§9.5) không báo "đạt" vì hết kỳ mới biết, chỉ báo đỏ khi vượt.
 - **🌆 Bản tin tối** (mặc định 20:00): % O hôm nay, KA còn lại, KR đổi số trong ngày.
 - Nguồn nào chưa đọc được thì KR dùng nguồn đó không báo, giữ mốc cũ; Worker thử lại sau 5 phút, tối đa 3 lần mỗi lượt; bản tin tối ghi rõ nguồn thiếu.
+- **Thẻ OKR trên Workspace:** Worker lưu kèm tên O hôm nay, %, KA còn lại và nguồn thiếu vào `push_state`; Workspace đăng nhập tài khoản OKR và chỉ đọc lại, không tự tính, nên trễ tối đa một lượt đọc và luôn ghi giờ.
 - **Quyền:** Worker chỉ đọc Research, KQKD, Ads-Hub, bằng khoá riêng không ghi được. Khoá Worker gắn với đúng 1 tài khoản OKR, tài khoản khác không nhận được các số này.
 
 ---
@@ -558,3 +559,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.6 | 24/12/2026 | §3.1, §9.1, §9.5, §10.2, §16 | Thêm 7 số tự đếm cho KR kỳ dài: chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS (Ads-Hub); thực nhận PayPal, tiền nạp gồm phí và thuế, chi phí chung (Workspace KQKD). ROAS tính trên cả kỳ; tiền nạp và chi phí chung là trần chi. Migration 018. |
 | v0.7 | 24/12/2026 | §3.1, §13.1, §15, §16 | Thêm thông báo theo số: KR đạt đích, KR chuyển đỏ, bản tin tối 20:00; Worker đọc số mỗi 30 phút. KR con chưa đọc được nguồn thì KR cha hiện "–" thay cho số thiếu. Migration 019, SQL đọc riêng ở Workspace và Ads-Hub. |
 | v0.8 | 24/12/2026 | §9.1 | Nút mở trang nguồn (Workspace, Ads-Hub) ở KR/KA tự đếm. Không có migration. |
+| v0.9 | 24/12/2026 | §13.1 | Thẻ OKR hôm nay trên Workspace, đọc số Worker đã tính. Không có migration. |
