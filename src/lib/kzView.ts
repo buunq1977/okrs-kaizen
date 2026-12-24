@@ -35,3 +35,21 @@ type HP = { kind: PeriodKind; kaizen: KaizenData }
 export const byKind = <T extends HP>(ps: T[], kind: PeriodKind | 'all'): T[] => (kind === 'all' ? ps : ps.filter((p) => p.kind === kind))
 /** Mọi bài học đã viết của một bản Kaizen (chữ và số liệu). */
 export const lessonsOf = (k: KaizenData): string[] => [...(k.lessons ?? []).map((l) => l.text), ...(k.num_lessons ?? []).map((l) => (l.number?.trim() ? `${l.text} · ${l.number}` : l.text))].map((x) => x.trim()).filter(Boolean)
+
+/** So số đo được với chuẩn. `better`: chỉ số này càng cao hay càng thấp thì càng tốt. Thiếu một trong hai thì không so. */
+export function vsBench(n: number | null, bench: number | null, better: 'high' | 'low'): Tone {
+  if (n === null || bench === null) return 'none'
+  return (better === 'high' ? n >= bench : n <= bench) ? 'green' : 'red'
+}
+
+/** Xếp nhóm ROI để đọc nhanh: đủ mẫu trước, ROI cao xuống thấp; nhóm ít mẫu tách riêng. */
+export function roiView<B extends { roi: number | null; few: boolean; n: number }>(buckets: B[]): { main: B[]; few: B[] } {
+  const by = (a: B, b: B) => (b.roi ?? -Infinity) - (a.roi ?? -Infinity) || b.n - a.n
+  return { main: buckets.filter((b) => !b.few).sort(by), few: buckets.filter((b) => b.few).sort((a, b) => b.n - a.n) }
+}
+/** Thanh ROI hai phía quanh mốc 0: vị trí trái và độ rộng (% cả thanh), theo ROI lớn nhất trong bảng. */
+export function roiBar(roi: number | null, max: number): { left: number; width: number } | null {
+  if (roi === null || max <= 0) return null
+  const w = Math.min(50, (Math.abs(roi) / max) * 50)
+  return { left: roi < 0 ? 50 - w : 50, width: w }
+}

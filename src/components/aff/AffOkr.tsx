@@ -5,7 +5,8 @@ import { AH_METRICS, FIN_METRICS, fmtRoas, gateFromData, kpiTargets, metricCount
 import { BENCH, diagnose, extraFindings } from '../../lib/affDiag'
 import { errMsg, insert } from '../../lib/db'
 import { countBetween, flags, measure, totals } from '../../lib/affProjects'
-import { buildLedger, MODEL3, ROI_MIN_TOTAL, roiByField } from '../../lib/affSource'
+import { buildLedger, MODEL3, ROI_MIN_TOTAL, roiByField, type RoiBucket } from '../../lib/affSource'
+import { roiBar, roiView, vsBench } from '../../lib/kzView'
 import { useApp } from '../../lib/ctx'
 import { addMonths, fmtDM, monthEnd, today } from '../../lib/dates'
 import { krKind } from '../../lib/krKind'
@@ -383,19 +384,66 @@ export function AffDiagnosis({ level, start, end, k, save }: { level: Level; sta
   const lessons = k.num_lessons ?? []
   const saved = new Set(lessons.map((l) => l.text))
   const icon = { red: '🔴', yellow: '🟡', green: '🟢', info: 'ℹ️' } as const
-  const pct = (n: number | null) => (n === null ? '–' : Math.round(n) + '%')
-  const money = (n: number | null) => (n === null ? '–' : usd(n))
-  const rowsM: [string, string, string, string, string][] = [
-    ['Số dự án đã test · thắng', '', `${mp.n_tests} · ${mp.n_wins}`, '', `${ms.n_tests} · ${ms.n_wins}`],
-    ['Tiền test 1 dự án', usd(set.phys.test_cost), money(mp.test_cost), usd(set.saas.test_cost), money(ms.test_cost)],
-    ['Số test ra 1 thắng', String(set.phys.tests_per_win), mp.tests_per_win === null ? '–' : String(Math.round(mp.tests_per_win)), String(set.saas.tests_per_win), ms.tests_per_win === null ? '–' : String(Math.round(ms.tests_per_win))],
-    ['Lợi nhuận 1 thắng / tháng', usd(set.phys.win_profit), money(mp.win_profit), '–', money(ms.win_profit)],
-    ['% đăng ký được duyệt link', `${BENCH.reg_approved}% (minh hoạ)`, pct(mp.reg_approved), '', pct(ms.reg_approved)],
-    ['% dự án test có đơn', `${BENCH.order_rate}% (minh hoạ)`, pct(mp.order_rate), '', pct(ms.order_rate)],
+  const pct = (n: number) => Math.round(n) + '%'
+  const int = (n: number) => String(Math.round(n))
+  type M = { label: string; n: number | null; bench: number | null; fmt: (n: number) => string; better: 'high' | 'low'; benchName?: string }
+  const apprM = (n: number | null): M =>
     fromRs
-      ? ['% duyệt hoa hồng (đơn quá hạn payout)', `cảnh báo < ${v2Of(cfg).approval_warn_pct}%`, apprR ? pct(apprR.pct) : '–', '', data.appr ? pct(data.appr.saas.pct) : '–']
-      : ['% duyệt hoa hồng', `${BENCH.commission_approval}% (giả định)`, pct(mp.approval), '', pct(ms.approval)],
+      ? { label: 'Hoa hồng được duyệt', n, bench: v2Of(cfg).approval_warn_pct, fmt: pct, better: 'high', benchName: 'ngưỡng' }
+      : { label: 'Hoa hồng được duyệt', n, bench: BENCH.commission_approval, fmt: pct, better: 'high' }
+  // Chuẩn duyệt link và tỷ lệ có đơn chỉ đặt cho Vật lý; SaaS chưa có chuẩn nên không so
+  const phys: M[] = [
+    { label: 'Tiền test 1 dự án', n: mp.test_cost, bench: set.phys.test_cost, fmt: usd, better: 'low' },
+    { label: 'Số test ra 1 thắng', n: mp.tests_per_win, bench: set.phys.tests_per_win, fmt: int, better: 'low' },
+    { label: 'Lợi nhuận 1 thắng / tháng', n: mp.win_profit, bench: set.phys.win_profit, fmt: usd, better: 'high' },
+    { label: 'Đăng ký được duyệt link', n: mp.reg_approved, bench: BENCH.reg_approved, fmt: pct, better: 'high' },
+    { label: 'Dự án test có đơn', n: mp.order_rate, bench: BENCH.order_rate, fmt: pct, better: 'high' },
+    apprM(fromRs ? (apprR?.pct ?? null) : mp.approval),
   ]
+  const saas: M[] = [
+    { label: 'Tiền test 1 dự án', n: ms.test_cost, bench: set.saas.test_cost, fmt: usd, better: 'low' },
+    { label: 'Số test ra 1 thắng', n: ms.tests_per_win, bench: set.saas.tests_per_win, fmt: int, better: 'low' },
+    { label: 'Lợi nhuận 1 thắng / tháng', n: ms.win_profit, bench: null, fmt: usd, better: 'high' },
+    { label: 'Đăng ký được duyệt link', n: ms.reg_approved, bench: null, fmt: pct, better: 'high' },
+    { label: 'Dự án test có đơn', n: ms.order_rate, bench: null, fmt: pct, better: 'high' },
+    { ...apprM(fromRs ? (data.appr?.saas.pct ?? null) : ms.approval), ...(fromRs ? {} : { bench: null }) },
+  ]
+  const model = (name: string, m: typeof mp, list: M[]) => !m.n_tests && list.every((x) => x.n === null) ? (
+    <p className="note"><b>{name}:</b> chưa test dự án nào.</p>
+  ) : (
+    <div className="fun-g">
+      <b className="fun-h">{name}</b>
+      <div className="stiles">
+        <StatTile label="Dự án đã test" value={m.n_tests} sub={`${m.n_wins} thắng`} />
+        {list
+          .filter((x) => x.n !== null)
+          .map((x) => {
+            const tone = vsBench(x.n, x.bench, x.better)
+            const same = x.bench !== null && x.fmt(x.n!) === x.fmt(x.bench)
+            return (
+              <StatTile
+                key={x.label}
+                label={x.label}
+                value={x.fmt(x.n!)}
+                unit={x.bench === null ? undefined : `${x.benchName ?? 'chuẩn'} ${x.fmt(x.bench)}`}
+                tone={same ? 'green' : tone}
+                sub={x.bench === null ? 'chưa có chuẩn' : same ? '✓ đúng chuẩn' : tone === 'green' ? '✓ tốt hơn' : x.better === 'low' ? '▲ cao hơn' : '▼ thấp hơn'}
+              />
+            )
+          })}
+      </div>
+      {m.n_tests > 0 && list.some((x) => x.n === null) && (
+        <p className="note">
+          Chưa đủ số để đo:{' '}
+          {list
+            .filter((x) => x.n === null)
+            .map((x) => x.label.toLowerCase())
+            .join(', ')}
+          .
+        </p>
+      )}
+    </div>
+  )
   const finding = (f: (typeof fs)[number]) => {
       const text = `${f.stage}: ${f.text} → ${f.action}`
       return (
@@ -421,37 +469,16 @@ export function AffDiagnosis({ level, start, end, k, save }: { level: Level; sta
         <span className="note">Khối lượng tính trong kỳ; tỷ lệ đo trên 3 tháng gần nhất để đủ mẫu</span>
       </div>
       {jam.length > 0 ? <ul className="alerts">{jam.map(finding)}</ul> : <p className="note">Chưa thấy khâu nghẽn.</p>}
-      <details className="kzd">
+      <details className="kzd" open={window.innerWidth >= 1000}>
         <summary>
-          <span className="kzd-more">Xem bảng tỷ lệ phễu, ROI{rest.length > 0 ? ` và ${rest.length} ghi chú` : ''}</span>
+          <span className="kzd-more">Tỷ lệ phễu, ROI{rest.length > 0 ? ` và ${rest.length} ghi chú` : ''}</span>
         </summary>
         <div className="kzd-b">
-          {rest.length > 0 && <ul className="alerts">{rest.map(finding)}</ul>}
-          <div className="tbl">
-            <table className="ktable aff-t">
-              <thead>
-                <tr>
-                  <th />
-                  <th>Vật lý: đặt / chuẩn</th>
-                  <th>Vật lý: đo được</th>
-                  <th>SaaS: đặt</th>
-                  <th>SaaS: đo được</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rowsM.map((r) => (
-                  <tr key={r[0]}>
-                    <td>{r[0]}</td>
-                    <td className="n">{r[1]}</td>
-                    <td className="n">{r[2]}</td>
-                    <td className="n">{r[3]}</td>
-                    <td className="n">{r[4]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {model('Vật lý', mp, phys)}
+          {model('SaaS', ms, saas)}
+          <p className="note">Chuẩn duyệt link {BENCH.reg_approved}% và tỷ lệ có đơn {BENCH.order_rate}% là số minh hoạ; các chuẩn khác lấy từ Mô hình thu nhập.</p>
           {fromRs && data.ws && <RoiByField data={data} />}
+          {rest.length > 0 && <ul className="alerts">{rest.map(finding)}</ul>}
           <p className="note">Hệ số đo được khác số đặt nhiều thì cập nhật ở Mô hình thu nhập → Cấu hình mô hình trong buổi rà đầu kỳ (nút "Dùng số đo").</p>
         </div>
       </details>
@@ -468,42 +495,57 @@ function RoiByField({ data }: { data: AffData }) {
         ROI theo trường lọc của Research: cần ≥ {ROI_MIN_TOTAL} dự án đã test để so (đang có {r.total}).
       </p>
     )
-  const pct = (n: number | null) => (n === null ? '–' : `${n > 0 ? '+' : ''}${Math.round(n)}%`)
-  return (
-    <div className="aff-q">
-      <b>ROI theo trường lọc của Research ({r.total} dự án đã test, từ trước tới nay)</b>
-      <div className="tbl">
-        <table className="ktable">
-          <thead>
-            <tr>
-              <th>Trường lọc</th>
-              <th>Nhóm</th>
-              <th style={{ textAlign: 'right' }}>Dự án</th>
-              <th style={{ textAlign: 'right' }}>Chi phí</th>
-              <th style={{ textAlign: 'right' }}>Đã nhận</th>
-              <th style={{ textAlign: 'right' }}>ROI</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.groups.flatMap((g) =>
-              g.buckets.map((b, i) => (
-                <tr key={g.field + b.bucket}>
-                  <td>{i === 0 ? <b>{g.field}</b> : ''}</td>
-                  <td>
-                    {b.bucket}
-                    {b.few && <small className="sub">ít mẫu</small>}
-                  </td>
-                  <td className="n">{b.n}</td>
-                  <td className="n">{usd(b.cost)}</td>
-                  <td className="n">{usd(b.received)}</td>
-                  <td className={'n ' + (b.roi !== null && b.roi < 0 ? 'neg' : '')}>{pct(b.roi)}</td>
-                </tr>
-              )),
-            )}
-          </tbody>
-        </table>
+  const pct = (n: number | null) => (n === null ? '–' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmtNum(Math.abs(Math.round(n)))}%`)
+  const cost = r.groups[0].buckets.reduce((a, b) => a + b.cost, 0)
+  const received = r.groups[0].buckets.reduce((a, b) => a + b.received, 0)
+  const all = cost > 0 ? ((received - cost) / cost) * 100 : null
+  const max = Math.max(0, ...r.groups.flatMap((g) => g.buckets.filter((b) => !b.few).map((b) => Math.abs(b.roi ?? 0))))
+  const line = (b: RoiBucket) => {
+    const bar = b.few ? null : roiBar(b.roi, max)
+    const net = b.received - b.cost
+    return (
+      <div key={b.bucket} className={'roi-r ' + (b.few || b.roi === null ? '' : b.roi < 0 ? 'red' : 'green')}>
+        <span className="roi-n">{b.bucket}</span>
+        <span className="roi-b" aria-hidden>
+          {bar && <i style={{ left: bar.left + '%', width: bar.width + '%' }} />}
+        </span>
+        <b className="roi-v">{pct(b.roi)}</b>
+        <small className="roi-s">
+          {b.n} dự án · chi {usd(b.cost)} · nhận {usd(b.received)} · {net < 0 ? 'lỗ' : 'lãi'} {usd(Math.abs(net))}
+        </small>
       </div>
-      <p className="note">Nhóm nào ROI âm rõ và đủ mẫu thì siết bộ lọc ở Research (ví dụ bỏ dự án hoa hồng / đơn thấp). Nhóm "ít mẫu" chỉ để tham khảo.</p>
+    )
+  }
+  return (
+    <div className="roi">
+      <b className="fun-h">ROI theo trường lọc của Research</b>
+      <div className="stiles roi-top">
+        <StatTile label="ROI chung" value={pct(all)} tone={all === null ? 'none' : all < 0 ? 'red' : 'green'} sub={all === null ? undefined : all < 0 ? 'đang lỗ' : 'đang lãi'} />
+        <StatTile label="Dự án đã test" value={r.total} sub="từ trước tới nay" />
+        <StatTile label="Chi phí" value={usd(cost)} />
+        <StatTile label="Đã nhận" value={usd(received)} />
+      </div>
+      <div className="roi-gs">
+        {r.groups.map((g) => {
+          const v = roiView(g.buckets)
+          return (
+            <section key={g.field} className="roi-g">
+              <h4>{g.field}</h4>
+              {v.main.map(line)}
+              {!v.main.length && <p className="note">Chưa nhóm nào đủ mẫu.</p>}
+              {v.few.length > 0 && (
+                <details className="kzd roi-few">
+                  <summary>
+                    <span className="kzd-more">{v.few.length} nhóm ít mẫu, chỉ để tham khảo</span>
+                  </summary>
+                  <div>{v.few.map(line)}</div>
+                </details>
+              )}
+            </section>
+          )
+        })}
+      </div>
+      <p className="note">Xếp ROI cao xuống thấp; thanh sang phải là lãi, sang trái là lỗ. Nhóm lỗ rõ và đủ mẫu thì siết bộ lọc ở Research.</p>
     </div>
   )
 }

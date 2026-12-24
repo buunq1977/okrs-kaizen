@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barPct, byKind, lessonsOf, planBar, tally, targetTone } from './kzView'
+import { barPct, byKind, lessonsOf, planBar, roiBar, roiView, tally, targetTone, vsBench } from './kzView'
 
 describe('Ô số có chỉ tiêu', () => {
   it('chưa đủ: trung tính khi kỳ còn chạy, đỏ khi hết kỳ', () => {
@@ -42,5 +42,33 @@ describe('Đếm và lọc', () => {
   })
   it('gộp bài học chữ và bài học số, bỏ dòng trống', () => {
     expect(lessonsOf({ lessons: [{ id: '1', text: 'A', keyword: '', signal: '' }, { id: '2', text: ' ', keyword: '', signal: '' }], num_lessons: [{ id: '3', text: 'B', number: '38/60' }] })).toEqual(['A', 'B · 38/60'])
+  })
+})
+
+describe('Bảng phễu và ROI', () => {
+  it('so với chuẩn theo chiều tốt của từng chỉ số', () => {
+    expect(vsBench(68, 60, 'high')).toBe('green')
+    expect(vsBench(-2, 2000, 'high')).toBe('red')
+    expect(vsBench(14, 11, 'low')).toBe('red')
+    expect(vsBench(3, 100, 'low')).toBe('green')
+    expect(vsBench(null, 60, 'high')).toBe('none')
+    expect(vsBench(50, null, 'high')).toBe('none')
+  })
+  it('đủ mẫu xếp ROI cao xuống thấp, ít mẫu tách riêng, không đổi mảng gốc', () => {
+    const b = [
+      { k: 'a', n: 42, roi: -18, few: false },
+      { k: 'b', n: 1, roi: 500, few: true },
+      { k: 'c', n: 36, roi: 192, few: false },
+    ]
+    const v = roiView(b)
+    expect(v.main.map((x) => x.k)).toEqual(['c', 'a'])
+    expect(v.few.map((x) => x.k)).toEqual(['b'])
+    expect(b[0].k).toBe('a')
+  })
+  it('thanh ROI: âm sang trái, dương sang phải mốc giữa', () => {
+    expect(roiBar(200, 200)).toEqual({ left: 50, width: 50 })
+    expect(roiBar(-50, 200)).toEqual({ left: 37.5, width: 12.5 })
+    expect(roiBar(null, 200)).toBeNull()
+    expect(roiBar(0, 0)).toBeNull()
   })
 })
