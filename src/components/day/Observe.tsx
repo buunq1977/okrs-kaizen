@@ -10,8 +10,8 @@ export type ObsRows = {
 }
 
 export const CATS: { id: ObsCategory; label: string; hint: string }[] = [
-  { id: 'work_finance', label: 'Công việc / Tài chính', hint: 'Vấn đề, tồn đọng, cơ hội trong công việc, thu nhập' },
-  { id: 'relationship', label: 'Mối quan hệ', hint: 'Khách hàng, đối tác, đồng đội, mentor, gia đình' },
+  { id: 'work_finance', label: 'Công việc / Tài chính', hint: 'Dự án, camp, đơn chờ duyệt, dòng tiền, cơ hội mới' },
+  { id: 'relationship', label: 'Mối quan hệ', hint: 'Gia đình, mentor, network Affiliate, bạn bè' },
   { id: 'body_mind_wisdom', label: 'Thân – Tâm – Trí', hint: 'Sức khoẻ, cảm xúc, học tập' },
 ]
 

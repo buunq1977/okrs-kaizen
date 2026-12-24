@@ -11,8 +11,8 @@ type Rows = {
 }
 
 const GROUPS: { id: Validation['direction']; title: string; hint: string; ph: string }[] = [
-  { id: 'top_down', title: 'Kiểm chứng trên xuống', hint: 'Người chịu ảnh hưởng bởi mục tiêu của bạn', ph: 'VD: đồng đội trong nhóm gọi' },
-  { id: 'cross', title: 'Kiểm chứng chéo', hint: 'Phòng ban / người khác bị ảnh hưởng', ph: 'VD: bộ phận chăm sóc khách hàng' },
+  { id: 'top_down', title: 'Kiểm chứng trên xuống', hint: 'Người chịu ảnh hưởng bởi mục tiêu của bạn', ph: 'VD: gia đình, người cùng làm Affiliate' },
+  { id: 'cross', title: 'Kiểm chứng chéo', hint: 'Phòng ban / người khác bị ảnh hưởng', ph: 'VD: AM của network, chủ shop' },
   { id: 'bottom_up', title: 'Kiểm chứng dưới lên', hint: 'Sếp, Thầy, Mentor: xin duyệt hướng đi', ph: 'VD: Mentor X3' },
 ]
 

@@ -61,10 +61,10 @@ export default function Vision() {
                   <tr key={v.id}>
                     <td className="n">{v.year_no}</td>
                     <td>
-                      <Txt multiline rows={2} value={v.goal} onSave={(x) => items.patch(v.id, { goal: x })} placeholder="VD: Thu nhập thụ động 200.000 USD/năm" label="Mục tiêu" />
+                      <Txt multiline rows={2} value={v.goal} onSave={(x) => items.patch(v.id, { goal: x })} placeholder="VD: Lợi nhuận Affiliate đã nhận $2.000/tháng" label="Mục tiêu" />
                     </td>
                     <td>
-                      <Txt multiline rows={2} value={v.verification} onSave={(x) => items.patch(v.id, { verification: x })} placeholder="VD: Nghỉ 90 ngày, thu nhập giữ ≥ [Z]%" label="Điều kiện kiểm tra" />
+                      <Txt multiline rows={2} value={v.verification} onSave={(x) => items.patch(v.id, { verification: x })} placeholder="VD: 3 tháng liền tiền về ví ≥ $2.000 sau phí" label="Điều kiện kiểm tra" />
                     </td>
                     <td>{ok ? <span className="pill green">Hợp lệ</span> : <span className="pill red">Chưa hợp lệ</span>}</td>
                     <td>

@@ -6,6 +6,7 @@ import { fmtRoas, metricSource } from '../../lib/affLink'
 import { krKind } from '../../lib/krKind'
 import { fmtNum } from '../../lib/pace'
 import { repeatLabel } from '../../lib/schedule'
+import { KR_HINT } from '../../lib/hints'
 import type { KR, Leading, ScheduleSeries } from '../../lib/types'
 import SrcLink from '../SrcLink'
 import { Txt, toNum } from '../ui'
@@ -44,6 +45,7 @@ export function NumericKr(props: {
 }) {
   const { kr, st, kind, area, start, end, locked, checkpoints, entries, skipped = 0, parents, series, onPatch, onAddActual, onAdjust, onDelete } = props
   const { settings: s } = useApp()
+  const hint = KR_HINT[area] ?? KR_HINT.cv_tc
   const [act, setAct] = useState({ date: today() < end ? today() : end, value: '', note: '' })
   const [showLog, setShowLog] = useState(false)
   const b = kr.baseline ?? null
@@ -62,7 +64,7 @@ export function NumericKr(props: {
   return (
     <div id={'kr-' + kr.id} className={'nkr ' + st.color + (kr.status && kr.status !== 'active' ? ' off' : '')}>
       <div className="nkr-h">
-        <Txt className="strong" value={kr.title} onSave={(v) => onPatch({ title: v })} placeholder="Kết quả đo được, VD: Số người hoạt động mới" label="Tên KR" />
+        <Txt className="strong" value={kr.title} onSave={(v) => onPatch({ title: v })} placeholder={`Kết quả đo được, VD: ${hint.title}`} label="Tên KR" />
         {kr.is_team && <span className="tag kz">Đội ngũ</span>}
         {kr.is_coef && <span className="tag kz">Đo hệ số</span>}
         {kr.status === 'paused' && <span className="tag">Tạm dừng</span>}
@@ -91,7 +93,7 @@ export function NumericKr(props: {
         </label>
         <label className="fld">
           <span>Đơn vị</span>
-          <Txt value={kr.unit} onSave={(v) => onPatch({ unit: v })} placeholder="người" />
+          <Txt value={kr.unit} onSave={(v) => onPatch({ unit: v })} placeholder={hint.unit} />
         </label>
         <label className="fld">
           <span>Hạn</span>
@@ -99,7 +101,7 @@ export function NumericKr(props: {
         </label>
         <label className="fld wide2">
           <span>Nguồn đo</span>
-          <Txt value={kr.source} onSave={(v) => onPatch({ source: v })} placeholder="VD: bảng theo dõi hệ thống" />
+          <Txt value={kr.source} onSave={(v) => onPatch({ source: v })} placeholder={`VD: ${hint.source}`} />
         </label>
       </div>
       {changedFromOrig && (
@@ -273,7 +275,7 @@ export function NumericKr(props: {
             <div className="fld-l">Chỉ số dẫn trước (việc làm hằng tuần dẫn tới kết quả)</div>
             {leading.map((l) => (
               <div key={l.id} className="lead-r">
-                <Txt value={l.name} onSave={(v) => setLeading(leading.map((x) => (x.id === l.id ? { ...x, name: v } : x)))} placeholder="VD: cuộc gọi" label="Tên chỉ số" />
+                <Txt value={l.name} onSave={(v) => setLeading(leading.map((x) => (x.id === l.id ? { ...x, name: v } : x)))} placeholder={`VD: ${hint.leading}`} label="Tên chỉ số" />
                 <Txt className="num" type="number" value={l.per_week === null ? '' : String(l.per_week)} onSave={(v) => setLeading(leading.map((x) => (x.id === l.id ? { ...x, per_week: n(v) } : x)))} placeholder="/tuần" label="Chỉ tiêu mỗi tuần" />
                 {checkpoints.map((d, i) => {
                   const v = l.actuals?.[d]

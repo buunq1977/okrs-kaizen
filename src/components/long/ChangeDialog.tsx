@@ -111,7 +111,7 @@ export function ChangeDialog(props: { kr: KR; periodId: string; inReview: boolea
               </label>
             ))}
           </div>
-          <input value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Số liệu, VD: gọi 160/160, hẹn/gọi 8% < 20% trong mô hình" aria-label="Số liệu chứng minh" />
+          <input value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Số liệu, VD: test 60/60 camp, thắng 0% < 1% trong mô hình" aria-label="Số liệu chứng minh" />
         </>
       )}
       <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Lý do điều chỉnh (bắt buộc)" aria-label="Lý do" />

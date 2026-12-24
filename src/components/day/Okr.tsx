@@ -14,12 +14,12 @@ type Rows<T> = {
 
 /** Giải thích + ví dụ cho từng tiêu chí (C14). */
 const GUIDE: Record<string, { q: string; why: string; good: string; bad: string }> = {
-  S: { q: 'Tất cả đều hiểu?', why: 'Người khác đọc 1 lần là hiểu bạn sẽ làm xong cái gì, không cần giải thích thêm.', good: 'Chốt 3 lịch hẹn tư vấn tuyển dụng với data mới', bad: 'Đẩy mạnh tuyển dụng' },
-  M: { q: 'Đo lường được?', why: 'Có con số hoặc dấu hiệu nhìn thấy để biết cuối ngày đạt hay chưa.', good: 'Đích: 3 lịch hẹn', bad: 'Làm tốt hơn hôm qua' },
-  A: { q: 'Khả thi?', why: 'Vừa với quỹ thời gian còn lại sau lịch cố định và năng lực hiện tại.', good: '3 hẹn trong 2 khung gọi 09:30 và 14:00', bad: '20 hẹn khi chỉ còn 1 giờ trống' },
-  R: { q: 'Quan trọng nhất?', why: 'Quan trọng nhất trong các việc làm được kỳ này để đạt O cấp trên.', good: 'Phục vụ KR tuần "10 hẹn"', bad: 'Việc gấp nhưng không dẫn tới mục tiêu tuần' },
+  S: { q: 'Tất cả đều hiểu?', why: 'Người khác đọc 1 lần là hiểu bạn sẽ làm xong cái gì, không cần giải thích thêm.', good: 'Lên 2 camp test mới cho dự án đã duyệt link', bad: 'Đẩy mạnh Affiliate' },
+  M: { q: 'Đo lường được?', why: 'Có con số hoặc dấu hiệu nhìn thấy để biết cuối ngày đạt hay chưa.', good: 'Đích: 2 camp test', bad: 'Làm tốt hơn hôm qua' },
+  A: { q: 'Khả thi?', why: 'Vừa với quỹ thời gian còn lại sau lịch cố định và năng lực hiện tại.', good: '2 camp trong phiên 13:00–16:00', bad: '10 camp khi chỉ còn 1 giờ trống' },
+  R: { q: 'Quan trọng nhất?', why: 'Quan trọng nhất trong các việc làm được kỳ này để đạt O cấp trên.', good: 'Phục vụ KR tuần "14 camp test"', bad: 'Việc gấp nhưng không dẫn tới mục tiêu tuần' },
   T: { q: 'Thời gian rõ ràng?', why: 'Biết hạn chót. Với O ngày, mặc định là hết ngày; ghi rõ nếu sớm hơn.', good: 'Trước 17:00', bad: 'Khi nào rảnh' },
-  KRO: { q: 'Các KR đạt thì O có đạt không?', why: 'Hình dung 3 KR đã xong 100%. Nếu O vẫn có thể chưa đạt thì KR còn thiếu hoặc chọn sai.', good: 'KR: chuẩn bị kịch bản · gọi 20 data · chốt hẹn', bad: 'KR: đọc sách · dọn bàn · trả lời tin nhắn' },
+  KRO: { q: 'Các KR đạt thì O có đạt không?', why: 'Hình dung 3 KR đã xong 100%. Nếu O vẫn có thể chưa đạt thì KR còn thiếu hoặc chọn sai.', good: 'KR: 2 dự án đã chọn · 2 bộ RSA xong · 2 camp đã chạy', bad: 'KR: đọc sách · dọn bàn · trả lời tin nhắn' },
 }
 
 function FocusCheck({ o, krCount, minKr, load, onDone }: { o: Objective; krCount: number; minKr: number; load: number; onDone: (smart: Objective['smart']) => void }) {
@@ -96,11 +96,11 @@ export function ObjectiveBlock(props: {
       <div className="grid2">
         <label className="fld">
           <span>Số đo O (M)</span>
-          <Txt value={o.o_metric} onSave={(v) => patch({ o_metric: v })} disabled={!editable} placeholder="VD: số lịch hẹn chốt được" />
+          <Txt value={o.o_metric} onSave={(v) => patch({ o_metric: v })} disabled={!editable} placeholder="VD: số camp test đã lên" />
         </label>
         <label className="fld">
           <span>Đích số (nếu có)</span>
-          <Txt type="number" value={o.o_target === null ? '' : String(o.o_target)} onSave={(v) => patch({ o_target: toNum(v) })} disabled={!editable} placeholder="VD: 3" />
+          <Txt type="number" value={o.o_target === null ? '' : String(o.o_target)} onSave={(v) => patch({ o_target: toNum(v) })} disabled={!editable} placeholder="VD: 2" />
         </label>
       </div>
       <Criteria keys={O_CRITERIA} value={o.smart} onChange={(v) => patch({ smart: v })} disabled={!editable} />
@@ -137,7 +137,7 @@ export function ObjectiveBlock(props: {
           </label>
           <label className="fld">
             <span>Chỉ tiêu tuần</span>
-            <Txt type="number" value={o.weekly_target === null ? '' : String(o.weekly_target)} onSave={(v) => patch({ weekly_target: toNum(v) })} disabled={!editable} placeholder={weekTargetHint ?? 'VD: 3'} />
+            <Txt type="number" value={o.weekly_target === null ? '' : String(o.weekly_target)} onSave={(v) => patch({ weekly_target: toNum(v) })} disabled={!editable} placeholder={weekTargetHint ?? 'VD: 14'} />
           </label>
         </div>
       ) : (
@@ -205,10 +205,10 @@ export function KrBlocks(props: { periodId: string; objectiveId: string; krs: Ro
                   </button>
                 )}
               </div>
-              <Txt className="strong" value={k.title} onSave={(v) => krs.patch(k.id, { title: v })} disabled={!editable} placeholder="Kết quả đo được, VD: 100% kịch bản sẵn sàng" multiline rows={2} />
+              <Txt className="strong" value={k.title} onSave={(v) => krs.patch(k.id, { title: v })} disabled={!editable} placeholder="Kết quả đo được, VD: 2 camp test đã chạy" multiline rows={2} />
               {looksLikeAction(k.title) && <span className="flag">Viết như hành động. KR nên là kết quả đo được, hành động để ở KA.</span>}
               <Criteria keys={SMART5} value={k.smart} onChange={(v) => krs.patch(k.id, { smart: v })} disabled={!editable} />
-              {(k.smart?.M || k.metric) && <Txt value={k.metric} onSave={(v) => krs.patch(k.id, { metric: v })} disabled={!editable} placeholder="Số đo (M), VD: 5 data đăng ký" />}
+              {(k.smart?.M || k.metric) && <Txt value={k.metric} onSave={(v) => krs.patch(k.id, { metric: v })} disabled={!editable} placeholder="Số đo (M), VD: 5 dự án được duyệt link" />}
               {k.smart?.M && !k.metric.trim() && <span className="flag">M chưa có số đo</span>}
               {s.weights_enabled && (
                 <label className="fld inline">

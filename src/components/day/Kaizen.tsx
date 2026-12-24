@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useApp } from '../../lib/ctx'
 import { errMsg, getMainObjective, getPeriod, insert, listBy } from '../../lib/db'
 import { addDays, fmtDM } from '../../lib/dates'
+import { resultHint } from '../../lib/hints'
 import { ACTION_CRITERIA, GAP_KEYWORD, gapSuggest, highlight } from '../../lib/okr'
 import type { JournalRow, KaizenData, KR, Lesson, NextAction, Objective, Period, PeriodKind } from '../../lib/types'
 import { Criteria, Step, Txt, toNum } from '../ui'
@@ -124,8 +125,8 @@ export function Kaizen(props: {
           {journal.map((r) => (
             <div key={r.id} className="jr">
               <Txt value={r.time} onSave={(v) => setRow(r.id, { time: v })} placeholder={level === 'day' ? '09:30' : 'T2 02/11'} label={level === 'day' ? 'Giờ' : 'Ngày'} />
-              <Txt value={r.did} onSave={(v) => setRow(r.id, { did: v })} placeholder="Gọi Phonetem 20 data" label="Đã làm gì" />
-              <Txt value={r.result} onSave={(v) => setRow(r.id, { result: v })} placeholder="12 nghe máy, 2 hẹn" label="Kết quả" />
+              <Txt value={r.did} onSave={(v) => setRow(r.id, { did: v })} placeholder="Search 30 dự án" label="Đã làm gì" />
+              <Txt value={r.result} onSave={(v) => setRow(r.id, { result: v })} placeholder={resultHint(r.did)} label="Kết quả" />
               <button className="x" aria-label="Xoá dòng" onClick={() => save({ journal: journal.filter((x) => x.id !== r.id) })}>
                 ×
               </button>
@@ -140,7 +141,7 @@ export function Kaizen(props: {
       </div>
       <div className="kz-col">
       <Step n="2b" title="Nguyên nhân % tiêu điểm" hint="Nguyên nhân của cả thành công lẫn thất bại, tới tận cùng, dừng ở nguyên nhân đổi được bằng 1 hành động. Bôi đỏ từ khoá." open done={keywords.length > 0}>
-        <Txt multiline rows={4} value={k.causes} onSave={(v) => save({ causes: v })} placeholder="VD: Chưa tập trung vì không rõ tiêu điểm từ tối hôm trước…" />
+        <Txt multiline rows={4} value={k.causes} onSave={(v) => save({ causes: v })} placeholder="VD: Lên camp trễ vì tối hôm trước chưa chọn sẵn dự án…" />
         <div className="addrow">
           <input value={kw} onChange={(e) => setKw(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addKw()} placeholder="Từ khoá nguyên nhân, VD: chưa tập trung" aria-label="Từ khoá đỏ" />
           <button className="btn" onClick={() => addKw()} disabled={!kw.trim()}>
@@ -243,7 +244,7 @@ export function Kaizen(props: {
                 setAct('')
               }
             }}
-            placeholder="VD: Xác định mục tiêu SMART cho từng công việc"
+            placeholder="VD: Chọn sẵn 2 dự án cần test trước 21:00"
             aria-label="Hành động mới"
           />
           <button
