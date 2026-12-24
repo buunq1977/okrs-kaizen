@@ -398,9 +398,16 @@ Cổng tính từ số thật, không nhập tay. **0** chưa có dự án đủ
 
 Thanh trên cùng: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng · Quý · Năm** và menu **Thêm** (Tầm nhìn · Kỳ khởi động · Sổ dự án · Mô hình thu nhập · Cây liên kết · Lịch sử Kaizen · Hướng dẫn · Cài đặt). Góc phải có **← Workspace** (về trang Workspace) và **Đăng xuất**.
 
-1. **Tổng quan:** thanh Tình trạng Năm/Quý/Tháng (cộng dồn so với thực tế) · bảng từng KR · % Ngày/Tuần 14 ngày gần nhất · Mức tập trung · cảnh báo (luật kích hoạt, công suất, số lần hạ mục tiêu, buổi rà bị bỏ).
+1. **Tổng quan**, thứ tự từ trên xuống:
+   - **Tiến độ:** vòng % của Hôm nay, Tuần, Tháng, Kỳ khởi động (nếu đang chạy), Quý, Năm. Vòng kỳ dài = trung bình % các O, màu theo Tình trạng; Hôm nay và Tuần để màu trung tính tới khi đạt.
+   - **Chuỗi ngày Kaizen:** số ngày liền Xác nhận Kaizen **đúng hạn**. Xác nhận trễ hoặc bỏ thì về 0; ngày nghỉ (§15) không làm đứt; hôm nay còn hạn thì chưa tính đứt. Xem lại 120 ngày. Chỉ là số đếm: không có điểm thưởng, không nới luật kỷ luật nào.
+   - **Bản tin** "Từ lần xem trước".
+   - **Cần xử lý:** hiện 3 việc, đỏ trước; còn lại bấm Xem thêm (luật kích hoạt, buổi rà bị bỏ, mức tập trung…).
+   - **Tổng kết tuần:** tuần này so với tuần trước (% ngày trung bình, ngày đạt, KA xong, Kaizen đúng hạn, bài học). % và ngày đạt không tính hôm nay. Kèm số lần hạ mục tiêu.
+   - Bảng từng KR · 14 ngày gần nhất.
 2. **Hôm nay / Ngày mai** (§5, §6): 3 tab ghi ngày (Kaizen hôm trước · OKR · Kaizen).
-   **Bản tin "Từ lần xem trước"** nằm đầu trang Tổng quan (mở sẵn) và Hôm nay (1 dòng, bấm để mở): so số hiện tại của O, KR (Tháng, Quý, Năm, Kỳ khởi động) và KA (Ngày, Tuần) với lần bấm **Đã xem** gần nhất.
+   **Chế độ Làm việc:** OKR hôm nay đã chốt và có KR thì tab OKR chỉ hiện O + vòng %, KR và KA để tick, lịch đang và sắp tới (mục đã qua giờ chưa tick gom lại, bấm để mở). Nút **Xem kế hoạch đầy đủ** mở lại 7 bước, dải cấp trên và nút mở khoá. Luật khoá không đổi.
+   **Bản tin "Từ lần xem trước"** nằm ở Tổng quan (mở sẵn, dưới Tiến độ) và đầu trang Hôm nay (1 dòng, bấm để mở): so số hiện tại của O, KR (Tháng, Quý, Năm, Kỳ khởi động) và KA (Ngày, Tuần) với lần bấm **Đã xem** gần nhất.
    - Báo: KR đổi số (trước → sau / đích, kèm nguồn), KR đạt đích, KR chuyển đỏ hoặc về xanh, % O đổi, KA tự tick. KA tick tay không báo.
    - Gom theo O; O có KR đạt đích hoặc đổi màu lên trước; hiện 3 O, còn lại bấm Xem thêm. Bấm một dòng thì mở đúng màn hình và cuộn tới KR / KA đó.
    - O, KR mới lập lấy số hiện tại làm mốc. Mất kết nối nguồn thì không báo và giữ mốc cũ. KA tự tick xem lại tối đa 7 ngày.
@@ -518,3 +525,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.2 | 24/11/2026 | §13, §15 | Thêm thông báo đẩy nhắc giờ (Kaizen ngày ×2, chốt OKR sáng, rà tuần, rà tháng/quý) qua Worker Cloudflare `okrs-push` mỗi 5 phút; app cài được như PWA. Bỏ câu "web app tĩnh không gửi được thông báo khi đang tắt". Migration 016. |
 | v0.3 | 24/12/2026 | §3.1, §9.1, §10.1 | KR tự đếm không cộng thêm thực tế tuần nhập tay (sửa lỗi đếm trùng); tuần cắt ngang 2 tháng ghi vào ngày cuối tháng; KR nhập tay cộng lên KR cha Tháng → Quý → Năm khi cùng đơn vị; KA có chỉ tiêu tính % theo phần đã làm; app tự đọc lại số mỗi 5 phút, mất kết nối hiện "–" thay cho 0. Không có migration. |
 | v0.4 | 24/12/2026 | §10.2, §14, §16 | Thêm bản tin "Từ lần xem trước" ở Tổng quan và Hôm nay; đường xu hướng thực tế / kế hoạch trên thẻ KR số. Migration 017 (`feed_state`). |
+| v0.5 | 24/12/2026 | §14 | Hôm nay có chế độ Làm việc sau khi chốt OKR; Tổng quan xếp lại (vòng tiến độ, bản tin, tối đa 3 việc cần xử lý, tổng kết tuần); chuỗi ngày Kaizen đúng hạn. Sửa chữ khó đọc ở nền tối. Không có migration. |

@@ -224,7 +224,7 @@ function Main({ session }: { session: Session }) {
         ) : (
           <Ctx.Provider value={ctx}>
             <SyncBar s={syncer} />
-            {(screen === 'dash' || (screen === 'today' && date === today())) && <Feed compact={screen === 'today'} />}
+            {screen === 'today' && date === today() && <Feed compact />}
             {screen === 'today' && <Day key={'d' + date} date={date} setDate={setDayDate} mode="today" />}
             {screen === 'plan' && <Day key={'p' + date} date={date} setDate={setDayDate} mode="plan" />}
             {screen === 'week' && <Week key={'w' + date} date={date} setDate={setDate} />}

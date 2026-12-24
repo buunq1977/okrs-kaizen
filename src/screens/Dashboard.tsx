@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
+import { Feed } from '../components/Feed'
+import { KaizenStreak } from '../components/KaizenStreak'
 import { StatusPill } from '../components/long/NumericKr'
+import { Ring } from '../components/Ring'
 import { PctPill } from '../components/ui'
 import { useApp } from '../lib/ctx'
 import { errMsg, findPeriods, listIn, objectivesOf } from '../lib/db'
 import { loadKas } from '../lib/kas'
 import { addDays, DOW, fmtDM, isoDow, mondayOf, monthStart, today } from '../lib/dates'
-import { AREA_NAME, loadLongSummary, longStart, type LongSum } from '../lib/long'
-import { dayScore, execPercent, focusLevel, krPercent, oActualPercent } from '../lib/okr'
+import { AREA_NAME, loadKickoffSummary, loadLongSummary, longStart, type LongSum } from '../lib/long'
+import { mean, recapOf, type RecapDay } from '../lib/recap'
+import { dayScore, execPercent, focusLevel, kaizenConfirm, krPercent, oActualPercent } from '../lib/okr'
 import { quarterTriggered, reviewMissed, reviewWindow, statusColor } from '../lib/numeric'
 import type { KA, KR, PlanChange, Period } from '../lib/types'
 
@@ -15,22 +19,26 @@ interface Warn {
   text: string
   go?: [string, string?]
 }
+type DayRow = RecapDay & { title: string }
+const MAX_WARN = 3 // số việc cần xử lý hiện sẵn
 
-/** Tổng quan (§14.1): tình trạng Năm/Quý/Tháng, bảng từng KR, % ngày/tuần, cảnh báo. */
+/** Tổng quan (§14.1): vòng tiến độ, bản tin, việc cần xử lý, tổng kết tuần, bảng từng KR, 14 ngày gần nhất. */
 export default function Dashboard() {
   const { settings: s, toast, go, sync } = useApp()
   const t0 = today()
   const [sums, setSums] = useState<LongSum[]>([])
-  const [days, setDays] = useState<{ date: string; score: number | null; title: string }[]>([])
+  const [days, setDays] = useState<DayRow[]>([])
   const [week, setWeek] = useState<{ title: string; pct: number | null; focus: number } | null>(null)
   const [warns, setWarns] = useState<Warn[]>([])
   const [lowered, setLowered] = useState(0)
+  const [allWarns, setAllWarns] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     let live = true
     ;(async () => {
       try {
-        const [y, q, m] = await Promise.all([loadLongSummary('year', t0, t0, s), loadLongSummary('quarter', t0, t0, s), loadLongSummary('month', t0, t0, s)])
+        const [y, q, m, kick] = await Promise.all([loadLongSummary('year', t0, t0, s), loadLongSummary('quarter', t0, t0, s), loadLongSummary('month', t0, t0, s), loadKickoffSummary(t0, t0, s)])
         const exec = (ks: KR[], as: KA[]) => execPercent(ks.map((k) => ({ pct: krPercent(k, as.filter((a) => a.kr_id === k.id), s.weights_enabled), weight: k.weight })), s.weights_enabled)
 
         // 14 ngày gần nhất
@@ -41,7 +49,16 @@ export default function Dashboard() {
         const dl = Array.from({ length: 14 }, (_, i) => addDays(from, i)).map((d) => {
           const p = dps.find((x) => x.start_date === d)
           const o = dos.find((x) => x.period_id === p?.id && !x.area)
-          return { date: d, title: o?.title ?? '', score: o?.title.trim() ? dayScore(p ? exec(dks.filter((k) => k.period_id === p.id), das) : null, oActualPercent(o)) : null }
+          const ka = das.filter((a) => dks.some((k) => k.id === a.kr_id && k.period_id === p?.id))
+          return {
+            date: d,
+            title: o?.title ?? '',
+            kaDone: ka.filter((a) => a.done).length,
+            kaAll: ka.length,
+            confirm: kaizenConfirm(d, p?.kaizen, s),
+            lessons: (p?.kaizen?.lessons ?? []).filter((l) => l.text.trim()).length,
+            score: o?.title.trim() ? dayScore(p ? exec(dks.filter((k) => k.period_id === p.id), das) : null, oActualPercent(o)) : null,
+          }
         })
 
         // Tuần này
@@ -82,10 +99,11 @@ export default function Dashboard() {
         const low = ch.filter((c) => (c.type === 'lower' || c.type === 'cut') && c.status === 'applied').length
 
         if (!live) return
-        setSums([y, q, m].filter((x) => x.period))
+        setSums([m, ...(kick ? [kick] : []), q, y].filter((x) => x.period))
         setDays(dl)
         setWeek(wk)
-        setWarns(w)
+        setWarns([...w.filter((x) => x.level === 'red'), ...w.filter((x) => x.level !== 'red')])
+        setReady(true)
         setLowered(low)
       } catch (e) {
         toast(errMsg(e))
@@ -99,13 +117,58 @@ export default function Dashboard() {
   const todayRow = days.find((d) => d.date === t0)
   const label = { year: 'Năm', quarter: 'Quý', month: 'Tháng', kickoff: 'Khởi động' } as Record<string, string>
 
+  // Hôm nay và tuần này còn đang chạy: chưa đạt thì để màu trung tính, đạt thì xanh
+  const running = (p: number | null | undefined) => (p != null && p >= s.pass_pct ? 'green' : 'run')
+  const ws = mondayOf(t0)
+  const cur = recapOf(days, ws, t0, t0, s.pass_pct)
+  const prev = recapOf(days, addDays(ws, -7), addDays(ws, -1), t0, s.pass_pct)
+  const rows: [string, string, string][] = [
+    ['% ngày trung bình', cur.avg === null ? '–' : cur.avg + '%', prev.avg === null ? '–' : prev.avg + '%'],
+    [`Ngày đạt (≥ ${s.pass_pct}%)`, `${cur.passed}/${cur.scored}`, `${prev.passed}/${prev.scored}`],
+    ['KA đã xong', `${cur.kaDone}/${cur.kaAll}`, `${prev.kaDone}/${prev.kaAll}`],
+    ['Kaizen đúng hạn', `${cur.ontime} ngày`, `${prev.ontime} ngày`],
+    ['Bài học đã viết', String(cur.lessons), String(prev.lessons)],
+  ]
+
   return (
     <div className="stack">
       <h1>Tổng quan</h1>
+
+      <section className="sec">
+        <h3>Tiến độ</h3>
+        <div className="rings">
+          <button onClick={() => go('day', t0)}>
+            <Ring pct={todayRow?.score ?? null} color={running(todayRow?.score)} />
+            <b>Hôm nay</b>
+            <small>{todayRow?.title ? (todayRow.kaAll ? `${todayRow.kaDone}/${todayRow.kaAll} KA` : 'Chưa có KA') : 'Chưa lập O'}</small>
+          </button>
+          <button onClick={() => go('week', t0)}>
+            <Ring pct={week?.pct ?? null} color={running(week?.pct)} />
+            <b>Tuần này</b>
+            <small>{week?.title ? `Tập trung ${week.focus}/7` : 'Chưa lập O'}</small>
+          </button>
+          {sums.map((sm) => {
+            const st = mean(sm.objs.map((o) => o.status))
+            return (
+              <button key={sm.kind} onClick={() => go(sm.kind, sm.start)}>
+                <Ring pct={mean(sm.objs.map((o) => o.pct))} color={statusColor(st, s)} />
+                <b>{label[sm.kind]}</b>
+                <small>{st === null ? 'Chưa có tình trạng' : `Tình trạng ${st}%`}</small>
+              </button>
+            )
+          })}
+        </div>
+        <KaizenStreak />
+      </section>
+
+      <Feed compact={false} />
+
       {warns.length > 0 && (
         <section className="sec">
-          <h3>Cảnh báo</h3>
-          {warns.map((w, i) => (
+          <h3>
+            Cần xử lý <span className="hint">{warns.length} việc</span>
+          </h3>
+          {(allWarns ? warns : warns.slice(0, MAX_WARN)).map((w, i) => (
             <div key={i} className={'alert ' + w.level}>
               {w.text}
               {w.go && (
@@ -115,27 +178,40 @@ export default function Dashboard() {
               )}
             </div>
           ))}
+          {warns.length > MAX_WARN && (
+            <button className="linkbtn" aria-expanded={allWarns} onClick={() => setAllWarns(!allWarns)}>
+              {allWarns ? 'Thu gọn' : `Xem thêm ${warns.length - MAX_WARN} việc`}
+            </button>
+          )}
         </section>
       )}
 
-      <div className="upper">
-        <button className="up" onClick={() => go('day', t0)}>
-          <small>Hôm nay</small>
-          <span className="up-t">{todayRow?.title || <em>Chưa lập O</em>}</span>
-          <b>{todayRow?.score ?? '–'}%</b>
-        </button>
-        <button className="up" onClick={() => go('week', t0)}>
-          <small>Tuần này</small>
-          <span className="up-t">{week?.title || <em>Chưa lập O tuần</em>}</span>
-          <b>{week?.pct ?? '–'}%</b>
-          {week && <span className="up-n">Tập trung {week.focus}/7</span>}
-        </button>
-        <div className="up">
-          <small>Đã hạ mục tiêu</small>
-          <span className="up-t">năm · quý · tháng hiện tại</span>
-          <b>{lowered} lần</b>
-        </div>
-      </div>
+      {ready && (
+        <section className="sec">
+          <h3>
+            Tổng kết tuần <span className="hint">% và ngày đạt chưa tính hôm nay</span>
+          </h3>
+          <table className="recap">
+            <thead>
+              <tr>
+                <th />
+                <th>Tuần này</th>
+                <th>Tuần trước</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([l, a, b]) => (
+                <tr key={l}>
+                  <th scope="row">{l}</th>
+                  <td>{a}</td>
+                  <td>{b}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {lowered > 0 && <p className="note">Đã hạ mục tiêu {lowered} lần trong kế hoạch năm, quý, tháng hiện tại.</p>}
+        </section>
+      )}
 
       {sums.map((sm) => (
         <section key={sm.kind} className="sec">
@@ -173,7 +249,7 @@ export default function Dashboard() {
           </div>
         </section>
       ))}
-      {!sums.length && <p className="empty">Chưa có OKR Năm / Quý / Tháng. Bắt đầu từ Tầm nhìn → Kỳ khởi động hoặc Năm.</p>}
+      {ready && !sums.length && <p className="empty">Chưa có OKR Năm / Quý / Tháng. Bắt đầu từ Tầm nhìn → Kỳ khởi động hoặc Năm.</p>}
 
       <section className="sec">
         <h3>14 ngày gần nhất</h3>

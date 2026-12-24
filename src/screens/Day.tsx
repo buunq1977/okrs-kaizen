@@ -3,7 +3,8 @@ import { ConfirmBar, DayKaizenPane, DayPeek } from '../components/day/DayKaizen'
 import { Kaizen, OkrSummary } from '../components/day/Kaizen'
 import { KrBlocks, ObjectiveBlock } from '../components/day/Okr'
 import { Analyze, CarryOver, Observe, RootCauses } from '../components/day/Observe'
-import { Schedule } from '../components/day/Schedule'
+import { Schedule, toggleEntry } from '../components/day/Schedule'
+import { WorkPanel } from '../components/day/WorkPanel'
 import { FocusBand, Step, UpperBand, type Upper } from '../components/ui'
 import { statusColor as statusColorN } from '../lib/numeric'
 import { useApp, useMainObjective, usePeriod, useRows } from '../lib/ctx'
@@ -60,6 +61,7 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
   const [lockReason, setLockReason] = useState('')
   const [unlockReason, setUnlockReason] = useState('')
   const [showUnlock, setShowUnlock] = useState(false)
+  const [full, setFull] = useState(false) // đã chốt mà vẫn muốn xem kế hoạch đầy đủ
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 30000)
@@ -160,6 +162,12 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
     kas.rows.length > 0,
   ]
   const open = (i: number) => done.slice(0, i).every(Boolean) || done[i] || (i >= 4 && (!!o.title.trim() || krs.rows.length > 0))
+  // Hôm nay đã chốt và có KR: chế độ Làm việc
+  const canWork = mode === 'today' && date === t0 && !editable && krs.rows.length > 0
+  const showMode = (f: boolean) => {
+    setFull(f)
+    window.scrollTo(0, 0)
+  }
   const causes = sel.flatMap((x) => [x.tham, x.san, x.si].map((y) => y.trim()).filter(Boolean))
   const remind = remindTime(s.lock_time, s.remind_lead_min)
   const nowHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
@@ -259,8 +267,29 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
 
       {tab === 'prev' ? (
         <DayKaizenPane key={prev} date={prev} />
+      ) : tab === 'okr' && !krs.ready ? (
+        <p className="note">Đang mở kế hoạch…</p>
+      ) : tab === 'okr' && canWork && !full ? (
+        <WorkPanel
+          o={o}
+          krs={krs.rows}
+          kas={kas.rows}
+          pcts={krPcts}
+          score={dayScore(exec, actual)}
+          entries={entries}
+          nowHM={nowHM}
+          onKa={(a) => kas.patch(a.id, { done: !a.done })}
+          onEntry={(e) => toggleEntry(items, pid, date, e)}
+          onFull={() => showMode(true)}
+          onKaizen={() => setTab('kaizen')}
+        />
       ) : tab === 'okr' ? (
         <div className="stack">
+          {canWork && (
+            <button className="btn wk-back" onClick={() => showMode(false)}>
+              ‹ Về chế độ Làm việc
+            </button>
+          )}
           <UpperBand items={upper} />
           <FocusBand title={o.title} exec={exec} actual={actual} />
           <div className="lockbar">

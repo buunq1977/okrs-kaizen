@@ -34,6 +34,14 @@ interface Draft {
   to: string
 }
 
+/** Ghi 1 lần riêng của chuỗi (đã làm, sửa riêng, bỏ hôm nay). */
+async function upsertOverride(items: ItemRows, periodId: string, date: string, e: Entry, patch: Partial<ScheduleItem>) {
+  if (e.item) return items.patch(e.item.id, patch)
+  await items.add({ period_id: periodId, date, series_id: e.series!.id, time_from: e.time_from, time_to: e.time_to, title: '', fixed: e.fixed, kind: e.kind, ...patch })
+}
+/** Tick / bỏ tick 1 mục lịch: dùng chung cho bảng giờ và chế độ Làm việc. */
+export const toggleEntry = (items: ItemRows, periodId: string, date: string, e: Entry) => (e.series ? upsertOverride(items, periodId, date, e, { done: !e.done }) : items.patch(e.item!.id, { done: !e.done }))
+
 /** 1a. Lịch cố định & cam kết (§5, §5.1). */
 export function Schedule(props: { date: string; periodId: string; entries: Entry[]; items: ItemRows; reloadSeries: () => Promise<void>; editable: boolean }) {
   const { date, periodId, entries, items, reloadSeries, editable } = props
@@ -59,18 +67,13 @@ export function Schedule(props: { date: string; periodId: string; entries: Entry
         else await update('schedule_series', e.series.id, { end_date: addDays(date, -1) })
         await reloadSeries()
         await items.reload()
-      } else await upsertOverride(e, patch === 'delete' ? { skipped: true } : patch)
+      } else await upsertOverride(items, periodId, date, e, patch === 'delete' ? { skipped: true } : patch)
     } catch (err) {
       toast(errMsg(err))
     }
     setScope(null)
   }
-  /** Ghi 1 lần riêng của chuỗi (đã làm, sửa riêng, bỏ hôm nay). */
-  async function upsertOverride(e: Entry, patch: Partial<ScheduleItem>) {
-    if (e.item) return items.patch(e.item.id, patch)
-    await items.add({ period_id: periodId, date, series_id: e.series!.id, time_from: e.time_from, time_to: e.time_to, title: '', fixed: e.fixed, kind: e.kind, ...patch })
-  }
-  const toggleDone = (e: Entry) => (e.series ? upsertOverride(e, { done: !e.done }) : items.patch(e.item!.id, { done: !e.done }))
+  const toggleDone = (e: Entry) => toggleEntry(items, periodId, date, e)
 
   async function create(from: string | null, d: Draft) {
     const title = d.title.trim()

@@ -62,7 +62,7 @@ Bật: **Cài đặt → Nhắc giờ → 🔔 Bật thông báo nhắc giờ** 
 | 1–5/1 | Năm + Tầm nhìn | Rà Tầm nhìn, OKR năm |
 | Bất cứ lúc nào | Tổng quan · Cây liên kết · Lịch sử Kaizen | Xem cảnh báo, tình trạng, tìm bài học cũ |
 
-Giờ nhắc mặc định 20:30 (trước giờ chốt Kaizen 90 phút). App là web nên chỉ nhắc khi đang mở; muốn nhắc khi tắt app thì dùng file `.ics`.
+Giờ nhắc mặc định 20:30 (trước giờ chốt Kaizen 90 phút). Muốn nhận nhắc cả khi tắt app thì bật thông báo đẩy (mục 1.2).
 
 ---
 
@@ -80,6 +80,8 @@ Trang có 3 tab ghi rõ ngày: **Kaizen hôm trước · OKR hôm nay · Kaizen 
 7. **Chốt**: đủ điều kiện thì nút Chốt bật; thiếu vẫn chốt được nếu ghi lý do.
 
 Sau 08:00 OKR tự khoá; sửa phải ghi lý do.
+
+**Chế độ Làm việc**: OKR hôm nay chốt xong thì trang tự gọn lại, chỉ còn tiêu điểm O, KR và KA để tick, lịch sắp tới. Muốn xem lại 7 bước hoặc mở khoá thì bấm **Xem kế hoạch đầy đủ**.
 
 ### 3.2 Kaizen ngày (4 bước)
 1. **Đo lường**: % thực thi (tự tính) và O đạt thực tế (nhập số hoặc chọn Đạt / Một phần / Chưa đạt). Lệch ≥ 30 điểm → app gợi ý "KR chọn chưa trúng O". Khối Affiliate hiện số đầu vào so với chỉ tiêu, cờ dừng/thắng.
@@ -145,8 +147,9 @@ Mục tiêu (O năm 3 mức, tháng đạt), ngân sách, phí, vốn, cổng, n
 
 ## 8. Tổng quan, Cây liên kết, Lịch sử Kaizen
 
-- **Từ lần xem trước** (đầu trang Tổng quan; ở Hôm nay là 1 dòng, bấm để mở): cho biết KR nào vừa đổi số, đạt đích, chuyển đỏ hay về đúng tiến độ, % O đổi bao nhiêu, KA nào app vừa tự tick. Bấm một dòng để mở đúng KR / KA đó. Xem xong bấm **Đã xem**: lần sau chỉ báo những gì đổi từ lúc này, trên mọi máy.
-- **Tổng quan**: tình trạng Năm/Quý/Tháng, bảng từng KR, % Ngày/Tuần 14 ngày gần nhất, cảnh báo.
+- **Từ lần xem trước** (ở Tổng quan, dưới phần Tiến độ; ở Hôm nay là 1 dòng, bấm để mở): cho biết KR nào vừa đổi số, đạt đích, chuyển đỏ hay về đúng tiến độ, % O đổi bao nhiêu, KA nào app vừa tự tick. Bấm một dòng để mở đúng KR / KA đó. Xem xong bấm **Đã xem**: lần sau chỉ báo những gì đổi từ lúc này, trên mọi máy.
+- **Tổng quan**: vòng tiến độ từng kỳ (bấm để mở kỳ đó), bản tin, **Cần xử lý** (3 việc gấp nhất, còn lại bấm Xem thêm), **Tổng kết tuần** so với tuần trước, bảng từng KR, 14 ngày gần nhất.
+- **Ngày Kaizen liền**: số ngày liên tiếp bấm Xác nhận Kaizen đúng hạn. Xác nhận trễ hoặc bỏ một ngày thì đếm lại từ đầu; ngày nghỉ trong Cài đặt không làm đứt.
 - **Cây liên kết**: Tầm nhìn → Năm → … → KA, màu theo tình trạng.
 - **Lịch sử Kaizen**: tìm theo từ khoá đỏ, nhóm nguyên nhân, quyết định; xem từ khoá lặp lại nhiều nhất.
 - Mỗi kỳ có nút **Excel** và **PDF** để xuất.

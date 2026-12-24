@@ -104,3 +104,11 @@ export function repeatLabel(s: Pick<ScheduleSeries, 'rule' | 'weekdays' | 'month
   if (w.join() === '1,2,3,4,5') return 'T2–T6'
   return w.map((d) => names[d]).join(', ')
 }
+
+/** Lịch cho chế độ Làm việc: đang / sắp tới (chưa xong), đã qua giờ mà chưa tick, và việc chưa có giờ. */
+export function splitByNow(entries: Entry[], nowHM: string): { next: Entry[]; late: Entry[]; untimed: Entry[] } {
+  const open = entries.filter((e) => !e.done && e.title.trim())
+  const timed = open.filter((e) => e.time_from && !e.untimed).sort((a, b) => a.time_from!.localeCompare(b.time_from!))
+  const past = (e: Entry) => (e.time_to ?? e.time_from!).slice(0, 5) <= nowHM && e.time_from!.slice(0, 5) < nowHM
+  return { next: timed.filter((e) => !past(e)), late: timed.filter((e) => past(e) && !e.readonly), untimed: open.filter((e) => !e.time_from || e.untimed) }
+}

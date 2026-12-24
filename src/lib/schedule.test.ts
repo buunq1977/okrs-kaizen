@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { inSlot, mergeSchedule, occursOn, repeatLabel } from './schedule'
+import { inSlot, mergeSchedule, occursOn, repeatLabel, splitByNow } from './schedule'
+import type { Entry } from './schedule'
 import type { ScheduleItem, ScheduleSeries } from './types'
 
 const series = (p: Partial<ScheduleSeries>): ScheduleSeries => ({
@@ -54,5 +55,22 @@ describe('gộp lịch ngày', () => {
     const [e] = mergeSchedule([series({})], [], '2026-11-04')
     expect(inSlot(e, '16:30', '17:00')).toBe(true)
     expect(inSlot(e, '16:00', '16:30')).toBe(false)
+  })
+})
+
+describe('lịch cho chế độ Làm việc', () => {
+  const e = (p: Partial<Entry>): Entry => ({ key: p.title ?? 'x', item: null, series: null, time_from: '09:00:00', time_to: '10:00:00', title: 'x', people: '', kind: 'viec', fixed: false, done: false, untimed: false, ...p })
+  it('chia đang/sắp tới, đã qua giờ, chưa có giờ; bỏ mục đã tick', () => {
+    const r = splitByNow(
+      [e({ title: 'tối', time_from: '20:00', time_to: '21:00' }), e({ title: 'đang', time_from: '13:30', time_to: '14:30' }), e({ title: 'qua' }), e({ title: 'xong', done: true }), e({ title: 'hứa', time_from: null, time_to: null, untimed: true })],
+      '14:00',
+    )
+    expect(r.next.map((x) => x.title)).toEqual(['đang', 'tối'])
+    expect(r.late.map((x) => x.title)).toEqual(['qua'])
+    expect(r.untimed.map((x) => x.title)).toEqual(['hứa'])
+  })
+  it('sự kiện đã qua giờ thì không nhắc tick; mục đúng giờ bắt đầu là đang diễn ra', () => {
+    expect(splitByNow([e({ readonly: true })], '14:00').late).toEqual([])
+    expect(splitByNow([e({ time_to: null })], '09:00').next).toHaveLength(1)
   })
 })
