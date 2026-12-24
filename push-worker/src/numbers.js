@@ -4,6 +4,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import { addDays } from '../../src/lib/dates.ts'
 import { buildNow, digestDueAt, krMessage, slotOf, step, toState } from '../../src/lib/pushNumbers.ts'
+import { redact, sourceEnv } from './env.js'
 import { call, rpc, sendAll } from './push.js'
 
 const NEED = ['WS_URL', 'WS_ANON_KEY', 'WS_READ_KEY', 'AH_URL', 'AH_ANON_KEY', 'AH_READ_KEY']
@@ -40,10 +41,10 @@ async function readOnce(env, slot, last) {
   const okr = await rpc(env, 'push_num_read', { p_key: env.PUSH_KEY, p_day: slot.day })
   if (!okr) return { complete: true, skip: 'chưa máy nào bật thông báo' }
   const errs = []
-  const soft = (p) => p.catch((e) => (errs.push(e.message), null))
+  const soft = (f) => f().catch((e) => (errs.push(redact(e.message, env)), null))
   const [w, ah] = await Promise.all([
-    soft(call(env.WS_URL, env.WS_ANON_KEY, 'okr_ws_read', { p_key: env.WS_READ_KEY })),
-    soft(call(env.AH_URL, env.AH_ANON_KEY, 'okr_daily_key', { p_key: env.AH_READ_KEY, p_from: addDays(slot.day, -399), p_to: slot.day })),
+    soft(async () => { const s = sourceEnv(env, 'WS'); return call(s.url, s.anon, 'okr_ws_read', { p_key: s.key }) }),
+    soft(async () => { const s = sourceEnv(env, 'AH'); return call(s.url, s.anon, 'okr_daily_key', { p_key: s.key, p_from: addDays(slot.day, -399), p_to: slot.day }) }),
   ])
   const now = buildNow(okr.rows, { ws: w?.ws ?? null, fin: w?.fin ?? null, ah }, slot.day)
   const complete = now.missing.length === 0
@@ -61,6 +62,6 @@ async function readOnce(env, slot, last) {
   }
   const res = items.length ? await sendAll(env, items) : { ok: [], dead: [] }
   if (res.ok.length || res.dead.length) await rpc(env, 'push_report', { p_key: env.PUSH_KEY, p: { ok: [...new Set(res.ok)], dead: [...new Set(res.dead)] } })
-  // Log không ghi tên KR hay số tiền
+  // Log không ghi tên KR, số tiền, URL hay khoá
   return { complete, events: out.events.length, digest: !!out.digest, sent: res.ok.length, missing: now.missing, errs: errs.map((e) => e.slice(0, 160)) }
 }

@@ -3,6 +3,7 @@
 // + ký VAPID (RFC 8292) bằng WebCrypto có sẵn → gửi tới máy đã bật. Không dùng service_role.
 // Secret (wrangler secret put): SUPABASE_URL, SUPABASE_ANON_KEY, PUSH_KEY, VAPID_JWK. Biến thường: VAPID_PUBLIC, VAPID_SUB.
 // Thông báo theo số (KR đạt / đỏ, bản tin tối): src/numbers.js, chạy trong Durable Object vì tính số cần hơn 10 ms CPU.
+import { redact } from './env.js'
 import { NumReader, readNumbers } from './numbers.js'
 import { rpc, sendAll } from './push.js'
 
@@ -20,8 +21,8 @@ async function run(env) {
 export default {
   async scheduled(_ev, env, ctx) {
     // Hai việc độc lập: phần đọc số lỗi thì nhắc giờ vẫn gửi
-    ctx.waitUntil(run(env).then((r) => console.log('okrs-push', JSON.stringify(r)), (e) => console.log('okrs-push lỗi', e.message)))
-    ctx.waitUntil(readNumbers(env).then((r) => r && console.log('okrs-push số', JSON.stringify(r)), (e) => console.log('okrs-push số lỗi', e.message)))
+    ctx.waitUntil(run(env).then((r) => console.log('okrs-push', JSON.stringify(r)), (e) => console.log('okrs-push lỗi', redact(e.message, env))))
+    ctx.waitUntil(readNumbers(env).then((r) => r && console.log('okrs-push số', JSON.stringify(r)), (e) => console.log('okrs-push số lỗi', redact(e.message, env))))
   },
   async fetch() { return new Response('okrs-push: Worker gửi nhắc giờ OKRs Kaizen (chạy theo lịch mỗi 5 phút).', { headers: { 'content-type': 'text/plain; charset=utf-8' } }) },
 }

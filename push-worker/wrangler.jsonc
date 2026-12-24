@@ -5,6 +5,8 @@
   "name": "okrs-push",
   "main": "src/index.js",
   "compatibility_date": "2025-06-01",
+  // Giữ biến đặt trên web Cloudflare (SUPABASE_ANON_KEY đang là Variable); bỏ dòng này thì deploy sẽ xoá nó
+  "keep_vars": true,
   "triggers": { "crons": ["*/5 * * * *"] },
   "vars": {
     "VAPID_PUBLIC": "BKyQbGBc_rwgpCDhT4wONWLnlcr5QI3UQkMOVfsQhJkN4aFYihHA7BQpUrhxSPey-KZx0ssnopjDdyFUhSB72Hs",
