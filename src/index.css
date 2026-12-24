@@ -700,3 +700,41 @@ main.scr-guide .guide-tw table { min-width: 520px }
 .syncbar-w { font-weight: 500 }
 .ka-n { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap }
 @media print { .syncbar { display: none } }
+
+/* Bản tin "Từ lần xem trước" */
+.feed { border-left: 4px solid var(--brand); margin-top: 10px }
+.feed-h { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.feed-h h3 { margin: 0 }
+.feed.compact { padding: 6px 12px }
+.feed-t { border: 0; background: none; color: var(--ink); font: 400 13px var(--f-body); padding: 6px 0; cursor: pointer; text-align: left; flex: 1; min-width: 0 }
+.feed-t small { color: var(--ink-2) }
+.feed-g { border-top: 1px solid var(--rule); padding-top: 6px; min-width: 0 }
+.feed-g button { width: 100%; border: 0; background: none; color: var(--ink); font: 400 13px var(--f-body); text-align: left; cursor: pointer; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; padding: 6px 8px; border-radius: 6px }
+.feed-g button:hover { background: var(--brand-soft) }
+.feed-g small { color: var(--ink-2); font-size: 12px }
+.feed-g b { font-variant-numeric: tabular-nums; white-space: nowrap }
+.feed-o { font-weight: 600 !important }
+.feed-o small { flex-basis: 100%; font-weight: 500 }
+.feed-g ul { list-style: none; margin: 0; padding: 0 0 0 12px }
+.feed-n { min-width: 0; overflow-wrap: anywhere }
+[data-hit] { scroll-margin-top: calc(var(--top-h, 60px) + 12px); outline: 3px solid var(--mark); outline-offset: 2px; border-radius: 8px }
+
+/* Đường xu hướng KR */
+.trend { margin: 0; display: grid; gap: 4px; font-size: 12px; color: var(--ink-2) }
+.trend figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; min-height: 18px }
+.trend .tk::before { content: ''; display: inline-block; width: 16px; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--navy) }
+.trend .tk-plan::before { border-top: 2px dashed var(--ink-2) }
+.trend-v { margin-left: auto; font-variant-numeric: tabular-nums }
+.trend-v b { color: var(--ink) }
+.trend-b { display: flex; gap: 8px; height: 84px }
+.trend-y { display: flex; flex-direction: column; justify-content: space-between; text-align: right; min-width: 28px; margin-block: -7px; font-variant-numeric: tabular-nums }
+.trend-p { position: relative; flex: 1; min-width: 0; touch-action: pan-y; cursor: crosshair }
+.trend-p svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.trend-p path { fill: none; vector-effect: non-scaling-stroke }
+.trend-p .g { stroke: var(--rule); stroke-width: 1 }
+.trend-p .t-plan { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4 }
+.trend-p .t-act { stroke: var(--navy); stroke-width: 2; stroke-linejoin: round }
+.trend-p .cross { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule-2) }
+.trend-p .dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px var(--sheet); pointer-events: none }
+.trend-x { display: flex; justify-content: space-between; padding-left: 36px }
+@media print { .feed { display: none } }

@@ -301,6 +301,7 @@ Cổng tính từ số thật, không nhập tay. **0** chưa có dự án đủ
 
 - Không lấy trung bình từ % Ngày/Tuần.
 - Thực tế được nhập tay, hoặc cộng tự động từ thực tế tuần / Check của lịch lặp lại nếu bật liên kết.
+- Thẻ KR số có **đường xu hướng**: thực tế cộng dồn so với kế hoạch cộng dồn, vẽ từ các lần ghi có ngày (không lưu số riêng mỗi ngày). Hiện khi KR có số ở ít nhất 2 ngày.
 - **Luôn hiện bảng từng KR**, để trung bình không che mất KR đang 0%.
 
 ### 10.3 Màu
@@ -399,6 +400,10 @@ Thanh trên cùng: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng ·
 
 1. **Tổng quan:** thanh Tình trạng Năm/Quý/Tháng (cộng dồn so với thực tế) · bảng từng KR · % Ngày/Tuần 14 ngày gần nhất · Mức tập trung · cảnh báo (luật kích hoạt, công suất, số lần hạ mục tiêu, buổi rà bị bỏ).
 2. **Hôm nay / Ngày mai** (§5, §6): 3 tab ghi ngày (Kaizen hôm trước · OKR · Kaizen).
+   **Bản tin "Từ lần xem trước"** nằm đầu trang Tổng quan (mở sẵn) và Hôm nay (1 dòng, bấm để mở): so số hiện tại của O, KR (Tháng, Quý, Năm, Kỳ khởi động) và KA (Ngày, Tuần) với lần bấm **Đã xem** gần nhất.
+   - Báo: KR đổi số (trước → sau / đích, kèm nguồn), KR đạt đích, KR chuyển đỏ hoặc về xanh, % O đổi, KA tự tick. KA tick tay không báo.
+   - Gom theo O; O có KR đạt đích hoặc đổi màu lên trước; hiện 3 O, còn lại bấm Xem thêm. Bấm một dòng thì mở đúng màn hình và cuộn tới KR / KA đó.
+   - O, KR mới lập lấy số hiện tại làm mốc. Mất kết nối nguồn thì không báo và giữ mốc cũ. KA tự tick xem lại tối đa 7 ngày.
 3. **Tuần** (§7) · **Tháng** · **Quý** · **Năm** · **Kỳ khởi động** (§8): mỗi cấp 2 tab OKR | Kaizen; Tuần/Tháng/Quý có nút **Lưu** ở tab Kaizen.
 4. **Tầm nhìn** (§8.2).
 5. **Sổ dự án:** mục tiêu tuần & tháng, bộ đếm search + lý do loại, danh sách **Cần xử lý** (dự án Research + số Ads-Hub, cờ dừng/thắng), dự án nhập tay cũ.
@@ -448,7 +453,7 @@ Thẻ nền trắng có tiêu đề xanh, ô cần nhập tô nổi, mục cố 
 
 ## 16. Dữ liệu
 
-Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`015` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
+Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`017` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
 
 | Nhóm | Bảng |
 |---|---|
@@ -457,6 +462,7 @@ Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`015` (danh
 | Kaizen và điều chỉnh | Kaizen mọi cấp nằm trong `periods.kaizen` (jsonb: đo lường, nhật ký, nguyên nhân, bài học, chẩn đoán, quyết định); `plan_changes` (phiên bản, đề xuất điều chỉnh), `observations`, `events` |
 | Affiliate | `aff_config`, `aff_months`, `aff_projects`, `aff_entries`, `aff_tallies` (chi tiết: `docs/MO-HINH-AFFILIATE.md` §12) |
 | Cài đặt | `settings` (các mục §15) |
+| Thông báo và bản tin | `push_subs`, `push_sent`, `push_keys` (§13); `feed_state` (số ở lần xem trước của bản tin, §14). Không nằm trong bản xuất / sao lưu vì không phải dữ liệu kế hoạch |
 | Giữ, không dùng | `income_models` (phễu tự cấu hình đã bỏ), các bảng của bản đầu (`visions`, `goals`, `metrics`, `krs`, `actions`, `next_actions`, `validations`) |
 
 Nguồn ngoài, chỉ đọc: Supabase **Research** (`settings`, `project_types`, `projects`, `registrations` + ngày đăng ký/duyệt/từ chối từ `workspace/supabase/09_reg_dates.sql`, `test_runs`) và Supabase **Ads-Hub** (`qa_meta`, `qa_campaigns`, `okr_daily` từ `ads-hub/supabase/12_okr_read.sql`). Đăng nhập cùng một email ở **Mô hình thu nhập → Kết nối nguồn số**.
@@ -511,3 +517,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.1 | 19/11/2026 | §9.2 | Bỏ mức ngân sách $200 của mô hình cũ. Sàn ngân sách test = nhịp 60 test × maxtest; ngân sách tháng sau = max(sàn, 50% lợi nhuận đã nhận); vốn ngoài bù phần thiếu, app tính vốn cần bù theo tháng. Dự báo hiện đầu vào và trần sức người. Giữ mức tối thiểu $16.000. Lý do: dự báo đang chạy trên $200 (≈ 18 test) lệch với Cổng 0 = 60 test. |
 | v0.2 | 24/11/2026 | §13, §15 | Thêm thông báo đẩy nhắc giờ (Kaizen ngày ×2, chốt OKR sáng, rà tuần, rà tháng/quý) qua Worker Cloudflare `okrs-push` mỗi 5 phút; app cài được như PWA. Bỏ câu "web app tĩnh không gửi được thông báo khi đang tắt". Migration 016. |
 | v0.3 | 24/12/2026 | §3.1, §9.1, §10.1 | KR tự đếm không cộng thêm thực tế tuần nhập tay (sửa lỗi đếm trùng); tuần cắt ngang 2 tháng ghi vào ngày cuối tháng; KR nhập tay cộng lên KR cha Tháng → Quý → Năm khi cùng đơn vị; KA có chỉ tiêu tính % theo phần đã làm; app tự đọc lại số mỗi 5 phút, mất kết nối hiện "–" thay cho 0. Không có migration. |
+| v0.4 | 24/12/2026 | §10.2, §14, §16 | Thêm bản tin "Từ lần xem trước" ở Tổng quan và Hôm nay; đường xu hướng thực tế / kế hoạch trên thẻ KR số. Migration 017 (`feed_state`). |

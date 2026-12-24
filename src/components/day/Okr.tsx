@@ -219,7 +219,7 @@ export function KrBlocks(props: { periodId: string; objectiveId: string; krs: Ro
               <div className="kas">
                 <div className="kas-h">KA của KR{i + 1}</div>
                 {list.map((a) => (
-                  <div key={a.id} className={'ka ' + (a.done ? 'done' : '')}>
+                  <div key={a.id} id={'ka-' + a.id} className={'ka ' + (a.done ? 'done' : '')}>
                     <input type="checkbox" checked={a.done} aria-label="Xong" onChange={() => kas.patch(a.id, { done: !a.done })} />
                     <Txt value={a.title} onSave={(v) => v.trim() && kas.patch(a.id, { title: v.trim() })} disabled={!editable} label="KA" />
                     {a.aff_target != null && a.aff_metric && (

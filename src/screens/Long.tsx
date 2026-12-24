@@ -10,6 +10,7 @@ import { Verify } from '../components/week/Verify'
 import { ExportButtons } from '../components/ExportButtons'
 import { statusColor as statusColorN } from '../lib/numeric'
 import { useApp, usePeriod, useRows } from '../lib/ctx'
+import { useFocusTab } from '../lib/focus'
 import { errMsg, findPeriods, insert, listAll, listBy, listIn, objectivesOf, update } from '../lib/db'
 import { fmtDM, fmtDMY, fmtMonth, mondayOf, today } from '../lib/dates'
 import { AREA_NAME, AREAS, checkpoints, ensureAreas, getKickoff, KIND_NAME, krEntries, loadLongSummary, longEnd, longShift, longStart, summarize } from '../lib/long'
@@ -60,6 +61,7 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
   const [lockReason, setLockReason] = useState('')
   const w = reviewWindow(kind, start, end)
   const [tab, setTab] = useState<'okr' | 'kaizen'>(() => (s.default_tab !== 'auto' ? s.default_tab : inWindow(w, t0) || end < t0 ? 'kaizen' : 'okr'))
+  useFocusTab(() => setTab('okr'))
   const refresh = useCallback(() => setTick((n) => n + 1), [])
 
   // Kỳ khởi động: đặt ngày kết thúc 31/12
@@ -353,6 +355,7 @@ function LongInner({ kind, start, setDate }: { kind: LongKind; start: string; se
                       st={st}
                       kind={kind}
                       area={a}
+                      start={start}
                       end={end}
                       locked={locked}
                       checkpoints={cps}

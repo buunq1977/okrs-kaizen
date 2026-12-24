@@ -7,6 +7,7 @@ import { Schedule } from '../components/day/Schedule'
 import { FocusBand, Step, UpperBand, type Upper } from '../components/ui'
 import { statusColor as statusColorN } from '../lib/numeric'
 import { useApp, useMainObjective, usePeriod, useRows } from '../lib/ctx'
+import { useFocusTab } from '../lib/focus'
 import { errMsg, eventsBetween, findPeriods, listBy, listIn, objectivesOf, seriesActiveOn, update } from '../lib/db'
 import { loadKas } from '../lib/kas'
 import { AREA_NAME, loadLongSummary } from '../lib/long'
@@ -47,6 +48,7 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
     window.scrollTo(0, 0)
   }
   const [peek, setPeek] = useState<DayTab | null>(null)
+  useFocusTab(() => setTab('okr'))
   const [prevConfirmed, setPrevConfirmed] = useState(true)
   const [prevObs, setPrevObs] = useState<Observation[]>([])
   const [upper, setUpper] = useState<Upper[]>([])

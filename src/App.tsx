@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { Feed } from './components/Feed'
 import { SyncBar, useSync } from './components/SyncBar'
 import { WORKSPACE_URL } from './lib/config'
 import { supabase, supabaseConfigured } from './lib/supabase'
@@ -223,6 +224,7 @@ function Main({ session }: { session: Session }) {
         ) : (
           <Ctx.Provider value={ctx}>
             <SyncBar s={syncer} />
+            {(screen === 'dash' || (screen === 'today' && date === today())) && <Feed compact={screen === 'today'} />}
             {screen === 'today' && <Day key={'d' + date} date={date} setDate={setDayDate} mode="today" />}
             {screen === 'plan' && <Day key={'p' + date} date={date} setDate={setDayDate} mode="plan" />}
             {screen === 'week' && <Week key={'w' + date} date={date} setDate={setDate} />}
@@ -260,7 +262,7 @@ function SetupError({ msg, retry }: { msg: string; retry: () => void }) {
       {missingTable ? (
         <p>
           Supabase chưa có bảng của app. Vào Supabase → <b>SQL Editor → New query</b>, dán và chạy lần lượt <code>supabase/migrations/001_init.sql</code> rồi{' '}
-          <code>002_goal_current.sql</code>, <code>003_grants.sql</code>, <code>004_okr_kaizen_v2.sql</code>, <code>005_v3_day.sql</code>, <code>006_week.sql</code>, <code>007_long_periods.sql</code>, <code>008_affiliate_plan.sql</code>, <code>009_aff_projects.sql</code>, <code>010_aff_search_tally.sql</code>, <code>011_aff_okr_link.sql</code>, <code>012_okr_lock_morning.sql</code>, <code>013_aff_model_rework.sql</code>, <code>014_aff_reopen_v1.sql</code>, <code>015_aff_reject_labels.sql</code>, <code>016_push_reminders.sql</code> trong repo, sau đó bấm Thử lại.
+          <code>002_goal_current.sql</code>, <code>003_grants.sql</code>, <code>004_okr_kaizen_v2.sql</code>, <code>005_v3_day.sql</code>, <code>006_week.sql</code>, <code>007_long_periods.sql</code>, <code>008_affiliate_plan.sql</code>, <code>009_aff_projects.sql</code>, <code>010_aff_search_tally.sql</code>, <code>011_aff_okr_link.sql</code>, <code>012_okr_lock_morning.sql</code>, <code>013_aff_model_rework.sql</code>, <code>014_aff_reopen_v1.sql</code>, <code>015_aff_reject_labels.sql</code>, <code>016_push_reminders.sql</code>, <code>017_feed_state.sql</code> trong repo, sau đó bấm Thử lại.
         </p>
       ) : noGrant ? (
         <p>

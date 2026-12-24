@@ -114,7 +114,8 @@ function push<T>(m: Map<string, T[]>, k: string, v: T) {
 
 export interface ObjSum {
   o: Objective
-  krs: { kr: KR; st: KrStat }[]
+  /** src = nguồn của lần ghi gần nhất. */
+  krs: { kr: KR; st: KrStat; src?: string }[]
   pct: number | null
   status: number | null
 }
@@ -129,7 +130,8 @@ const avg = (xs: (number | null)[]) => {
   const v = xs.filter((x): x is number => x !== null)
   return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null
 }
-export function summarize(kind: LongKind, period: Period | null, start: string, end: string, objs: Objective[], krs: KR[], entries: Map<string, { date: string; value: number }[]>, todayIso: string, s: Settings): LongSum {
+const lastSource = (es: { date: string; source?: string }[]) => es.reduce<{ date: string; source?: string } | null>((m, e) => (!m || e.date >= m.date ? e : m), null)?.source
+export function summarize(kind: LongKind, period: Period | null, start: string, end: string, objs: Objective[], krs: KR[], entries: Map<string, { date: string; value: number; source?: string }[]>, todayIso: string, s: Settings): LongSum {
   const cps = checkpoints(kind, start, end)
   return {
     kind,
@@ -139,7 +141,7 @@ export function summarize(kind: LongKind, period: Period | null, start: string, 
     objs: objs
       .filter((o) => o.area)
       .map((o) => {
-        const ks = krs.filter((k) => k.objective_id === o.id && k.status !== 'stopped').map((kr) => ({ kr, st: krStat(entries.has(kr.id) ? kr : { ...kr, baseline: null }, entries.get(kr.id) ?? [], start, end, todayIso, s, cps) }))
+        const ks = krs.filter((k) => k.objective_id === o.id && k.status !== 'stopped').map((kr) => ({ kr, st: krStat(entries.has(kr.id) ? kr : { ...kr, baseline: null }, entries.get(kr.id) ?? [], start, end, todayIso, s, cps), src: lastSource(entries.get(kr.id) ?? []) }))
         return { o, krs: ks, pct: avg(ks.map((x) => x.st.pct)), status: avg(ks.map((x) => x.st.status)) }
       }),
   }
@@ -148,9 +150,18 @@ export function summarize(kind: LongKind, period: Period | null, start: string, 
 /** Chỉ đọc: tóm tắt kỳ dài chứa ngày `date` (không tạo kỳ mới). */
 export async function loadLongSummary(kind: Exclude<LongKind, 'kickoff'>, date: string, todayIso: string, s: Settings): Promise<LongSum> {
   const start = longStart(kind, date)
-  const end = longEnd(kind, start)
   const [p] = await findPeriods(kind, start, start)
-  if (!p) return { kind, period: null, start, end, objs: [] }
+  if (!p) return { kind, period: null, start, end: longEnd(kind, start), objs: [] }
+  return summaryOf(p, kind, todayIso, s)
+}
+/** Chỉ đọc: tóm tắt kỳ khởi động đang chạy vào ngày `date` (null = không có). */
+export async function loadKickoffSummary(date: string, todayIso: string, s: Settings): Promise<LongSum | null> {
+  const [p] = await findPeriods('kickoff', '2000-01-01', date)
+  return p && date <= longEnd('kickoff', p.start_date, p.end_date) ? summaryOf(p, 'kickoff', todayIso, s) : null
+}
+async function summaryOf(p: Period, kind: LongKind, todayIso: string, s: Settings): Promise<LongSum> {
+  const start = p.start_date
+  const end = longEnd(kind, start, p.end_date)
   const objs = await objectivesOf([p.id])
   const krs = await listIn<KR>('key_results', 'period_id', [p.id])
   return summarize(kind, p, start, end, objs, krs, await krEntries(krs), todayIso, s)

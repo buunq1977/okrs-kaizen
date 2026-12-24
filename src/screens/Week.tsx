@@ -7,6 +7,7 @@ import { Verify } from '../components/week/Verify'
 import { WeekGrid } from '../components/week/WeekGrid'
 import { statusColor as statusColorN } from '../lib/numeric'
 import { useApp, useMainObjective, usePeriod, useRows } from '../lib/ctx'
+import { useFocusTab } from '../lib/focus'
 import { errMsg, eventsBetween, findPeriods, listBy, listIn, objectivesOf, seriesBetween, update } from '../lib/db'
 import { loadKas } from '../lib/kas'
 import { AREA_NAME, loadLongSummary, type LongSum } from '../lib/long'
@@ -50,6 +51,7 @@ export default function Week({ date, setDate }: { date: string; setDate: (d: str
   const vals = useRows<Validation>('validations', pid, () => (pid ? listBy('validations', 'period_id', pid) : none()))
 
   const [tab, setTab] = useState<'okr' | 'kaizen'>(() => weekDefaultTab(ws, today(), s.default_tab))
+  useFocusTab(() => setTab('okr'))
   const [days, setDays] = useState<DayInfo[]>([])
   const [byDay, setByDay] = useState<Record<string, Entry[]>>({})
   const [upper, setUpper] = useState<Upper[]>([])

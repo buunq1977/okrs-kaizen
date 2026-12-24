@@ -121,6 +121,22 @@ export async function saveSettings(s: Settings): Promise<Settings> {
   return must(await sb().from('settings').update({ ...rest, updated_at: new Date().toISOString() }).eq('user_id', user_id).select().single())
 }
 
+/* ---------- bản tin "Từ lần xem trước" ---------- */
+export interface FeedRow {
+  seen: unknown
+  seen_at: string
+}
+/** 'missing' = chưa chạy file SQL 017: app vẫn chạy, chỉ thiếu bản tin. */
+export async function getFeed(): Promise<FeedRow | null | 'missing'> {
+  const r = await sb().from('feed_state').select('seen, seen_at').maybeSingle()
+  if (r.error && /schema cache|does not exist/i.test(r.error.message)) return 'missing'
+  return must(r) as FeedRow | null
+}
+/** Không đưa `seen_at` = chỉ bổ sung mốc cho KR mới, giữ giờ xem cũ. */
+export async function saveFeed(uid: string, seen: unknown, seen_at?: string) {
+  must(await sb().from('feed_state').upsert({ user_id: uid, seen, ...(seen_at ? { seen_at } : {}), updated_at: new Date().toISOString() }, { onConflict: 'user_id' }))
+}
+
 /* ---------- mô hình Affiliate ---------- */
 export async function getAffConfig(uid: string): Promise<AffConfig> {
   const found = must(await sb().from('aff_config').select('*').maybeSingle())

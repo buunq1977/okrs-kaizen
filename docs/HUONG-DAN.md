@@ -107,6 +107,7 @@ Bấm **Xác nhận** trước 22:00 (cần nhật ký hoặc đánh giá + ≥ 
 - **Sự kiện & mốc quan trọng**: tự hiện xuống lịch Tuần/Ngày. **Dự án trọng tâm** (Quý, Kỳ khởi động).
 - **Kaizen số liệu** (5 bước): Số liệu → Chẩn đoán (4 nhóm nguyên nhân) → Quyết định (Giữ · Tăng nỗ lực · Cắt phạm vi · Đổi cách làm · Dừng) → Bài học có số → Điều chỉnh. Khối **Chẩn đoán phễu Affiliate** chỉ khâu nghẽn; nút **Ghi thành bài học có số**.
 - **Điều chỉnh kế hoạch** có luật: thêm/nâng tự do trong trần KR; hạ đích ≤ 1 lần/KR/quý và không hạ khi nguyên nhân là "làm chưa đủ"; dừng ≤ 1 lần/quý; sửa ngoài buổi rà chờ 48 giờ. **Kế hoạch năm chỉ sửa ở Quý.**
+- **Đường xu hướng** trên thẻ KR: nét liền là thực tế, nét đứt là kế hoạch. Rê chuột hoặc chạm để xem số từng ngày. Hiện khi KR có số ở ít nhất 2 ngày.
 - Màu Tình trạng: đỏ < 70, vàng 70–89, xanh ≥ 90 (thực tế cộng dồn ÷ kế hoạch cộng dồn).
 
 ---
@@ -144,6 +145,7 @@ Mục tiêu (O năm 3 mức, tháng đạt), ngân sách, phí, vốn, cổng, n
 
 ## 8. Tổng quan, Cây liên kết, Lịch sử Kaizen
 
+- **Từ lần xem trước** (đầu trang Tổng quan; ở Hôm nay là 1 dòng, bấm để mở): cho biết KR nào vừa đổi số, đạt đích, chuyển đỏ hay về đúng tiến độ, % O đổi bao nhiêu, KA nào app vừa tự tick. Bấm một dòng để mở đúng KR / KA đó. Xem xong bấm **Đã xem**: lần sau chỉ báo những gì đổi từ lúc này, trên mọi máy.
 - **Tổng quan**: tình trạng Năm/Quý/Tháng, bảng từng KR, % Ngày/Tuần 14 ngày gần nhất, cảnh báo.
 - **Cây liên kết**: Tầm nhìn → Năm → … → KA, màu theo tình trạng.
 - **Lịch sử Kaizen**: tìm theo từ khoá đỏ, nhóm nguyên nhân, quyết định; xem từ khoá lặp lại nhiều nhất.
@@ -166,6 +168,7 @@ Chỉ cấu hình trang và hệ thống: Trang Ngày (số KR, khung giờ, l�
 | OKR ngày bị khoá | Đã qua 08:00; sửa phải ghi lý do |
 | Không thêm được KR/KA mới | Đỏ nhiều ngày liền chưa viết bài học: viết bài học ở Kaizen |
 | Màn báo thiếu bảng / cột | Chạy file SQL còn thiếu trong Supabase (README), rồi bấm Thử lại |
+| Tổng quan báo bản tin "Từ lần xem trước" chưa bật | Chạy `017_feed_state.sql` trong Supabase SQL Editor rồi mở lại app |
 | Sợ mất dữ liệu | Cài đặt → Tài khoản & sao lưu → tải JSON định kỳ |
 | "Không thể cài đặt ứng dụng này" | Chrome còn bản cũ: kéo trang xuống tải lại 1–2 lần. Vẫn vậy: Chrome → ⋮ → Cài đặt → Cài đặt trang web → xoá dữ liệu trang (phải đăng nhập lại) |
 | Icon có logo Chrome ở góc | Mới là lối tắt, chưa cài: xoá lối tắt, tải lại trang, bấm 📲 Cài app |

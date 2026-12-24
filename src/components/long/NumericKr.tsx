@@ -6,6 +6,7 @@ import { fmtNum } from '../../lib/pace'
 import { repeatLabel } from '../../lib/schedule'
 import type { KR, Leading, ScheduleSeries } from '../../lib/types'
 import { Txt, toNum } from '../ui'
+import { Trend } from './Trend'
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 const n = (v: string) => toNum(v)
@@ -24,6 +25,7 @@ export function NumericKr(props: {
   st: KrStat
   kind: LongKind
   area: string
+  start: string
   end: string
   locked: boolean
   checkpoints: string[]
@@ -37,7 +39,7 @@ export function NumericKr(props: {
   onAdjust: () => void
   onDelete: () => void
 }) {
-  const { kr, st, kind, area, end, locked, checkpoints, entries, skipped = 0, parents, series, onPatch, onAddActual, onAdjust, onDelete } = props
+  const { kr, st, kind, area, start, end, locked, checkpoints, entries, skipped = 0, parents, series, onPatch, onAddActual, onAdjust, onDelete } = props
   const { settings: s } = useApp()
   const [act, setAct] = useState({ date: today() < end ? today() : end, value: '', note: '' })
   const [showLog, setShowLog] = useState(false)
@@ -53,7 +55,7 @@ export function NumericKr(props: {
   const changedFromOrig = kr.orig_target != null && (kr.orig_target !== kr.target || (kr.orig_deadline ?? null) !== (kr.deadline ?? null))
 
   return (
-    <div className={'nkr ' + st.color + (kr.status && kr.status !== 'active' ? ' off' : '')}>
+    <div id={'kr-' + kr.id} className={'nkr ' + st.color + (kr.status && kr.status !== 'active' ? ' off' : '')}>
       <div className="nkr-h">
         <Txt className="strong" value={kr.title} onSave={(v) => onPatch({ title: v })} placeholder="Kết quả đo được, VD: Số người hoạt động mới" label="Tên KR" />
         {kr.is_team && <span className="tag kz">Đội ngũ</span>}
@@ -115,6 +117,8 @@ export function NumericKr(props: {
           </small>
         </div>
       )}
+
+      <Trend kr={kr} entries={entries} start={start} end={end} />
 
       {kr.aff_metric ? (
         <p className="note">
