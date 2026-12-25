@@ -260,13 +260,13 @@ Nguồn thu đang có mô hình trong app: **Affiliate Global** (Google Ads Sear
 - OKR tự giữ: bộ đếm search + lý do loại, O năm, phân bổ tháng, hệ số mô hình, phí, quỹ, cổng.
 
 ### 9.2 Mục tiêu và mô hình
-- O năm 2027 có 3 mức lợi nhuận/tháng vào 12/2027: **tối thiểu $16.000 / mục tiêu $50.000 / vươn tới $120.000**. Mức tối thiểu dùng tính kế hoạch.
+- O năm có 3 mức lợi nhuận/tháng vào tháng mục tiêu: **tối thiểu / mục tiêu / vươn tới**. Mức tối thiểu là cam kết, dùng tính kế hoạch. Số tiền và tháng mục tiêu đặt ở **Mô hình thu nhập → Cấu hình mô hình**, là nguồn duy nhất; spec không ghi số cụ thể, đổi số không phải sửa spec.
 - 3 mô hình riêng: **Vật lý, Tools AI, SaaS**. Tỷ trọng mỗi tháng **% Vật lý + % Tools AI + % SaaS = 100%**; sửa 1 cột thì cột cao nhất trong 2 cột còn lại tự bù.
 - Tools AI và SaaS ghi lợi nhuận theo dòng tiền (có độ trễ), không ghi LTV ngay.
 - Phí Invoice 5% trên tiền chi tiêu Ads, thuế 8% trên (chi tiêu + phí), áp cho mọi tiền nạp. Vốn cần gồm quỹ cầu nối 15% và dự phòng 10%.
 - **Nhịp test 60/tháng là sàn ngân sách test**: ngân sách test mỗi tháng chưa chốt ≥ nhịp × maxtest (≈ $660 chi tiêu, ≈ $750 phải nạp với maxtest $11). Không còn mức $200.
 - Ngân sách test tháng sau = lớn hơn trong hai số: sàn nhịp, hoặc 50% lợi nhuận đã nhận sau phí, thuế. Phần lợi nhuận chưa đủ để nạp thì **vốn ngoài bù**; app tính "vốn ngoài cần bù" từng tháng và báo khi chưa nhập đủ.
-- Dự báo O năm ghi rõ đầu vào (ngân sách, maxtest, lợi nhuận 1 thắng giả định) và **trần sức người**: làm tay hết công suất (15 test/tuần ≈ 65 test/tháng) thì tháng mục tiêu được bao nhiêu. Mức tối thiểu $16.000 giữ nguyên.
+- Dự báo O năm ghi rõ đầu vào (ngân sách, maxtest, lợi nhuận 1 thắng giả định) và **trần sức người**: làm tay hết công suất (15 test/tuần ≈ 65 test/tháng) thì tháng mục tiêu được bao nhiêu, so với mức tối thiểu đang đặt.
 
 ### 9.3 Cổng bằng chứng
 Cổng tính từ số thật, không nhập tay. **0** chưa có dự án đủ điều kiện scale (mục tiêu: 60 test/tháng) → **1** có ≥ 1 dự án đủ điều kiện scale (mở ngân sách scale) → **2** có 1 tháng lợi nhuận đã nhận sau phí ≥ $1.000 (mở Tools AI + SaaS) → **3** có 1 tháng ≥ $2.000 (gợi ý team/AI). Ở Cổng 0, chỉ tiêu test ở mọi nơi lấy theo nhịp khối lượng.
@@ -613,3 +613,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.19 | 25/12/2026 | §9.6, §13.1 | Nhân viên thấy chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng phần mình phụ trách và đặt được KR từ các số này. Worker có thêm khoá ghi 1 bảng ở Workspace. Không có migration ở OKR; cần `19_so_nhan_vien.sql` ở Workspace. |
 | v0.20 | 25/12/2026 | §3, §8.3, §10, §15 | Cài đặt "Chia KR năm theo" có tác dụng: KR năm nhập 12 mốc tháng hoặc 4 mốc quý, kế hoạch và Tình trạng tính theo mốc (trước đây luôn là đường thẳng tới hạn). Migration 021 cho bản tin tối. |
 | v0.21 | 25/12/2026 | §9.4, §9.6 | Sửa cách đo lợi nhuận 1 thắng: tính cả đời camp thay vì chỉ từ ngày có đơn cuối, gồm đơn chờ × % duyệt, chỉ winner đã scale và đủ 3 camp. Chuẩn winner nâng từ ROAS hoà (1,5) lên Lãi tốt (4,5) và từ 3 lên 5 đơn; ngưỡng scale từ ROAS 1,5 lên 3; áp cho cờ Ứng viên thắng, KR Camp thắng, bảng theo người. Số test ra 1 thắng chỉ đếm winner trong các test của kỳ. Tiền test của winner chỉ tính tới trước ngày đủ số đơn. Không có migration ở OKR; cần `44_winner_5_don.sql` ở Ads-Hub. |
+| v0.22 | 25/12/2026 | §9.2 | Bỏ số tiền cụ thể của 3 mức mục tiêu năm khỏi spec; nguồn duy nhất là Cấu hình mô hình. Lý do: Luca điều chỉnh mục tiêu theo số đo thật, ghi số ở hai nơi thì lệch nhau. Không đổi cách tính, không có migration. |

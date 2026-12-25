@@ -44,7 +44,7 @@ OKR **chỉ đọc** Research, Ads-Hub và KQKD, không ghi sang. Mất kết n�
 
 | # | Chốt | Ngày |
 |---|---|---|
-| D0 | O năm 2027 có 3 mức: **tối thiểu $16.000 / mục tiêu $50.000 / vươn tới $120.000** lợi nhuận/tháng vào 12/2027. Mức tối thiểu là cam kết, dùng tính kế hoạch; dải O năm báo đang đạt mức nào | 19/11 |
+| D0 | O năm có 3 mức lợi nhuận/tháng: **tối thiểu / mục tiêu / vươn tới**, đặt ở Cấu hình mô hình (nguồn duy nhất, tài liệu không ghi số). Mức tối thiểu là cam kết, dùng tính kế hoạch; dải O năm báo đang đạt mức nào | 19/11, sửa 25/12 |
 | D1 | **Vốn ngoài bù phần thiếu để giữ 60 test/tháng** (thay "vốn ngoài = 0" ngày 18/11) | 19/11 |
 | D2 | Nhịp tìm winner: **60 test/tháng** từ 12/2026, là **sàn ngân sách test** (nhịp × maxtest); bỏ hẳn mức $200 của mô hình cũ | 18–19/11 |
 | D3 | **Tools AI và SaaS khoá tới Cổng 2** | 18/11 |
@@ -248,4 +248,4 @@ Chuẩn so sánh trong chẩn đoán: duyệt link 60%, dự án test có đơn 
 
 So với mô hình cũ ($200/tháng ≈ 18 test): $572 / $172 / $39.
 
-**Trần sức người**: 15 test/tuần ≈ 65 test/tháng → 12/2027 khoảng $2.000. Mức tối thiểu $16.000 cần khoảng 8 lần khối lượng đó, hoặc thắng thật lớn hơn nhiều so với giả định $2.000/tháng. Đây là khoảng cách app hiện ở dải O năm, để quyết định khi qua các cổng (scale dự án thắng, SOP, team từ Cổng 3).
+**Trần sức người**: 15 test/tuần ≈ 65 test/tháng → 12/2027 khoảng $2.000. Mức tối thiểu đặt cao hơn số này thì cần thêm khối lượng test, hoặc thắng thật lớn hơn giả định $2.000/tháng. App hiện khoảng cách ở dải O năm, để quyết định khi qua các cổng (scale dự án thắng, SOP, team từ Cổng 3).
