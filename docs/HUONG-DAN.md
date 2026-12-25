@@ -114,7 +114,8 @@ App tự đọc Research, Ads-Hub và Workspace khi mở, khi quay lại và m�
 Đầu trang ghi **Số cả nhóm** (chủ) hoặc **Số của tôi** (nhân viên), theo email đang đăng nhập Research.
 
 - **Chủ:** đếm việc của mọi người, gồm việc chưa gán. Số này đã gồm số của nhân viên, đừng cộng thêm.
-- **Nhân viên:** chỉ đếm đăng ký, link được duyệt, lần test mình phụ trách. Chỉ tiêu tự nhập. Không có số tiền, Ads-Hub, kế hoạch Affiliate.
+- **Nhân viên:** chỉ tính phần mình phụ trách: đăng ký, link được duyệt, lần test, chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng. Chỉ tiêu tự nhập. Không có số của người khác, KQKD, lợi nhuận, kế hoạch Affiliate.
+- **Số Ads-Hub của nhân viên** cập nhật 30 phút một lần, 6:00–22:00, xem ở **Sổ dự án**. Hiện "–" là chưa đọc được.
 - **Giao việc:** chủ mở dự án ở Workspace, đổi ô **Người phụ trách**, bấm Lưu. Ngày cũ của đăng ký đi theo người mới.
 
 **Thêm nhân viên** (chủ làm 1 lần cho mỗi người):

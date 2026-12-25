@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { buildAffData } from './affBuild'
+import { mineAh, mineStale, type RegDay } from './affMine'
 import type { AffConfig } from './affiliate'
 import type { AffData } from './affLink'
 import type { AffEntry, AffProject, Tally } from './affProjects'
@@ -21,6 +22,7 @@ export const dropAffCache = () => {
 let lastWs: WsData | null = null
 let lastAh: AhData | null = null
 let lastFin: FinData | null = null
+let lastMine: Mine | null = null // nhân viên: số Ads-Hub phần mình, tách khỏi lastAh của chủ
 export function loadAffData(force = false): Promise<AffData> {
   if (!force && cache && Date.now() - cache.at < 60e3) return cache.p
   const p = loadAffDataNow()
@@ -54,11 +56,16 @@ async function loadAffDataNow(): Promise<AffData> {
   if (wsR.data) lastWs = wsR.data
   else warn.push(dot(wsR.error ?? 'Chưa đọc được Research.') + (lastWs ? ' Đang dùng số đọc lần trước.' : ''))
   if (srcRole() === 'staff') {
-    // Nhân viên: chỉ có Research, không đọc tiền. KQKD bị RLS chặn nên trả rỗng: bỏ hẳn, không được hiện thành 0.
+    // Nhân viên: Research + số Ads-Hub phần mình (Worker ghi sang Workspace), không đọc KQKD. KQKD bị RLS chặn nên trả rỗng: bỏ hẳn, không được hiện thành 0.
     lastAh = lastFin = null
     missing.ws = !lastWs
-    missing.ah = true
-    return buildAffData({ ...own, ws: lastWs, ah: null, fin: null, today: t0 })
+    const m = lastWs ? await loadMine().catch((e) => 'Số Ads-Hub của bạn: ' + msgOf(e)) : null
+    if (m && typeof m === 'object') lastMine = m
+    else if (m) warn.push(dot(m) + (lastMine ? ' Đang dùng số đọc lần trước.' : ''))
+    if (lastMine && mineStale(lastMine.at, Date.now())) warn.push(`Số Ads-Hub của bạn dừng từ ${new Date(lastMine.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}, nhờ chủ Workspace kiểm tra.`)
+    const ah = lastMine && lastWs ? mineAh(lastMine.rows, lastWs) : null
+    missing.ah = missing.win = !ah
+    return { ...buildAffData({ ...own, ws: lastWs, ah, fin: null, today: t0 }), mineAt: lastMine?.at ?? null }
   }
   if (ahR.data) lastAh = ahR.data
   else warn.push(dot(ahR.error ?? 'Ads-Hub chưa có hàm okr_daily (chạy ads-hub/supabase/12_okr_read.sql).') + (lastAh ? ' Đang dùng số đọc lần trước.' : ''))
@@ -96,7 +103,7 @@ export async function srcSignIn(k: SrcKey, email: string, password: string) {
 }
 export async function srcSignOut(k: SrcKey) {
   if (k === 'ws') {
-    lastWs = lastFin = null
+    lastWs = lastFin = lastMine = null
     setSrcRole(null)
   } else lastAh = null
   dropAffCache()
@@ -182,6 +189,21 @@ export async function loadFin(): Promise<FinData | null> {
   } catch {
     return null
   }
+}
+
+/** Số Ads-Hub của các đăng ký mình phụ trách, đọc từ Workspace (SQL 19). Trả chuỗi = lý do chưa có. */
+interface Mine {
+  at: string
+  rows: RegDay[]
+}
+async function loadMine(): Promise<Mine | string> {
+  const { data, error } = await wsClient!.rpc('okr_my_daily')
+  if (error) {
+    if (codeOf(error) === 'PGRST202') return 'Chưa có số Ads-Hub của bạn: chủ Workspace cần chạy 19_so_nhan_vien.sql'
+    throw error
+  }
+  const d = data as { at: string | null; rows: RegDay[] } | null
+  return d?.at ? { at: d.at, rows: d.rows } : 'Chưa có số Ads-Hub của bạn: chủ Workspace chưa bật khoá ghi cho Worker'
 }
 
 /** Đọc nhanh ngưỡng dùng chung (tỷ giá, maxtest, ROA, Click/Sale ở Research; Winner ≥ N đơn ở Ads-Hub).

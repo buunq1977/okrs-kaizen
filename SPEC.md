@@ -305,13 +305,15 @@ Vai trò lấy từ Workspace (`ws_users.role`), theo email đang kết nối Re
 | Đăng ký, duyệt link, lên camp test | Cả nhóm, gồm việc chưa gán | Chỉ đăng ký mình phụ trách |
 | Chọn dự án | Cả nhóm | Chỉ dự án mình phụ trách |
 | Search | Bộ đếm của tài khoản mình | Bộ đếm của tài khoản mình |
-| Tiền, Ads-Hub, camp thắng, cổng, kế hoạch Affiliate, chẩn đoán phễu | Có | Không |
+| Chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng | Cả nhóm | Chỉ đăng ký mình phụ trách |
+| Tiền KQKD, lợi nhuận, cổng, kế hoạch Affiliate, chẩn đoán phễu | Có | Không |
 
 - Đầu trang luôn ghi **Số cả nhóm** hoặc **Số của tôi**.
 - **Số của chủ đã gồm số của nhân viên**: không cộng hai bên với nhau.
 - Người phụ trách gán ở Workspace cho từng dự án, từng đăng ký; chỉ chủ đổi được. Đổi người thì cả ngày cũ của đăng ký đó chuyển sang người mới.
 - Nhân viên tự nhập chỉ tiêu KR/KA tự đếm (không lấy từ mô hình của chủ).
 - **Đăng xuất** OKR thì ngắt luôn Research và Ads-Hub ở trình duyệt đó.
+- **Số Ads-Hub của nhân viên** đi qua Workspace, nhân viên không có tài khoản Ads-Hub. Worker `okrs-push` ghi số theo từng đăng ký mỗi 30 phút, 6:00–22:00; database chỉ trả đăng ký người đó đang phụ trách. Cách tính giống bảng Kết quả theo người của chủ. Quá 12 giờ không có số mới thì app báo; chưa có số thì hiện "–", không hiện 0.
 - **Bảng Kết quả theo người** (Sổ dự án, chỉ chủ thấy; Tuần / Tháng / Quý hiện tại): chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng của từng người phụ trách. Cách tính giống KR tự đếm cùng tên; tổng các dòng = số cả nhóm.
   - Camp ghép với người qua link affiliate của đăng ký. Link nằm ở nhiều đăng ký thì tính cho đăng ký đầu tiên; các đăng ký đó khác người phụ trách thì bảng ghi rõ.
   - Dòng **Chưa gán**: đăng ký chưa có người phụ trách. Dòng **Chưa ghép được**: camp, đơn chưa nối với đăng ký nào; không tính ROAS.
@@ -439,7 +441,7 @@ Worker đọc lại số mỗi 30 phút từ 6:00 đến 22:00 **[Mặc định]
 - **🌆 Bản tin tối** (mặc định 20:00): % O hôm nay, KA còn lại, KR đổi số trong ngày.
 - Nguồn nào chưa đọc được thì KR dùng nguồn đó không báo, giữ mốc cũ; Worker thử lại sau 5 phút, tối đa 3 lần mỗi lượt; bản tin tối ghi rõ nguồn thiếu.
 - **Thẻ OKR trên Workspace:** Worker lưu kèm tên O hôm nay, %, KA còn lại và nguồn thiếu vào `push_state`; Workspace đăng nhập tài khoản OKR và chỉ đọc lại, không tự tính, nên trễ tối đa một lượt đọc và luôn ghi giờ.
-- **Quyền:** Worker chỉ đọc Research, KQKD, Ads-Hub, bằng khoá riêng không ghi được. Khoá Worker gắn với đúng 1 tài khoản OKR, tài khoản khác không nhận được các số này.
+- **Quyền:** Worker đọc Research, KQKD, Ads-Hub bằng khoá riêng không ghi được. Ngoại lệ duy nhất: khoá ghi `WS_SAVE_KEY` chỉ ghi được bảng `okr_reg_daily` ở Workspace (số theo đăng ký cho nhân viên, §9.6), không đọc được gì. Khoá Worker gắn với đúng 1 tài khoản OKR, tài khoản khác không nhận được các số này.
 
 ---
 
@@ -604,3 +606,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.16 | 25/12/2026 | §16, §16.1 | Khôi phục dữ liệu từ bản sao lưu: thay toàn bộ dữ liệu của tài khoản, có so sánh, xác nhận và tự tải bản hiện tại trước. Ngoại lệ duy nhất của luật khoá. Migration 020. |
 | v0.17 | 25/12/2026 | §9.6, §14 | Số tự đếm theo người: chủ đếm cả nhóm, nhân viên đếm phần mình phụ trách và không thấy số tiền. Đăng xuất OKR ngắt luôn nguồn số. Không có migration ở OKR; cần `18_phan_quyen.sql` ở Workspace. |
 | v0.18 | 25/12/2026 | §9.6, §14 | Sổ dự án của chủ có bảng Kết quả theo người: chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng theo Tuần / Tháng / Quý. Không có migration. |
+| v0.19 | 25/12/2026 | §9.6, §13.1 | Nhân viên thấy chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng phần mình phụ trách và đặt được KR từ các số này. Worker có thêm khoá ghi 1 bảng ở Workspace. Không có migration ở OKR; cần `19_so_nhan_vien.sql` ở Workspace. |

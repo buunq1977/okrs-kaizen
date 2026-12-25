@@ -1,10 +1,12 @@
 // Thông báo theo số (SPEC §13.1): mỗi 30 phút, 06:00–22:00 giờ VN, đọc OKR + Research/KQKD + Ads-Hub, tính KR bằng ĐÚNG code của app
-// (src/lib), so với lần đọc trước → báo KR đạt / đỏ và bản tin tối. Chỉ đọc ba nguồn; chỉ ghi push_state ở OKR.
+// (src/lib), so với lần đọc trước → báo KR đạt / đỏ và bản tin tối. Chỉ đọc ba nguồn; ghi push_state ở OKR.
+// Có WS_SAVE_KEY thì ghi thêm số Ads-Hub theo đăng ký sang Workspace (bảng okr_reg_daily) cho nhân viên xem phần mình (SPEC §9.6).
 // Secret thêm: WS_URL, WS_ANON_KEY, WS_READ_KEY (Workspace) · AH_URL, AH_ANON_KEY, AH_READ_KEY (Ads-Hub). Thiếu thì phần này tắt, nhắc giờ vẫn chạy.
 import { DurableObject } from 'cloudflare:workers'
+import { regDaily } from '../../src/lib/affMine.ts'
 import { addDays } from '../../src/lib/dates.ts'
 import { buildNow, digestDueAt, krMessage, slotOf, step, toState } from '../../src/lib/pushNumbers.ts'
-import { redact, sourceEnv } from './env.js'
+import { redact, saveKey, sourceEnv } from './env.js'
 import { call, rpc, sendAll } from './push.js'
 
 const NEED = ['WS_URL', 'WS_ANON_KEY', 'WS_READ_KEY', 'AH_URL', 'AH_ANON_KEY', 'AH_READ_KEY']
@@ -39,13 +41,21 @@ export class NumReader extends DurableObject {
 
 async function readOnce(env, slot, last) {
   const okr = await rpc(env, 'push_num_read', { p_key: env.PUSH_KEY, p_day: slot.day })
-  if (!okr) return { complete: true, skip: 'chưa máy nào bật thông báo' }
+  if (!okr && !env.WS_SAVE_KEY) return { complete: true, skip: 'chưa máy nào bật thông báo' }
   const errs = []
+  const short = () => errs.map((e) => e.slice(0, 160))
   const soft = (f) => f().catch((e) => (errs.push(redact(e.message, env)), null))
   const [w, ah] = await Promise.all([
     soft(async () => { const s = sourceEnv(env, 'WS'); return call(s.url, s.anon, 'okr_ws_read', { p_key: s.key }) }),
     soft(async () => { const s = sourceEnv(env, 'AH'); return call(s.url, s.anon, 'okr_daily_key', { p_key: s.key, p_from: addDays(slot.day, -399), p_to: slot.day }) }),
   ])
+  // Số cho nhân viên: độc lập với thông báo, lỗi thì thử lại ở lượt sau, thông báo vẫn gửi
+  const saved = env.WS_SAVE_KEY ? await soft(async () => {
+    if (!w?.ws || !ah) throw new Error('chưa đủ nguồn để ghi số cho nhân viên')
+    const s = sourceEnv(env, 'WS')
+    return call(s.url, s.anon, 'okr_reg_save', { p_key: saveKey(env), p_rows: regDaily(w.ws, ah) })
+  }) : undefined
+  if (!okr) return { complete: saved !== null, skip: 'chưa máy nào bật thông báo', saved, errs: short() }
   const now = buildNow(okr.rows, { ws: w?.ws ?? null, fin: w?.fin ?? null, ah }, slot.day)
   const complete = now.missing.length === 0
   const digestDue = digestDueAt(slot.time, okr.rows.settings.push_digest_time) && (complete || last)
@@ -63,5 +73,5 @@ async function readOnce(env, slot, last) {
   const res = items.length ? await sendAll(env, items) : { ok: [], dead: [] }
   if (res.ok.length || res.dead.length) await rpc(env, 'push_report', { p_key: env.PUSH_KEY, p: { ok: [...new Set(res.ok)], dead: [...new Set(res.dead)] } })
   // Log không ghi tên KR, số tiền, URL hay khoá
-  return { complete, events: out.events.length, digest: !!out.digest, sent: res.ok.length, missing: now.missing, errs: errs.map((e) => e.slice(0, 160)) }
+  return { complete: complete && saved !== null, saved, events: out.events.length, digest: !!out.digest, sent: res.ok.length, missing: now.missing, errs: short() }
 }

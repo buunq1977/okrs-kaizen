@@ -338,7 +338,7 @@ export function AffSources() {
     <Sec title={staff ? 'Kết nối nguồn số: Research' : 'Kết nối nguồn số: Research + Ads-Hub'} hint="Chỉ đọc">
       {staff ? (
         <p className="note">
-          Đăng nhập Research bằng email Workspace của bạn. KR tự đếm chỉ tính đăng ký, link được duyệt và lần test bạn phụ trách. Thiếu số thì nhờ chủ Workspace đổi ô Người phụ trách.
+          Đăng nhập Research bằng email Workspace của bạn. KR tự đếm chỉ tính phần bạn phụ trách. Chi phí, đơn, hoa hồng của bạn cũng về qua đây, không cần đăng nhập Ads-Hub. Thiếu số thì nhờ chủ Workspace đổi ô Người phụ trách.
         </p>
       ) : (
         <p className="note">

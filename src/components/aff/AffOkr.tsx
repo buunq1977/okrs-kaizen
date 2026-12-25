@@ -575,9 +575,13 @@ function RoiByField({ data }: { data: AffData }) {
   )
 }
 
-/* ---------- Nhân viên: chỉ đếm việc mình phụ trách, chỉ tiêu tự nhập, không có số tiền (SPEC §9.6) ---------- */
+/* ---------- Nhân viên: chỉ tính việc mình phụ trách, chỉ tiêu tự nhập, không có tiền KQKD, lợi nhuận, cổng (SPEC §9.6) ---------- */
 const STAFF_DAY = ['search', 'dang_ky', 'test'] as const
 const STAFF_ALL = ['search', 'chon', 'dang_ky', 'duyet', 'test'] as const
+const STAFF_GROUPS: [string, readonly AffMetric[]][] = [
+  ['Việc của tôi', STAFF_ALL],
+  ['Kết quả của tôi (Ads-Hub)', [...AH_METRICS, 'win']],
+]
 function StaffDayWeek({ level, start, end, periodId, objectiveId, krs, kas, editable, maxKr }: DayWeekProps) {
   const { toast, go } = useApp()
   const affKas = kas.rows.filter((k) => k.aff_metric)
@@ -633,11 +637,11 @@ function StaffLongKrs({ start, end, periodId, o, krs, locked, openKrs, maxOpen }
   return (
     <div className="aff-q">
       <p className="note">KR tự đếm phần bạn phụ trách ở Workspace: chọn số, nhập đích.</p>
-      <MoreKr groups={[['Số của tôi', STAFF_ALL]]} locked={locked} start={start} end={end} periodId={periodId} o={o} krs={krs} have={have} full={openKrs >= maxOpen} maxOpen={maxOpen} data={data} />
+      <MoreKr groups={STAFF_GROUPS} locked={locked} start={start} end={end} periodId={periodId} o={o} krs={krs} have={have} full={openKrs >= maxOpen} maxOpen={maxOpen} data={data} />
     </div>
   )
 }
-function StaffPulse({ start, end }: PulseProps) {
+function StaffPulse({ level, start, end }: PulseProps) {
   const { go } = useApp()
   const data = useAffData(start + end)
   if (!data) return null
@@ -653,6 +657,10 @@ function StaffPulse({ start, end }: PulseProps) {
         {STAFF_ALL.map((m) => (
           <TargetTile key={m} label={METRIC_NAME[m]} n={metricCount(m, data, start, end)} target={null} ended={end < today()} />
         ))}
+        {[...AH_METRICS, ...(level === 'day' || level === 'week' ? [] : (['win'] as const))].map((m) => {
+          const n = metricCount(m, data, start, end)
+          return <StatTile key={m} label={METRIC_NAME[m]} value={n === null || (m === 'roas' && !n) ? '–' : metricVal(m, n)} tone="none" />
+        })}
       </div>
     </div>
   )

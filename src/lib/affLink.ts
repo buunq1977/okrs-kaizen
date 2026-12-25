@@ -50,15 +50,17 @@ export interface AffData {
   fin?: FinData | null // tiền từ Workspace KQKD; null = chưa đọc được
   today?: string
   /* Lỗi đang chặn việc đọc nguồn (không có cả số cũ để dùng) → chỉ số của nguồn đó là "chưa đọc được", không phải 0. */
-  missing?: { tally?: boolean; ws?: boolean; ah?: boolean }
+  missing?: { tally?: boolean; ws?: boolean; ah?: boolean; win?: boolean } // win: nhân viên chưa có số Ads-Hub, chưa biết ngày thắng
   warn?: string[] // thông báo mất kết nối để hiện cho người dùng (có thể vẫn đang dùng số cũ)
   at?: number // thời điểm đọc (ms)
+  mineAt?: string | null // nhân viên: lần cuối Worker ghi số Ads-Hub sang Workspace
 }
 /** Chỉ số có đọc được không. Lợi nhuận và "đủ điều kiện scale" cần cả Research lẫn Ads-Hub (SPEC §9.1). */
 export function metricReady(metric: AffMetric, d: AffData): boolean {
   const m = d.missing ?? {}
   if (metric === 'search') return !m.tally
   if (isAh(metric)) return !!d.ah
+  if (metric === 'win' && m.win) return false
   if (isFin(metric)) return !!d.fin
   return !m.ws && !((metric === 'profit' || metric === 'scale_ready') && m.ah)
 }

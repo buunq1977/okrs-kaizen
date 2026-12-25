@@ -14,6 +14,14 @@ export function sourceEnv(env, p) {
   return { url, anon, key }
 }
 
+/** Khoá ghi số theo đăng ký sang Workspace. null = chưa đặt (phần đó tắt); sai dạng thì ném lỗi chỉ có tên ô. */
+export function saveKey(env) {
+  const k = String(env.WS_SAVE_KEY ?? '').trim()
+  if (!k) return null
+  if (!isReadKey(k)) throw new Error('WS_SAVE_KEY không phải khoá ghi 48 ký tự')
+  return k
+}
+
 /** Bỏ mọi giá trị secret lỡ lọt vào thông báo lỗi. */
 export function redact(msg, env) {
   let s = String(msg)

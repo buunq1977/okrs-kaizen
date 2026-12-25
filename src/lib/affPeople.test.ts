@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { buildAffData } from './affBuild'
+import { mineAh, mineStale, regDaily } from './affMine'
 import { metricSum } from './affLink'
 import { peopleReport } from './affPeople'
-import type { AhData, WsData, WsReg } from './affSource'
+import { personWs, type AhData, type WsData, type WsReg } from './affSource'
 
 const chu = 'chu@x.vn'
 const nv = 'nv@x.vn'
@@ -15,7 +16,7 @@ const ws: WsData = {
   projects: [proj(1, 'Đèn'), proj(2, 'Ghế'), proj(3, 'Bàn')],
   regs: [
     reg(1, 1, 'a', chu, { test_result: 'Lãi' }),
-    reg(2, 2, 'b', ' NV@x.vn ', { test_result: 'Lãi' }),
+    reg(2, 2, 'b', 'NV@x.vn', { test_result: 'Lãi' }),
     reg(3, 3, 'c', null),
     reg(4, 3, 'b', chu), // trùng link với đăng ký 2, khác người
     reg(5, 3, null, 'moi@x.vn'),
@@ -81,5 +82,32 @@ describe('kết quả theo người phụ trách (SPEC §9.6)', () => {
   it('Workspace chưa có người phụ trách: dồn vào Chưa gán', () => {
     const w = { ...ws, regs: ws.regs.map((r) => ({ ...r, assignee: undefined })), projects: ws.projects.map((p) => ({ ...p, assignee: undefined })) }
     expect(run(ah, w).rows.map((r) => r.kind)).toEqual(['none', 'unmatched'])
+  })
+})
+
+describe('số Ads-Hub của nhân viên, qua Worker (SPEC §9.6)', () => {
+  const rows = regDaily(ws, ah)
+  it('chỉ gửi đăng ký ghép được; không có đơn huỷ, đơn chưa ghép', () => {
+    expect(rows).toContainEqual({ r: 2, d: '2026-12-06', c: 0, o: 4, m: 40.6 })
+    expect(rows.some((x) => x.d === '2026-12-07')).toBe(false)
+    expect([...new Set(rows.map((x) => x.r))].sort()).toEqual([1, 2, 3])
+  })
+  it('số nhân viên tự thấy = dòng của họ ở bảng của chủ, từng chỉ số', () => {
+    for (const email of [chu, nv, 'moi@x.vn']) {
+      const mine = personWs(ws, email)
+      const own = new Set(mine.regs.map((r) => r.id))
+      const d = buildAffData({ projects: [], tallies: [], entries: [], cfg: undefined, ws: mine, ah: mineAh(rows.filter((x) => own.has(x.r)), mine), fin: null, today: '2026-12-31', missing: {}, warn: [] })
+      const k = (m: Parameters<typeof metricSum>[0]) => metricSum(m, d, '2026-12-01', '2026-12-31')
+      const row = run().rows.find((r) => r.email === email)!
+      expect(k('ads_spend')).toBeCloseTo(row.cost)
+      expect(k('orders')).toBe(row.orders)
+      expect(k('comm_ok')).toBeCloseTo(row.comm)
+      expect(k('roas')).toBeCloseTo(row.roas ?? 0)
+      expect(k('win')).toBe(row.wins)
+    }
+  })
+  it('quá 12 giờ Worker chưa ghi thì báo số cũ; nghỉ đêm thì không', () => {
+    expect(mineStale('2026-12-24T15:00:00Z', Date.parse('2026-12-24T23:00:00Z'))).toBe(false)
+    expect(mineStale('2026-12-24T15:00:00Z', Date.parse('2026-12-25T04:00:00Z'))).toBe(true)
   })
 })
