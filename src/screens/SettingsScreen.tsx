@@ -184,13 +184,13 @@ export default function SettingsScreen() {
         <Row label="Dừng KR tối đa" unit="lần / quý">{num('stop_per_quarter', 0, 5)}</Row>
         <Row label="Thời gian chờ đề xuất điều chỉnh" unit="giờ">{num('change_cooldown_h', 0, 168)}</Row>
         {flag('ka_autotick', 'KA tuần tự tick khi O ngày phục vụ nó đạt ngưỡng đạt')}
-        <Row label="Chia năm theo">
+        <Row label="Chia KR năm theo">
           <select value={s.year_mode} onChange={(e) => set('year_mode', e.target.value as 'month' | 'quarter')}>
             <option value="month">12 tháng</option>
             <option value="quarter">4 quý</option>
           </select>
         </Row>
-        <p className="note">Chia năm: hiện chỉ lưu lựa chọn, chưa ảnh hưởng tới phép tính nào.</p>
+        <p className="note">KR năm nhập mốc theo cách chọn ở đây, kế hoạch đến hôm nay và tình trạng tính theo các mốc đó. Đổi cách chia không xoá mốc đã nhập.</p>
       </Sec>
 
       <Sec title="Tài khoản & sao lưu" hint="Supabase gói Free không tự sao lưu">

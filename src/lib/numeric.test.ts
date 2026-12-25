@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { krFieldLocked,
   actualAt, changeRule, evenPlan, inWindow, lagTriggered, longLockCheck, numericPercent, plannedAt,
-  krStat, quarterEnd, quarterMilestones, quarterOf, quarterStart, quarterTriggered, reviewMissed, reviewWindow, statusColor, statusPct, weekEndsOfMonth,
+  krStat, monthPlan, planKr, yearMonths, yearPlan, quarterEnd, quarterMilestones, quarterOf, quarterStart, quarterTriggered, reviewMissed, reviewWindow, statusColor, statusPct, weekEndsOfMonth,
 } from './numeric'
 
 const S = { status_red: 70, status_green: 90, lower_per_kr_quarter: 1, stop_per_quarter: 1, max_open_kr: 7, kr_min_cvtc: 3, kr_min_other: 1, kr_max_other: 2 }
@@ -152,6 +152,50 @@ describe('trạng thái KR số', () => {
     expect(st.status).toBeGreaterThan(100)
   })
   it('thiếu bắt đầu/đích → chưa có số', () => expect(krStat({ baseline: null, target: 10 }, [], '2026-11-01', '2026-11-30', '2026-11-15', T).color).toBe('none'))
+})
+
+describe('KR năm chia theo quý hoặc tháng (§8.3)', () => {
+  const T = { status_red: 70, status_green: 90, trigger_lag_pct: 20, trigger_weeks: 2 }
+  const Y = '2027-01-01'
+  const E = '2027-12-31'
+  const ms = [{ q: 1, value: 110 }, { q: 2, value: 130 }, { q: 3, value: 160 }, { q: 4, value: 200 }]
+  const kr = { baseline: 100, target: 200, deadline: E, milestones: ms, cumulative_plan: [] as { date: string; planned: number }[] }
+  const statusOn = (k: typeof kr, mode: 'month' | 'quarter', day: string) => krStat(planKr('year', k, Y, mode), [{ date: '2027-02-01', value: 10 }], Y, E, day, T)
+  it('theo quý: hết quý 1 kế hoạch đúng mốc quý, không phải 1/4 đường thẳng', () => {
+    const st = statusOn(kr, 'quarter', '2027-03-31')
+    expect([st.plannedGain, st.status]).toEqual([10, 100])
+    expect(krStat(kr, [{ date: '2027-02-01', value: 10 }], Y, E, '2027-03-31', T).status).toBeLessThan(50)
+  })
+  it('theo tháng: dùng mốc tháng; chưa có mốc tháng thì vẫn theo mốc quý', () => {
+    expect(statusOn(kr, 'month', '2027-03-31').plannedGain).toBe(10)
+    const k = { ...kr, cumulative_plan: [{ date: '2027-01-31', planned: 2 }, { date: '2027-03-31', planned: 20 }] }
+    expect(statusOn(k, 'month', '2027-03-31').plannedGain).toBe(20)
+    expect(statusOn(k, 'quarter', '2027-03-31').plannedGain).toBe(10)
+  })
+  it('không có mốc nào: đường thẳng như cũ; cấp khác không đổi', () => {
+    const k = { ...kr, milestones: [] }
+    expect(yearPlan(k, Y, 'month')).toEqual([])
+    expect(statusOn(k, 'month', '2027-07-02')).toEqual(krStat(k, [{ date: '2027-02-01', value: 10 }], Y, E, '2027-07-02', T))
+    expect(planKr('quarter', kr, Y, 'quarter')).toBe(kr)
+  })
+  it('cài đặt chưa đọc được: coi như theo tháng, không lỗi', () => expect(yearPlan(kr, Y, undefined)).toEqual(yearPlan(kr, Y, 'month')))
+  it('mốc cuối luôn là đích đúng hạn, kể cả hạn giữa năm', () => {
+    const k = { ...kr, deadline: '2027-08-15' }
+    expect(yearPlan(k, Y, 'quarter')).toEqual([{ date: '2027-03-31', planned: 10 }, { date: '2027-06-30', planned: 30 }, { date: '2027-08-15', planned: 100 }])
+    expect(yearMonths(k, Y)).toHaveLength(8)
+    expect(monthPlan(k, Y).slice(-1)[0]).toEqual({ date: '2027-08-31', planned: 100 })
+    expect(quarterMilestones(0, 90, '2027-08-15').map((x) => x.value)).toEqual([30, 60, 90, 90])
+  })
+  it('chia tháng từ mốc quý: cuối quý trùng mốc quý, trong quý chia đều', () => {
+    const p = monthPlan(kr, Y).map((x) => x.planned)
+    expect([p[2], p[5], p[8], p[11]]).toEqual([10, 30, 60, 100])
+    expect(p.slice(3, 5)).toEqual([16.67, 23.33])
+    expect(monthPlan({ ...kr, milestones: [] }, Y).map((x) => x.planned)[5]).toBe(50)
+  })
+  it('KR giảm vẫn đúng chiều', () => {
+    const k = { baseline: 100, target: 40, deadline: E, milestones: quarterMilestones(100, 40), cumulative_plan: [] }
+    expect(krStat(planKr('year', k, Y, 'quarter'), [{ date: '2027-02-01', value: -15 }], Y, E, '2027-03-31', T).status).toBe(100)
+  })
 })
 
 describe('Ô số của KR sau khi chốt', () => {

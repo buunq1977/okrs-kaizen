@@ -1,7 +1,7 @@
 /* Tính số kỳ dài từ dữ liệu đã đọc. Logic thuần, dùng chung cho app và Worker okrs-push. */
 import { metricEntries, metricReady, metricSource, type AffData } from './affLink'
 import { addDays, addMonths, monthEnd } from './dates'
-import { krStat, quarterEnd, weekEndsOfMonth, yearEnd, type KrStat, type LongKind } from './numeric'
+import { krStat, planKr, quarterEnd, weekEndsOfMonth, yearEnd, type KrStat, type LongKind } from './numeric'
 import { canRollUp, contribDate, isAutoKr, rollUp, type ActualEntry } from './rollup'
 import type { KR, KrActual, Objective, Period, ScheduleItem, ScheduleSeries, Settings } from './types'
 
@@ -110,7 +110,7 @@ export function summarize(kind: LongKind, period: Period | null, start: string, 
     objs: objs
       .filter((o) => o.area)
       .map((o) => {
-        const ks = krs.filter((k) => k.objective_id === o.id && k.status !== 'stopped').map((kr) => ({ kr, st: krStat(entries.has(kr.id) ? kr : { ...kr, baseline: null }, entries.get(kr.id) ?? [], start, end, todayIso, s, cps), src: lastSource(entries.get(kr.id) ?? []) }))
+        const ks = krs.filter((k) => k.objective_id === o.id && k.status !== 'stopped').map((kr) => ({ kr, st: krStat(entries.has(kr.id) ? planKr(kind, kr, start, s.year_mode) : { ...kr, baseline: null }, entries.get(kr.id) ?? [], start, end, todayIso, s, cps), src: lastSource(entries.get(kr.id) ?? []) }))
         return { o, krs: ks, pct: avg(ks.map((x) => x.st.pct)), status: avg(ks.map((x) => x.st.status)) }
       }),
   }

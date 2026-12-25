@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../../lib/ctx'
-import { fmtDM, today } from '../../lib/dates'
-import { evenPlan, krFieldLocked, quarterMilestones, type KrStat, type LongKind } from '../../lib/numeric'
+import { fmtDM, monthEnd, today } from '../../lib/dates'
+import { evenPlan, krFieldLocked, monthPlan, planKr, quarterMilestones, yearMonths, type KrStat, type LongKind } from '../../lib/numeric'
 import { fmtRoas, metricSource } from '../../lib/affLink'
 import { krKind } from '../../lib/krKind'
 import { fmtNum } from '../../lib/pace'
@@ -132,7 +132,7 @@ export function NumericKr(props: {
         </div>
       )}
 
-      <Trend kr={kr} entries={entries} start={start} end={end} />
+      <Trend kr={planKr(kind, kr, start, s.year_mode)} entries={entries} start={start} end={end} />
 
       {kr.aff_metric ? (
         <p className="note">
@@ -209,7 +209,37 @@ export function NumericKr(props: {
         </label>
       </div>
 
-      {kind === 'year' && type === 'sum' && b !== null && t !== null && (
+      {kind === 'year' && type === 'sum' && s.year_mode === 'month' && b !== null && t !== null && (
+        <div className="miles y12">
+          <span className="fld-l">Mốc cuối mỗi tháng</span>
+          {yearMonths(kr, start).map((d) => {
+            const pt = plan.find((x) => monthEnd(x.date) === d)
+            return (
+              <label key={d} className="fld">
+                <span>Tháng {Number(d.slice(5, 7))}</span>
+                <Txt
+                  type="number"
+                  value={pt ? String(Math.round((b + pt.planned) * 100) / 100) : ''}
+                  disabled={lockedNum}
+                  onSave={(v) => {
+                    const rest = plan.filter((x) => monthEnd(x.date) !== d)
+                    const val = n(v)
+                    onPatch({ cumulative_plan: val === null ? rest : [...rest, { date: d, planned: Math.round((val - b) * 100) / 100 }].sort((x, y) => x.date.localeCompare(y.date)) })
+                  }}
+                />
+              </label>
+            )
+          })}
+          {!lockedNum && (
+            <button className="btn" onClick={() => onPatch({ cumulative_plan: monthPlan(kr, start) })}>
+              {kr.milestones?.length ? 'Chia theo mốc quý đã có' : 'Chia đều các tháng'}
+            </button>
+          )}
+          {!plan.length && !!kr.milestones?.length && <p className="note">Chưa có mốc tháng, kế hoạch đang chạy theo 4 mốc quý: {kr.milestones.map((x) => `Q${x.q} ${fmtNum(x.value)}`).join(' · ')}.</p>}
+        </div>
+      )}
+
+      {kind === 'year' && type === 'sum' && s.year_mode === 'quarter' && b !== null && t !== null && (
         <div className="miles">
           <span className="fld-l">4 mốc quý</span>
           {[1, 2, 3, 4].map((q) => {
@@ -231,10 +261,11 @@ export function NumericKr(props: {
             )
           })}
           {!lockedNum && (
-            <button className="btn" onClick={() => onPatch({ milestones: quarterMilestones(b, t) })}>
+            <button className="btn" onClick={() => onPatch({ milestones: quarterMilestones(b, t, kr.deadline) })}>
               Chia đều 4 quý
             </button>
           )}
+          {!kr.milestones?.length && !!plan.length && <p className="note">Chưa có mốc quý, kế hoạch đang chạy theo mốc tháng đã nhập.</p>}
         </div>
       )}
 

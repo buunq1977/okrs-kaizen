@@ -55,7 +55,7 @@ Nguyên tắc:
 
 ```
 TẦM NHÌN (3–10 năm)   mục tiêu theo năm + điều kiện kiểm tra
-  └─ NĂM      3 O (CV/TC, MQH, TTT) · KR số (CV/TC ≥ 3, MQH/TTT 1–2) · mỗi KR chia 4 mốc quý
+  └─ NĂM      3 O (CV/TC, MQH, TTT) · KR số (CV/TC ≥ 3, MQH/TTT 1–2) · mỗi KR chia 4 mốc quý hoặc 12 mốc tháng
       └─ QUÝ  3 O · KR lấy từ mốc quý · 1–2 dự án trọng tâm · nơi DUY NHẤT sửa kế hoạch năm
           └─ THÁNG  3 O · KR số (KR CV/TC có 4 phần §8.4) · KA tuỳ chọn
               └─ TUẦN   1 O → 3 KR → KA · O tuần ghi "đóng góp vào KR tháng" + chỉ tiêu tuần
@@ -221,7 +221,8 @@ Không có lưới giờ, không có nhật ký. Kaizen dùng **Kaizen số li�
 
 ### 8.3 Năm
 - 3 O gắn mục tiêu Năm trong Tầm nhìn.
-- Mỗi KR chia ngược thành **4 mốc quý** (số).
+- Mỗi KR chia ngược thành **4 mốc quý** hoặc **12 mốc tháng** (số), theo cài đặt "Chia KR năm theo" (§15).
+- Kế hoạch cộng dồn, Tình trạng và đường xu hướng của KR năm chạy theo các mốc này, nội suy giữa 2 mốc; đúng hạn là đủ đích. Chưa có mốc loại đang chọn thì dùng mốc loại kia; chưa có mốc nào thì là đường thẳng tới hạn. Đổi cài đặt không xoá mốc đã nhập.
 - KR thu nhập phải kèm **Mô hình thu nhập** (§9).
 - O có nhãn **"thụ động"** → bắt buộc ≥ 1 KR về **đội ngũ tự vận hành** (VD % thu nhập đến từ người mình không trực tiếp làm cùng).
 
@@ -337,7 +338,7 @@ Vai trò lấy từ Workspace (`ws_users.role`), theo email đang kết nối Re
 | Chỉ số | Công thức |
 |---|---|
 | % KR số | (thực tế − bắt đầu) / (đích − bắt đầu), chặn trong khoảng 0–100 |
-| Kế hoạch cộng dồn đến hôm nay | Mốc tuần đã qua + nội suy tuyến tính trong tuần hiện tại **[Mặc định]** |
+| Kế hoạch cộng dồn đến hôm nay | Mốc tuần đã qua + nội suy tuyến tính trong tuần hiện tại **[Mặc định]**. KR năm: mốc tháng hoặc mốc quý (§8.3) |
 | Tình trạng | thực tế cộng dồn / kế hoạch cộng dồn đến hôm nay |
 | KR tỷ lệ (ROAS) và KR trần chi | Cách tính riêng, §9.5 |
 | % O | Trung bình % KR của O (trọng số tuỳ chọn) |
@@ -495,6 +496,7 @@ Thẻ nền trắng có tiêu đề xanh, ô cần nhập tô nổi, mục cố 
 | Lệch % thực thi và % O thực tế để gợi ý | 30 điểm |
 | Luật kích hoạt | trễ > 20% × 2 tuần; KR quý trễ > 30% |
 | Trọng số KR/KA | Tắt |
+| Chia KR năm theo | 12 tháng (hoặc 4 quý) |
 | Bản tin tối | 20:00, bước 30 phút |
 | Tự khoá kế hoạch ngày | Bật, 08:00 chính ngày đó |
 | Hạn chốt Kaizen ngày | 22:00 |
@@ -607,3 +609,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.17 | 25/12/2026 | §9.6, §14 | Số tự đếm theo người: chủ đếm cả nhóm, nhân viên đếm phần mình phụ trách và không thấy số tiền. Đăng xuất OKR ngắt luôn nguồn số. Không có migration ở OKR; cần `18_phan_quyen.sql` ở Workspace. |
 | v0.18 | 25/12/2026 | §9.6, §14 | Sổ dự án của chủ có bảng Kết quả theo người: chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng theo Tuần / Tháng / Quý. Không có migration. |
 | v0.19 | 25/12/2026 | §9.6, §13.1 | Nhân viên thấy chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng phần mình phụ trách và đặt được KR từ các số này. Worker có thêm khoá ghi 1 bảng ở Workspace. Không có migration ở OKR; cần `19_so_nhan_vien.sql` ở Workspace. |
+| v0.20 | 25/12/2026 | §3, §8.3, §10, §15 | Cài đặt "Chia KR năm theo" có tác dụng: KR năm nhập 12 mốc tháng hoặc 4 mốc quý, kế hoạch và Tình trạng tính theo mốc (trước đây luôn là đường thẳng tới hạn). Migration 021 cho bản tin tối. |

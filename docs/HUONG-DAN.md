@@ -52,7 +52,7 @@ Bấm biểu tượng con mắt cạnh tên tab để xem nhanh tab khác mà kh
 |---|---|---|
 | Tháng | Ngày cuối tháng hoặc ngày đầu tháng sau | Kaizen số liệu, OKR tháng, chốt kế hoạch Affiliate trong 3 ngày đầu tháng |
 | Quý | Ngày cuối quý hoặc ngày đầu quý sau | Rà KR, dự án trọng tâm. Đây là nơi duy nhất sửa kế hoạch năm |
-| Năm | 1–5/1 | Rà Tầm nhìn, OKR năm |
+| Năm | 1–5/1 | Rà Tầm nhìn, OKR năm. Mỗi KR số có ô nhập mốc cuối từng tháng hoặc từng quý |
 
 Kỳ khởi động dùng cách làm giống Quý, cho phần thời gian trước Năm 1. Bấm **Đổi thời gian** ở đầu trang để chọn ngày bắt đầu kỳ và ngày bắt đầu Năm 1; kỳ tự kết thúc ngay trước Năm 1. Đích KR giữ nguyên, nhớ xem lại cho vừa số ngày.
 
@@ -203,7 +203,7 @@ Vào **Thêm → Cài đặt**, sửa xong bấm **Lưu cài đặt**.
 | Kỷ luật & khoá | Giờ chốt OKR và Kaizen, luật đỏ liền, ngày nghỉ |
 | Nhắc giờ | Giờ từng loại nhắc, giờ bản tin tối, file lịch .ics, bật thông báo |
 | Màu % | Ngưỡng đỏ và xanh của Ngày, Tuần |
-| Tháng · Quý · Năm | Ngưỡng tình trạng, số KR, luật kích hoạt, luật điều chỉnh |
+| Tháng · Quý · Năm | Ngưỡng tình trạng, số KR, luật kích hoạt, luật điều chỉnh. **Chia KR năm theo** 12 tháng hoặc 4 quý: kế hoạch đến hôm nay của KR năm chạy theo các mốc đó |
 | Tài khoản & sao lưu | Đổi mật khẩu, tải toàn bộ dữ liệu (JSON), khôi phục từ file |
 
 Các giờ và ngưỡng trong hướng dẫn này là mặc định; anh đổi ở đây thì app theo số mới.

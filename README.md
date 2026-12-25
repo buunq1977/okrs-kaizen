@@ -41,6 +41,7 @@ Chạy lần lượt trong **SQL Editor**, mỗi file một lần:
 | 18 | `018_aff_metrics_more.sql` | Thêm số tự đếm cho KR (Ads-Hub, Workspace KQKD) |
 | 19 | `019_push_numbers.sql` | Thông báo theo số: KR đạt / đỏ, bản tin tối (khoá Worker gắn với 1 tài khoản) |
 | 20 | `020_restore_backup.sql` | Khôi phục dữ liệu từ bản sao lưu (hàm `restore_backup`) |
+| 21 | `021_year_split.sql` | Bản tin tối đọc mốc quý của KR năm (hàm `push_num_read`) |
 
 Các file nằm trong `supabase/migrations/`. Thiếu file nào thì app hiện màn báo lỗi kèm danh sách.
 

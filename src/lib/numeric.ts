@@ -57,10 +57,55 @@ export function statusColor(pct: number | null, s: Pick<Settings, 'status_red' |
 export function evenPlan(dates: string[], totalGain: number): { date: string; planned: number }[] {
   return dates.map((date, i) => ({ date, planned: Math.round(((totalGain * (i + 1)) / dates.length) * 100) / 100 }))
 }
-/** 4 mốc quý chia đều từ bắt đầu tới đích (giá trị tuyệt đối). */
-export function quarterMilestones(baseline: number, target: number): { q: number; value: number }[] {
-  return [1, 2, 3, 4].map((q) => ({ q, value: Math.round((baseline + ((target - baseline) * q) / 4) * 100) / 100 }))
+const r2 = (x: number) => Math.round(x * 100) / 100
+/** Mốc quý chia đều từ bắt đầu tới đích (giá trị tuyệt đối). Có hạn trước cuối năm thì đủ đích ở quý của hạn. */
+export function quarterMilestones(baseline: number, target: number, deadline?: string | null): { q: number; value: number }[] {
+  const n = deadline ? quarterOf(deadline) : 4
+  return [1, 2, 3, 4].map((q) => ({ q, value: r2(baseline + ((target - baseline) * Math.min(q, n)) / n) }))
 }
+
+/* ---------- KR năm chia theo quý hoặc theo tháng (§8.3) ---------- */
+type YearKr = { aff_metric?: string | null; baseline?: number | null; target?: number | null; deadline?: string | null; cumulative_plan?: { date: string; planned: number }[]; milestones?: { q: number; value: number }[] }
+/** Ngày KR năm phải đủ đích: hạn, hoặc cuối năm. */
+const yearLimit = (kr: YearKr, start: string) => (kr.deadline && kr.deadline > start && kr.deadline < yearEnd(start) ? kr.deadline : yearEnd(start))
+/** Cuối các tháng của năm, tới tháng có hạn của KR. */
+export function yearMonths(kr: YearKr, start: string): string[] {
+  const last = monthEnd(yearLimit(kr, start))
+  return Array.from({ length: 12 }, (_, i) => monthEnd(addMonths(start, i))).filter((d) => d <= last)
+}
+/** 12 mốc tháng (phần tăng): chia đều trong từng quý theo mốc quý đã có; chưa có mốc quý thì chia đều cả năm. */
+export function monthPlan(kr: YearKr, start: string): { date: string; planned: number }[] {
+  if (kr.baseline == null || kr.target == null) return []
+  const b = kr.baseline
+  const months = yearMonths(kr, start)
+  const pts = [
+    { m: 0, v: 0 },
+    ...[...(kr.milestones ?? [])].sort((x, y) => x.q - y.q).filter((x) => x.q * 3 < months.length).map((x) => ({ m: x.q * 3, v: x.value - b })),
+    { m: months.length, v: kr.target - b },
+  ]
+  return months.map((date, i) => {
+    const j = pts.findIndex((p) => p.m >= i + 1)
+    const [p, q] = [pts[j - 1], pts[j]]
+    return { date, planned: r2(p.v + ((q.v - p.v) * (i + 1 - p.m)) / (q.m - p.m)) }
+  })
+}
+/**
+ * Mốc kế hoạch cộng dồn của KR năm theo cài đặt "Chia năm theo": tháng → mốc tháng, quý → mốc quý.
+ * Chưa có mốc loại đang chọn thì dùng loại kia; không có cả hai thì rỗng (đường thẳng tới hạn). Ngày hạn luôn là đủ đích.
+ */
+export function yearPlan(kr: YearKr, start: string, mode: Settings['year_mode'] | undefined): { date: string; planned: number }[] {
+  if (kr.baseline == null || kr.target == null) return []
+  const b = kr.baseline
+  const months = (kr.cumulative_plan ?? []).map((x) => ({ date: monthEnd(x.date), planned: x.planned }))
+  const quarters = (kr.milestones ?? []).map((x) => ({ date: monthEnd(addMonths(start, x.q * 3 - 1)), planned: r2(x.value - b) }))
+  const use = mode === 'quarter' ? (quarters.length ? quarters : months) : months.length ? months : quarters
+  if (!use.length) return []
+  const limit = yearLimit(kr, start)
+  return [...use.filter((x) => x.date < limit).sort((x, y) => x.date.localeCompare(y.date)), { date: limit, planned: r2(kr.target - b) }]
+}
+/** KR để tính kế hoạch, tình trạng, đường xu hướng: KR năm lấy mốc theo cài đặt, cấp khác giữ nguyên. */
+export const planKr = <T extends YearKr>(kind: LongKind, kr: T, start: string, mode: Settings['year_mode'] | undefined): T =>
+  kind === 'year' ? { ...kr, cumulative_plan: yearPlan(kr, start, mode) } : kr
 /** Mốc cuối tuần (Chủ nhật) của các tuần thuộc tháng, ngày cuối không vượt quá cuối tháng. */
 export function weekEndsOfMonth(ms: string): string[] {
   const out: string[] = []

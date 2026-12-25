@@ -458,6 +458,8 @@ nav .more-m button[aria-pressed='true'] { background: var(--brand); color: #fff 
 .log li.cancelled { text-decoration: line-through }
 .miles, .cum-r { display: flex; flex-wrap: wrap; gap: 8px; align-items: end }
 .miles .fld, .cum-r .fld { width: 110px }
+.y12 .fld-l, .y12 .note { flex-basis: 100% }
+.y12 .fld { width: 92px }
 .cum, .lead { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 6px; background: var(--paper) }
 .lead-r { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 .lead-r > input:first-child, .lead-r > .n + input { flex: 1 1 160px }
