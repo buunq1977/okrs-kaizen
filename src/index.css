@@ -587,6 +587,19 @@ nav .more-m button[aria-pressed='true'] { background: var(--brand); color: #fff 
 .kgoal-t { table-layout: fixed; min-width: 360px }
 .kgoal-t th:first-child, .kgoal-t td:first-child { width: 34% }
 .kgoal-t th:not(:first-child) { text-align: right }
+.ppl-t { min-width: 560px }
+.ppl-t th:not(:first-child) { text-align: right }
+.ppl-t tfoot td { font-weight: 700; border-top: 2px solid var(--rule) }
+@media (max-width: 640px) {
+  .ppl-t { display: block; min-width: 0 }
+  .ppl-t thead, .ppl-t tbody, .ppl-t tfoot { display: block }
+  .ppl-t tr { display: grid; grid-template-columns: 1.35fr .55fr 1.35fr .75fr .8fr; align-items: end; border-bottom: 1px solid var(--rule) }
+  .ppl-t tfoot tr { border-top: 2px solid var(--rule) }
+  .tbl .ktable.ppl-t td, .tbl .ktable.ppl-t th { padding: 4px 3px; border: 0; white-space: normal; overflow-wrap: anywhere }
+  .tbl .ktable.ppl-t td:first-child { grid-column: 1 / -1; padding-top: 8px; font-weight: 700 }
+  .tbl .ktable.ppl-t td.n { padding-bottom: 8px }
+  .ppl-t th:first-child { display: none }
+}
 .act-t { table-layout: fixed; min-width: 560px }
 .act-t th:nth-child(1) { width: 34% }
 .act-t th:nth-child(2) { width: 22% }

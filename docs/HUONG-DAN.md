@@ -134,6 +134,9 @@ Vào **Thêm → Sổ dự án**. Đăng ký, duyệt link, lên camp làm ở *
 2. **Đếm search:** bấm +1, +5 hoặc +10 sau mỗi lượt. Loại dự án nào thì chạm lý do loại.
 3. **Cần xử lý:** dự án có cờ cân nhắc dừng, nên dừng, chờ dùng thử, ứng viên thắng, đủ điều kiện scale. Bấm dòng để xem vì sao và checklist scale.
 4. **Chạy quá maxtest:** phải ghi lý do mở rộng, trần test thành gấp 2.
+5. **Kết quả theo người** (chỉ chủ thấy): chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng của từng người trong Tuần, Tháng, Quý này.
+   - **Chưa gán:** vào Workspace chọn **Người phụ trách** cho đăng ký.
+   - **Chưa ghép được:** camp hoặc đơn chưa nối với đăng ký nào ở Research; kiểm lại link affiliate của đăng ký.
 
 ---
 

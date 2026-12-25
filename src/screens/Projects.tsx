@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import AffLedger from '../components/aff/AffLedger'
+import AffPeople from '../components/aff/AffPeople'
 import SearchTally from '../components/aff/SearchTally'
 import StaffProjects from '../components/aff/StaffProjects'
 import { useAff, useLedger } from '../components/aff/useAff'
@@ -162,6 +163,8 @@ function OwnerProjects() {
       </Sec>
 
       <AffLedger led={led} links={ps} />
+
+      <AffPeople led={led} />
 
       {manual.length > 0 && (
         <Sec title={`Dự án nhập tay (${manual.length})`} hint="Dữ liệu cũ trước khi dùng Research · bấm tên để mở chi tiết">
