@@ -304,23 +304,28 @@ describe('Sổ dự án GĐ3: Research + Ads-Hub', () => {
     expect(approvalStat(a2, ws, '2026-11-18', 30, 'saas').pct).toBeNull()
     expect(approvalStat({ ...a2, orders: a2.orders.slice(0, 1) }, ws, '2026-11-18', 30).pct).toBeNull()
   })
-  it('3 đơn, ROAS thực nhận dự kiến 1,6 → ứng viên thắng nhưng chưa đủ điều kiện scale (thiếu 30 chuyển đổi/30 ngày)', () => {
-    const r = { cost: 100, camps: ['c9'], order_days: ['2026-11-10', '2026-11-12'], orders: { pending: 3, approved: 0, paid: 0, denied: 0 }, comm: { pending: 160, approved: 0, paid: 0, denied: 0 } }
-    const a2: AhData = { ...ah, orders: [{ d: '2026-11-10', camp: 'c9', status: 'pending', n: 3, comm: 160 }] }
+  it('3 đơn, ROAS thực nhận dự kiến 4,6 → ứng viên thắng nhưng chưa đủ điều kiện scale (thiếu 30 chuyển đổi/30 ngày)', () => {
+    const r = { cost: 100, camps: ['c9'], order_days: ['2026-11-10', '2026-11-12'], orders: { pending: 3, approved: 0, paid: 0, denied: 0 }, comm: { pending: 460, approved: 0, paid: 0, denied: 0 } }
+    const a2: AhData = { ...ah, orders: [{ d: '2026-11-10', camp: 'c9', status: 'pending', n: 3, comm: 460 }] }
     const w = winCheck(r, a2, null, th, {}, '2026-11-18')
-    expect(w.roas_expected).toBeCloseTo(1.6)
+    expect(w.roas_expected).toBeCloseTo(4.6)
     expect(w.candidate).toBe(true)
     expect(w.auto.conv30).toBe(false)
     expect(w.ready).toBe(false)
     expect(w.low_volume).toBe(true)
-    expect(winCheck(r, a2, 50, th, {}, '2026-11-18').candidate).toBe(false) // % duyệt 50% → 0,8
+    expect(winCheck(r, a2, 50, th, {}, '2026-11-18').candidate).toBe(false) // % duyệt 50% → 2,3: lãi nhẹ, không phải thắng
   })
-  it('đủ điều kiện scale: ≥ 30 đơn/30 ngày, ROAS thực nhận ≥ 1,5, có đơn ≥ 7 ngày trong 14 ngày, đủ 4 mục tick tay', () => {
+  it('đủ điều kiện scale: ≥ 30 đơn/30 ngày, ROAS thực nhận ≥ 3, có đơn ≥ 7 ngày trong 14 ngày, đủ 4 mục tick tay', () => {
     const days = Array.from({ length: 10 }, (_, i) => `2026-11-${String(9 + i).padStart(2, '0')}`)
-    const a2: AhData = { ...ah, orders: days.map((d) => ({ d, camp: 'c9', status: 'approved' as const, n: 4, comm: 20 })) }
-    const r = { cost: 100, camps: ['c9'], order_days: days, orders: { pending: 0, approved: 40, paid: 0, denied: 0 }, comm: { pending: 0, approved: 200, paid: 0, denied: 0 } }
+    const a2: AhData = { ...ah, orders: days.map((d) => ({ d, camp: 'c9', status: 'approved' as const, n: 4, comm: 30 })) }
+    const r = { cost: 100, camps: ['c9'], order_days: days, orders: { pending: 0, approved: 40, paid: 0, denied: 0 }, comm: { pending: 0, approved: 300, paid: 0, denied: 0 } }
     const all = { qs7: true, is40: true, lostis30: true, cap3: true }
     expect(winCheck(r, a2, null, th, all, '2026-11-18').ready).toBe(true)
+    expect(winCheck(r, a2, null, th, all, '2026-11-18')).toMatchObject({ candidate: true, scaled: true, band: 'up' }) // đã scale: ROAS 3 vẫn là winner
+    const at = (approved: number, pending = 0) => winCheck({ ...r, comm: { ...r.comm, approved, pending } }, a2, null, th, all, '2026-11-18')
+    expect(at(299)).toMatchObject({ ready: false, candidate: false, band: 'hold' })
+    expect(at(149).band).toBe('cut')
+    expect(at(0, 400)).toMatchObject({ ready: false, candidate: true, band: 'hold' }) // tiền còn chờ duyệt: chưa tăng, chưa cắt
     expect(winCheck(r, a2, null, th, { ...all, cap3: false }, '2026-11-18').ready).toBe(false)
   })
 })
@@ -341,7 +346,7 @@ describe('tiền theo tháng từ Ads-Hub (cho cổng)', () => {
 
 describe('GĐ5: dựng dữ liệu OKR từ Research + Ads-Hub', () => {
   const ledger = buildLedger(ws, ah)
-  const { projects, entries } = researchProjects(ws, ah, ledger, (id) => (id === 11 ? 'có đơn chờ' : ''))
+  const { projects, entries } = researchProjects(ws, ah, ledger, () => false, (id) => (id === 11 ? 'có đơn chờ' : ''))
   it('mỗi đăng ký = 1 dự án, có ngày từng bước; "chọn" chỉ tính 1 lần cho mỗi dự án Research', () => {
     const a = projects.find((p) => p.id === 'ws-11')!
     expect(a.model).toBe('phys')
@@ -364,12 +369,15 @@ describe('GĐ5: dựng dữ liệu OKR từ Research + Ads-Hub', () => {
     const s = entries.filter((x) => x.project_id === 'ws-13')
     expect(s.reduce((a, x) => a + x.received, 0)).toBe(15)
   })
-  it('kết quả "Lãi" ở Research → Thắng, ngày thắng = ngày có đơn gần nhất', () => {
+  it('ghi "Lãi" ở Research và đạt chuẩn winner → Thắng, ngày thắng = ngày có đơn gần nhất', () => {
     const ws2 = { ...ws, regs: ws.regs.map((r) => (r.id === 13 ? { ...r, test_result: 'Lãi' } : r)) }
-    const r = researchProjects(ws2, ah, buildLedger(ws2, ah))
+    const r = researchProjects(ws2, ah, buildLedger(ws2, ah), (id) => id === 13)
     const c = r.projects.find((p) => p.id === 'ws-13')!
     expect(c.stage).toBe('win')
     expect(c.dates.win).toBe('2026-11-14')
+    const no = researchProjects(ws2, ah, buildLedger(ws2, ah), () => false).projects.find((p) => p.id === 'ws-13')! // ghi Lãi mà chưa đạt chuẩn
+    expect(no.stage).not.toBe('win')
+    expect(no.dates.win).toBeUndefined()
   })
   it('đếm cờ: dừng / cân nhắc / chờ dùng thử chỉ xét dự án đang test', () => {
     const it = (ts: string, level: 'stop' | 'consider' | 'trial' | 'none', candidate = false, ready = false) => ({ r: { test_status: ts }, stop: { level }, win: { candidate, ready } })
@@ -431,7 +439,7 @@ describe('đếm theo người phụ trách (SPEC §9.6)', () => {
     expect(me.projects.map((p) => [p.id, p.own])).toEqual([[1, false], [2, true]])
     expect(wsCounts(me, '2026-10-01', '2026-12-31', 'phys').dang_ky).toBe(1)
     expect(wsCounts(me, '2026-10-01', '2026-12-31').chon).toBe(1)
-    const v = researchProjects(me, null, buildLedger(me, null)).projects
+    const v = researchProjects(me, null, buildLedger(me, null), () => false).projects
     expect(v.find((p) => p.id === 'ws-11')!.dates.dat_loc).toBeUndefined()
     expect(v.find((p) => p.id === 'ws-12')!.dates.dat_loc).toBeTruthy()
   })

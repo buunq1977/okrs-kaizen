@@ -60,7 +60,7 @@ export function metricReady(metric: AffMetric, d: AffData): boolean {
   const m = d.missing ?? {}
   if (metric === 'search') return !m.tally
   if (isAh(metric)) return !!d.ah
-  if (metric === 'win' && m.win) return false
+  if (metric === 'win' && (m.win || m.ah)) return false // chuẩn winner cần đơn và chi phí ở Ads-Hub
   if (isFin(metric)) return !!d.fin
   return !m.ws && !((metric === 'profit' || metric === 'scale_ready') && m.ah)
 }

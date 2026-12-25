@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { adCharges, coeffsOf, GOAL_LEVEL_NAMES, configEditable, deseason, PHYS_FIELDS, SAAS_FIELDS, TOOLS_FIELDS, v2Of, type AffConfig } from '../../lib/affiliate'
 import { loadAffData, loadAh, loadWs, SRC, srcEmail, srcSignIn, srcSignOut, type SrcKey, type SrcResult } from '../../lib/affData'
-import { ahTotals, MODEL3, MODEL3_NAME, sharedThresholds, wsCounts, type AhData, type AhTotals, type Model3, type WsData } from '../../lib/affSource'
+import { ahTotals, MODEL3, MODEL3_NAME, scaleRoas, sharedThresholds, winOrders, winRoas, wsCounts, type AhData, type AhTotals, type Model3, type WsData } from '../../lib/affSource'
 import { supabase } from '../../lib/supabase'
 import { suggestCoeffs } from '../../lib/affDiag'
 import type { AffData } from '../../lib/affLink'
-import { measure } from '../../lib/affProjects'
+import { measureData } from '../../lib/affBuild'
+import { MIN_SCALED, SCALE_ORDERS } from '../../lib/affProjects'
 import { addMonths, today } from '../../lib/dates'
 import { fmtNum } from '../../lib/pace'
 import { useStaff } from '../../lib/srcRole'
@@ -53,8 +54,9 @@ export default function AffSettings() {
   const since = addMonths(t0, -3)
   // Số đo từ Sổ dự án: bỏ tiền test (đã lấy theo maxtest); lợi nhuận 1 thắng quy về mùa thường theo mùa vụ các tháng đo
   const seasons = aff.months.filter((m) => m.month >= since.slice(0, 8) + '01' && m.month <= t0).map((m) => Number(m.season))
-  const sugg = data
-    ? suggestCoeffs(measure(data.projects, data.entries, data.tallies, 'phys', since, t0), measure(data.projects, data.entries, data.tallies, 'saas', since, t0), {
+  const mPhys = data ? measureData(data, 'phys', since, t0) : null
+  const sugg = data && mPhys
+    ? suggestCoeffs(mPhys, measureData(data, 'saas', since, t0), {
         phys: co.phys,
         saas: co.saas,
         reg_per_test: c.reg_per_test,
@@ -145,12 +147,17 @@ export default function AffSettings() {
             </tr>
             <tr>
               <td>Ứng viên thắng khi ≥ N đơn</td>
-              <td className="n">{th?.winner_orders ?? `${c.win_min_orders ?? 3} (đang lưu ở OKR)`}</td>
+              <td className="n">{th?.winner_orders ?? `${winOrders(th)} (mặc định)`}</td>
               <td>{th?.winner_orders != null ? 'Ads-Hub · Cài đặt' : <span className="flag">Chưa đọc được Ads-Hub</span>}</td>
             </tr>
             <tr>
-              <td>Ngưỡng ROAS thực nhận để là ứng viên thắng (ROA Hòa)</td>
-              <td className="n">{th?.roa ? fmtNum(th.roa[0]) : `${fmtNum(co.phys.roas)} (ROAS scale Vật lý)`}</td>
+              <td>ROAS thực nhận để là ứng viên thắng (ROA Lãi tốt)</td>
+              <td className="n">{th?.roa ? fmtNum(winRoas(th)) : `${fmtNum(winRoas(th))} (mặc định)`}</td>
+              <td>{th?.roa ? 'Research · Cài đặt tính toán' : <span className="flag">Chưa đọc được Research</span>}</td>
+            </tr>
+            <tr>
+              <td>ROAS đã duyệt để được tăng ngân sách khi scale (ROA Lãi)</td>
+              <td className="n">{th?.roa ? fmtNum(scaleRoas(th)) : `${fmtNum(scaleRoas(th))} (mặc định)`}</td>
               <td>{th?.roa ? 'Research · Cài đặt tính toán' : <span className="flag">Chưa đọc được Research</span>}</td>
             </tr>
           </tbody>
@@ -192,6 +199,13 @@ export default function AffSettings() {
           </div>
           <p className="note">
             {ed ? 'Đang trong buổi rà đầu kỳ: bấm "Dùng số đo" rồi Lưu. Mẫu "ít" thì cân nhắc, số còn dao động.' : 'Chỉ áp dụng được ở buổi rà đầu kỳ. Các tháng đã chốt giữ bản chụp hệ số cũ.'}
+          </p>
+          <p className="note">
+            Thắng = camp ghi Lãi, có ≥ {winOrders(th)} đơn và ROAS ≥ {fmtNum(winRoas(th))} (đã scale thì chỉ cần giữ ≥ {fmtNum(scaleRoas(th))}). Số test ra 1 thắng chỉ đếm winner trong chính các test của 3 tháng này.
+          </p>
+          <p className="note">
+            {mPhys && mPhys.win_profit === null && <b>Lợi nhuận 1 thắng Vật lý: chưa đủ mẫu ({mPhys.n_scaled}/{MIN_SCALED} winner đã scale), giữ {usdN(co.phys.win_profit)} là giả định. </b>}
+            Chỉ đo trên winner đã scale (từng có ≥ {SCALE_ORDERS} đơn trong 30 ngày) = (hoa hồng đã duyệt + đơn chờ × % duyệt − chi phí Ads) cả đời camp ÷ số tháng chạy; phí nạp và thuế mô hình trừ riêng.
           </p>
         </div>
       )}

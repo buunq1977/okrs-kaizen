@@ -147,7 +147,7 @@ export const PHYS_FIELDS: Field<keyof PhysCoeffs>[] = [
   { k: 'tests_per_win', label: 'Số test ra 1 thắng', unit: 'test', src: 'nguồn (mức sàn)', note: 'Nguồn: ">100" là mức sàn, có case 800 test/tháng ra 1 thắng. App chạy thêm kịch bản 200 và 300' },
   { k: 'win_profit', label: 'Lợi nhuận 1 thắng / tháng', unit: '$', src: 'giả định', note: 'Nguồn không có; wiki xét $1.000–4.000' },
   { k: 'win_life', label: 'Thắng sống', unit: 'tháng', src: 'giả định', note: 'Theo vòng đời mùa vụ vật lý' },
-  { k: 'roas', label: 'ROAS thực nhận khi scale', unit: '×', src: 'nguồn', note: 'Thực nhận ÷ chi phí ads (không phải doanh số màn hình). Ngưỡng cho phép scale 1,5' },
+  { k: 'roas', label: 'ROAS thực nhận khi scale', unit: '×', src: 'nguồn', note: 'Thực nhận ÷ chi phí ads (không phải doanh số màn hình). Giả định thận trọng để lập kế hoạch; muốn tăng ngân sách thì camp phải đạt mức Lãi ở Research (3)' },
   { k: 'payout_days', label: 'Tiền về sau', unit: 'ngày', src: 'nguồn', note: 'Vật lý dưới 30 ngày' },
 ]
 export const SAAS_FIELDS: Field<keyof SaasCoeffs>[] = [

@@ -5,7 +5,8 @@ import { AH_METRICS, FIN_METRICS, fmtRoas, gateFromData, kpiTargets, metricCount
 import { BENCH, diagnose, extraFindings } from '../../lib/affDiag'
 import { errMsg, insert } from '../../lib/db'
 import { countBetween, flags, measure, totals } from '../../lib/affProjects'
-import { buildLedger, MODEL3, ROI_MIN_TOTAL, roiByField, type RoiBucket } from '../../lib/affSource'
+import { measureData } from '../../lib/affBuild'
+import { buildLedger, MODEL3, ROI_MIN_TOTAL, roiByField, winOrders, winRoas, type RoiBucket } from '../../lib/affSource'
 import { roiBar, roiView, vsBench } from '../../lib/kzView'
 import { useApp } from '../../lib/ctx'
 import { addMonths, fmtDM, monthEnd, today } from '../../lib/dates'
@@ -296,7 +297,7 @@ function OwnerPulse({ level, start, end }: PulseProps) {
   for (const e of data.entries) byP.set(e.project_id, [...(byP.get(e.project_id) ?? []), e])
   const testing = data.projects.filter((p) => p.stage === 'test')
   const appr = measure(data.projects, data.entries, data.tallies, 'phys', '2000-01-01', end).approval
-  const fl = testing.map((p) => flags(p, totals(byP.get(p.id) ?? []), c, cfg.test_cap_mult, aff.th?.winner_orders ?? cfg.win_min_orders ?? 3, appr, aff.th?.roa?.[0]))
+  const fl = testing.map((p) => flags(p, totals(byP.get(p.id) ?? []), c, cfg.test_cap_mult, winOrders(aff.th), appr, winRoas(aff.th)))
   const fromRs = data.source === 'research'
   const kill = fromRs ? (data.flags?.stop ?? 0) : fl.filter((f) => f.kill).length
   const ready = fromRs ? (data.flags?.candidate ?? 0) + (data.flags?.ready ?? 0) : fl.filter((f) => f.winReady).length
@@ -383,8 +384,8 @@ function OwnerDiagnosis({ level, start, end, k, save }: DiagProps) {
   const c = countBetween(data.projects, data.tallies, start, end)
   const to = end < today() ? end : today()
   const since = addMonths(to, -3)
-  const mp = measure(data.projects, data.entries, data.tallies, 'phys', since, to)
-  const ms = measure(data.projects, data.entries, data.tallies, 'saas', since, to)
+  const mp = measureData(data, 'phys', since, to)
+  const ms = measureData(data, 'saas', since, to)
   const set = coeffsOf({ coeffs: null }, cfg, aff.live)
   const waiting = data.projects.filter((p) => p.stage === 'duoc_duyet').length
   const fromRs = data.source === 'research'

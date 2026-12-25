@@ -1,11 +1,11 @@
 import { Fragment, useState } from 'react'
-import { coeffsOf, v2Of } from '../../lib/affiliate'
+import { v2Of } from '../../lib/affiliate'
 import type { AffProject } from '../../lib/affProjects'
-import { liveOrders, MODEL3, MODEL3_NAME, SCALE_MANUAL, type ScaleManual } from '../../lib/affSource'
+import { liveOrders, MODEL3, MODEL3_NAME, SCALE_MANUAL, scaleRoas, winOrders, winRoas, type ScaleManual } from '../../lib/affSource'
 import { fmtDM } from '../../lib/dates'
 import { fmtNum } from '../../lib/pace'
 import { Sec, Txt } from '../ui'
-import { needsAction, testing, type Item, type Ledger, type Links } from './useAff'
+import { needsAction, scaleSlip, testing, type Item, type Ledger, type Links } from './useAff'
 import { useApp } from '../../lib/ctx'
 import { openIncomeTab } from '../../lib/incomeTab'
 
@@ -30,7 +30,6 @@ export default function AffLedger({ led, links }: { led: Ledger; links: Links })
       </Sec>
     )
   const v2 = v2Of(cfg)
-  const co = coeffsOf({ coeffs: null }, cfg, led.live)
   const shown = items.filter(needsAction).sort((a, b) => rank(b) - rank(a) || (b.r.first_test ?? '').localeCompare(a.r.first_test ?? ''))
   const nTesting = items.filter(testing).length
   const lowAppr = appr ? MODEL3.filter((m) => appr[m].pct !== null && appr[m].pct! < v2.approval_warn_pct) : []
@@ -93,7 +92,7 @@ export default function AffLedger({ led, links }: { led: Ledger; links: Links })
                   {open === it.r.reg_id && (
                     <tr className="detail">
                       <td colSpan={3}>
-                        <Detail it={it} capMult={cfg.test_cap_mult} roaMin={th?.roa?.[0] ?? co.phys.roas} winN={th?.winner_orders ?? cfg.win_min_orders ?? 3} save={(p) => save(it, p)} />
+                        <Detail it={it} capMult={cfg.test_cap_mult} roaMin={th?.roa?.[0] ?? 1.5} roaScale={scaleRoas(th)} roaWin={winRoas(th)} winN={winOrders(th)} save={(p) => save(it, p)} />
                       </td>
                     </tr>
                   )}
@@ -113,6 +112,7 @@ function why(it: Item): string {
   const base = `${usd(r.cost)} · ${fmtNum(r.clicks)} click`
   if (win.ready) return `${win.conv30} đơn/30 ngày · ROAS thực nhận ${x2(win.roas_real)}`
   if (win.candidate) return `${win.orders} đơn · ROAS dự kiến ${x2(win.roas_expected)} · bấm tên xem checklist scale`
+  if (scaleSlip(it)) return `${win.conv30} đơn/30 ngày · ROAS dự kiến ${x2(win.roas_expected)} · đã tụt dưới mức Lãi`
   if (stop.level === 'trial') return `${base} · 0 đơn · còn ${stop.trial_left} ngày dùng thử`
   if (stop.level === 'stop') return `${base} · 0 đơn · chạm trần ${usd(stop.cap)}`
   if (stop.level === 'consider') return `${base} · 0 đơn · đủ ${stop.cps} click/sale`
@@ -125,6 +125,7 @@ function Flags({ it }: { it: Item }) {
   const out: [string, string][] = []
   if (it.win.ready) out.push(['green', '✅ Đủ điều kiện scale'])
   else if (it.win.candidate) out.push(['green', '🟢 Ứng viên thắng'])
+  if (scaleSlip(it)) out.push(it.win.band === 'cut' ? ['red', '🔴 Giảm ngân sách'] : ['yellow', '🟡 Không tăng ngân sách'])
   if (it.r.test_status === 'Đang Testing') {
     if (it.stop.level === 'stop') out.push(['red', '🔴 Nên dừng'])
     if (it.stop.level === 'consider') out.push(['yellow', '🟡 Cân nhắc dừng'])
@@ -142,7 +143,7 @@ function Flags({ it }: { it: Item }) {
   )
 }
 
-function Detail({ it, capMult, roaMin, winN, save }: { it: Item; capMult: number; roaMin: number; winN: number; save: (p: Partial<AffProject>) => void }) {
+function Detail({ it, capMult, roaMin, roaScale, roaWin, winN, save }: { it: Item; capMult: number; roaMin: number; roaScale: number; roaWin: number; winN: number; save: (p: Partial<AffProject>) => void }) {
   const { r, stop, win, link } = it
   const manual = (link?.scale_check ?? {}) as ScaleManual
   const ok = (b: boolean) => (b ? '✅' : '❌')
@@ -167,7 +168,8 @@ function Detail({ it, capMult, roaMin, winN, save }: { it: Item; capMult: number
 
       <b>Ứng viên thắng</b>
       <p className="note">
-        {ok(win.candidate)} ≥ {winN} đơn (đang có {win.orders}) và ROAS thực nhận dự kiến ≥ {fmtNum(roaMin)} (đang {x2(win.roas_expected)}; = đã duyệt + chờ duyệt × % duyệt, chia chi phí).
+        {ok(win.candidate)} ≥ {winN} đơn (đang có {win.orders}) và ROAS thực nhận dự kiến ≥ {win.scaled ? `${fmtNum(roaScale)} (camp đã scale, chỉ cần giữ mức Lãi)` : `${fmtNum(roaWin)}, mức Lãi tốt`} (đang {x2(win.roas_expected)}; = đã duyệt + chờ duyệt × % duyệt, chia chi phí).
+        {!win.candidate && win.roas_expected !== null && win.roas_expected >= roaMin && win.roas_expected < (win.scaled ? roaScale : roaWin) && ' Mức này là hoà hoặc lãi nhẹ, chưa tính thắng.'}
         {win.candidate && ' Cẩn thận "dự án mồi": vài đơn đầu có thể không bền, chưa đủ để scale.'}
       </p>
 
@@ -177,7 +179,7 @@ function Detail({ it, capMult, roaMin, winN, save }: { it: Item; capMult: number
           {ok(win.auto.conv30)} ≥ 30 chuyển đổi trong 30 ngày (đang {win.conv30})
         </li>
         <li>
-          {ok(win.auto.roas)} ROAS thực nhận ≥ {fmtNum(roaMin)} (đang {x2(win.roas_real)}, chỉ tính hoa hồng đã duyệt / đã trả)
+          {ok(win.auto.roas)} ROAS thực nhận ≥ {fmtNum(roaScale)}, mức Lãi (đang {x2(win.roas_real)}, chỉ tính hoa hồng đã duyệt / đã trả)
         </li>
         <li>
           {ok(win.auto.steady)} Có đơn đều: ≥ 7 ngày có đơn trong 14 ngày gần nhất (đang {win.steady_days} ngày)
@@ -191,9 +193,19 @@ function Detail({ it, capMult, roaMin, winN, save }: { it: Item; capMult: number
           </li>
         ))}
       </ul>
+      {(win.scaled || win.candidate) && (
+        <p className="note">
+          <b>Ngân sách: </b>
+          {win.band === 'up'
+            ? `🟢 ROAS đã duyệt ≥ ${fmtNum(roaScale)}, được tăng khi đủ các điều kiện trên.`
+            : win.band === 'cut'
+              ? `🔴 ROAS dưới ${fmtNum(roaMin)} kể cả đơn chờ: giảm ngân sách hoặc dừng.`
+              : `🟡 ROAS đã duyệt dưới ${fmtNum(roaScale)}: giữ nguyên, tối ưu, không tăng${r.comm.pending > 0 ? '; còn hoa hồng chờ duyệt' : ''}.`}
+        </p>
+      )}
       {win.low_volume && win.candidate && <p className="flag">Dưới 20 chuyển đổi / 30 ngày: đừng scale dù đang lãi.</p>}
       {win.ready ? (
-        <p className="note">Đủ điều kiện scale. Tăng ngân sách tối đa 30%/ngày, giữ ROAS thực nhận ≥ {fmtNum(roaMin)}.</p>
+        <p className="note">Đủ điều kiện scale. Tăng ngân sách tối đa 30%/ngày, giữ ROAS thực nhận ≥ {fmtNum(roaScale)}.</p>
       ) : (
         win.candidate && (
           <label className="fld">

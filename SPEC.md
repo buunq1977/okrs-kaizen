@@ -275,7 +275,9 @@ Cổng tính từ số thật, không nhập tay. **0** chưa có dự án đủ
 - Kết quả mô hình đưa vào: chỉ tiêu KR Tháng/Quý/Năm (nút **Tạo KR tự đếm**), KR/KA Tuần/Ngày (nút **Lấy chỉ tiêu từ mô hình Affiliate**), Kaizen các cấp (đo lường + chẩn đoán phễu).
 - Chỉ tiêu thắng chỉ đặt từ Tháng trở lên. Ngày/Tuần chỉ đo việc tự kiểm soát (search, đăng ký, lên camp test). Số dự án là số nguyên.
 - Hệ số và cấu hình chỉ sửa trong N ngày đầu tháng (mặc định 3). Chốt tháng lưu bản chụp hệ số, ngưỡng và số thực tế; tháng đã chốt không tính lại.
-- Số đo thật không tự ghi đè hệ số; app gợi ý "Dùng số đo" khi đủ mẫu, anh quyết.
+- Số đo thật không tự ghi đè hệ số; app gợi ý "Dùng số đo" khi đủ mẫu, anh quyết. Lợi nhuận 1 thắng đo trên **winner đã scale** (từng có ≥ 30 đơn trong 30 ngày), đủ 3 camp mới ra số, chưa đủ thì giữ giả định: (hoa hồng đã duyệt + đơn chờ × % duyệt − chi phí Ads) **cả đời camp** ÷ số tháng chạy. Chưa trừ phí nạp và thuế, vì mô hình trừ riêng. Số test ra 1 thắng = số test trong kỳ ÷ số winner trong chính các test đó.
+- **Chuẩn winner (một chuẩn cho cả app, giống Ads-Hub):** đủ số đơn tối thiểu (Ads-Hub, 5 đơn) và ROAS thực nhận dự kiến cả đời camp ≥ mức **Lãi tốt** của Research (mặc định 4,5). Dưới mức đó là hoà hoặc lãi nhẹ, không phải thắng. "Ứng viên thắng" = đạt chuẩn; "camp thắng" (KR, bảng theo người) = đạt chuẩn **và** ghi Lãi ở Research. Winner **đã scale** thì chỉ cần giữ ROAS ≥ mức **Lãi** (mặc định 3).
+- **Ngân sách khi scale** theo ROAS đã duyệt, ngưỡng đọc từ Research: ≥ mức Lãi (3) được tăng, tối đa 30%/ngày; dưới mức đó giữ nguyên, không tăng; dưới mức Hoà (1,5) kể cả đơn chờ duyệt thì giảm hoặc dừng. Lý do: nạp 100$ ads tốn 113,4$ (phí, thuế), ROAS 1,5 chỉ lãi 37$, hoa hồng bị huỷ thêm 20% còn 7$. Điều kiện scale vì vậy cần ROAS đã duyệt ≥ mức Lãi.
 - Lỗ đơn vị thì không cho chốt tháng. Vượt sức người (test/tuần > công suất) thì cảnh báo.
 - Cờ Sổ dự án: **nên dừng** theo luật click của Research (trần ×2 maxtest khi có lý do mở rộng); **ứng viên thắng** và **đủ điều kiện scale** (checklist); % duyệt chỉ tính đơn đã quá hạn payout.
 - Phễu tự cấu hình (spec v3 §9 cũ) đã bỏ khỏi app ngày 19/11/2026; bảng `income_models` giữ trong database. Khi có nguồn thu mới sẽ thêm mô hình riêng.
@@ -306,7 +308,7 @@ Vai trò lấy từ Workspace (`ws_users.role`), theo email đang kết nối Re
 | Đăng ký, duyệt link, lên camp test | Cả nhóm, gồm việc chưa gán | Chỉ đăng ký mình phụ trách |
 | Chọn dự án | Cả nhóm | Chỉ dự án mình phụ trách |
 | Search | Bộ đếm của tài khoản mình | Bộ đếm của tài khoản mình |
-| Chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng | Cả nhóm | Chỉ đăng ký mình phụ trách |
+| Chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng | Cả nhóm | Chỉ đăng ký mình phụ trách; camp thắng xét trên hoa hồng đã duyệt, vì không thấy tiền chờ duyệt |
 | Tiền KQKD, lợi nhuận, cổng, kế hoạch Affiliate, chẩn đoán phễu | Có | Không |
 
 - Đầu trang luôn ghi **Số cả nhóm** hoặc **Số của tôi**.
@@ -610,3 +612,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.18 | 25/12/2026 | §9.6, §14 | Sổ dự án của chủ có bảng Kết quả theo người: chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng theo Tuần / Tháng / Quý. Không có migration. |
 | v0.19 | 25/12/2026 | §9.6, §13.1 | Nhân viên thấy chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng phần mình phụ trách và đặt được KR từ các số này. Worker có thêm khoá ghi 1 bảng ở Workspace. Không có migration ở OKR; cần `19_so_nhan_vien.sql` ở Workspace. |
 | v0.20 | 25/12/2026 | §3, §8.3, §10, §15 | Cài đặt "Chia KR năm theo" có tác dụng: KR năm nhập 12 mốc tháng hoặc 4 mốc quý, kế hoạch và Tình trạng tính theo mốc (trước đây luôn là đường thẳng tới hạn). Migration 021 cho bản tin tối. |
+| v0.21 | 25/12/2026 | §9.4, §9.6 | Sửa cách đo lợi nhuận 1 thắng: tính cả đời camp thay vì chỉ từ ngày có đơn cuối, gồm đơn chờ × % duyệt, chỉ winner đã scale và đủ 3 camp. Chuẩn winner nâng từ ROAS hoà (1,5) lên Lãi tốt (4,5) và từ 3 lên 5 đơn; ngưỡng scale từ ROAS 1,5 lên 3; áp cho cờ Ứng viên thắng, KR Camp thắng, bảng theo người. Số test ra 1 thắng chỉ đếm winner trong các test của kỳ. Tiền test của winner chỉ tính tới trước ngày đủ số đơn. Không có migration ở OKR; cần `44_winner_5_don.sql` ở Ads-Hub. |

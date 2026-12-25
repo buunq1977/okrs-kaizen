@@ -4,7 +4,7 @@ import { diagnose, suggestCoeffs, extraFindings, type ExtraIn } from './affDiag'
 import type { Counts, Measured } from './affProjects'
 
 const C = (p: Partial<Counts>): Counts => ({ search: 0, chon: 0, dang_ky: 0, duyet: 0, test: 0, win: 0, ...p })
-const M = (p: Partial<Measured>): Measured => ({ n_tests: 0, n_wins: 0, test_cost: null, tests_per_win: null, order_rate: null, approval: null, win_profit: null, reg_per_test: null, research_per_test: null, reg_approved: null, ...p })
+const M = (p: Partial<Measured>): Measured => ({ n_tests: 0, n_wins: 0, n_scaled: 0, test_cost: null, tests_per_win: null, order_rate: null, approval: null, win_profit: null, reg_per_test: null, research_per_test: null, reg_approved: null, ...p })
 const T = { search: 84, dang_ky: 34, test: 17 }
 const set = { phys: PHYS_DEFAULT }
 const keys = (f: { key: string }[]) => f.map((x) => x.key)

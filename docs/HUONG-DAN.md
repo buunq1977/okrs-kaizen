@@ -133,7 +133,7 @@ Vào **Thêm → Sổ dự án**. Đăng ký, duyệt link, lên camp làm ở *
 
 1. **Mục tiêu tuần & tháng:** số đã làm so với chỉ tiêu.
 2. **Đếm search:** bấm +1, +5 hoặc +10 sau mỗi lượt. Loại dự án nào thì chạm lý do loại.
-3. **Cần xử lý:** dự án có cờ cân nhắc dừng, nên dừng, chờ dùng thử, ứng viên thắng, đủ điều kiện scale. Bấm dòng để xem vì sao và checklist scale.
+3. **Cần xử lý:** dự án có cờ cân nhắc dừng, nên dừng, chờ dùng thử, ứng viên thắng, đủ điều kiện scale. Bấm dòng để xem vì sao, checklist scale và nên tăng, giữ hay giảm ngân sách (ROAS đã duyệt từ 3 mới được tăng, dưới 1,5 thì giảm hoặc dừng).
 4. **Chạy quá maxtest:** phải ghi lý do mở rộng, trần test thành gấp 2.
 5. **Kết quả theo người** (chỉ chủ thấy): chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng của từng người trong Tuần, Tháng, Quý này.
    - **Chưa gán:** vào Workspace chọn **Người phụ trách** cho đăng ký.
@@ -146,7 +146,7 @@ Vào **Thêm → Sổ dự án**. Đăng ký, duyệt link, lên camp làm ở *
 Vào **Thêm → Mô hình thu nhập**, có 3 tab.
 
 - **Kế hoạch Affiliate:** cổng đang đứng, nguồn lực và cảnh báo, chỉ tiêu Năm → Ngày, bảng phân bổ theo tháng. Ô có 2 số là tối thiểu / mục tiêu. **Chốt kế hoạch tháng** trong 3 ngày đầu tháng; quá hạn app tự chốt.
-- **Cấu hình mô hình:** mục tiêu năm, ngân sách, phí, cổng, hệ số. Chỉ sửa trong 3 ngày đầu tháng, xong bấm **Lưu mô hình Affiliate**. **Dùng số đo** thay hệ số bằng số thật khi đủ mẫu.
+- **Cấu hình mô hình:** mục tiêu năm, ngân sách, phí, cổng, hệ số. Chỉ sửa trong 3 ngày đầu tháng, xong bấm **Lưu mô hình Affiliate**. **Dùng số đo** thay hệ số bằng số thật khi đủ mẫu. Camp thắng = ghi Lãi, đủ số đơn (5) và ROAS từ mức Lãi tốt (mặc định 4,5); thấp hơn là hoà hoặc lãi nhẹ. Đã scale thì chỉ cần giữ ROAS từ 3. Lợi nhuận 1 thắng chỉ đo khi có 3 winner đã scale (từng có 30 đơn trong 30 ngày).
 - **Kết nối nguồn số:** đăng nhập Research và Ads-Hub, xem lần đọc cuối. Tỷ giá, maxtest, ROAS sửa ở Research hoặc Ads-Hub.
 
 Bốn cổng: **Cổng 0** tìm winner với nhịp 60 test/tháng, **Cổng 1** mở ngân sách scale, **Cổng 2** mở Tools AI và SaaS, **Cổng 3** gợi ý đội ngũ. App tự xác định cổng từ số thật.

@@ -1,5 +1,6 @@
 /* Sổ dự án Affiliate: giai đoạn phễu, chỉ số theo bảng của Luca, cờ win/dừng, đếm, đo hệ số. Logic thuần. */
 import type { PhysCoeffs, SaasCoeffs } from './affiliate'
+import { daysBetween } from './dates'
 
 export type Model = 'phys' | 'tools_ai' | 'saas'
 export type Stage = 'research' | 'dat_loc' | 'dang_ky' | 'duoc_duyet' | 'test' | 'win' | 'dung'
@@ -116,7 +117,7 @@ export interface Flags {
   winReady: boolean // đạt tiêu chí thắng: ≥ N đơn và ROAS theo thực nhận dự kiến ≥ ngưỡng
 }
 /** approvalPct = % duyệt lịch sử của mô hình (null = chưa có, coi như 100%). Thực nhận dự kiến = max(đã nhận, doanh số × % duyệt).
- *  roaMin = ngưỡng ROAS thực nhận để là ứng viên thắng, dùng chung mọi mô hình (Research "ROA Hòa"); không có thì lấy ROAS scale của Vật lý.
+ *  roaMin = ngưỡng ROAS thực nhận để là ứng viên thắng, dùng chung mọi mô hình (Research "Lãi tốt"); không có thì lấy ROAS scale của Vật lý.
  *  (Sửa lỗi cũ: dự án SaaS trước đây so với ngưỡng của Vật lý dù không truyền ngưỡng chung.) */
 export function flags(
   p: Pick<AffProject, 'stage' | 'ext_reason'> & { model: string },
@@ -194,44 +195,72 @@ export function countBetween(ps: Pick<AffProject, 'dates' | 'model'>[], ts: Pick
 /* ---------- Đo hệ số thật ---------- */
 export interface Measured {
   n_tests: number
-  n_wins: number
-  test_cost: number | null // chi phí TB mỗi dự án đã test (trước khi thắng)
+  n_wins: number // số winner (camp Lãi đạt WinRule) trong chính các test của kỳ
+  n_scaled: number // số winner đã scale: từng có ≥ SCALE_ORDERS đơn trong 30 ngày
+  test_cost: number | null // chi phí TB mỗi dự án đã test (winner: tới trước ngày đủ số đơn)
   tests_per_win: number | null
   order_rate: number | null // % dự án test có đơn
   approval: number | null // % duyệt = thực nhận / doanh số
-  win_profit: number | null // lợi nhuận TB / thắng / tháng (từ ngày thắng)
+  win_profit: number | null // lợi nhuận TB / winner đã scale / tháng, cả đời camp, trước phí nạp và thuế (mô hình trừ riêng); null khi chưa đủ MIN_SCALED camp
   reg_per_test: number | null
   research_per_test: number | null // số search / 1 test
   reg_approved: number | null // % đăng ký được duyệt link
 }
+/** Đã scale = ≥ 30 đơn trong 30 ngày (SPEC §9.4). Lợi nhuận 1 thắng chỉ đo khi có đủ 3 camp như vậy: camp mức test không so được với hệ số của mô hình. */
+export const SCALE_ORDERS = 30
+export const MIN_SCALED = 3
+/** Từng có ≥ SCALE_ORDERS đơn trong 30 ngày liền nhau. */
+export const everScaled = (xs: { date: string; orders: number }[]) =>
+  xs.some((e) => xs.reduce((s, x) => (x.date <= e.date && daysBetween(x.date, e.date) < 30 ? s + Number(x.orders) : s), 0) >= SCALE_ORDERS)
+/** Chuẩn winner: giống "Ứng viên thắng" (winCheck), ROAS từ mức Lãi tốt; đã scale thì chỉ cần giữ từ mức Lãi (scaleRoas), vì tăng ngân sách làm ROAS giảm. approval = % duyệt đo được, null → tính đơn chờ đủ 100%. */
+export interface WinRule {
+  orders: number
+  roas: number
+  scaleRoas: number
+  approval: number | null
+}
+/** Kết quả cả đời của 1 camp tới ngày `to`; null = chưa đạt chuẩn winner. testCost = chi phí trước ngày đủ số đơn. */
+export function winnerLife(es: AffEntry[], to: string, w: WinRule): { profit: number; months: number; testCost: number; scaled: boolean } | null {
+  const xs = es.filter((e) => e.date <= to && (Number(e.cost) || Number(e.orders))).sort((a, b) => a.date.localeCompare(b.date))
+  const t = totals(xs)
+  const comm = t.received + (Math.max(0, t.revenue - t.received) * (w.approval ?? 100)) / 100
+  const scaled = everScaled(xs)
+  if (t.orders < w.orders || t.cost <= 0 || comm / t.cost < (scaled ? w.scaleRoas : w.roas)) return null
+  let n = 0
+  const hit = xs.find((e) => (n += Number(e.orders)) >= w.orders)!.date
+  return {
+    profit: comm - t.cost,
+    months: Math.max(1, (daysBetween(xs[0].date, xs[xs.length - 1].date) + 1) / (365 / 12)),
+    testCost: totals(xs, undefined, prevDay(hit)).cost,
+    scaled,
+  }
+}
 /** Đo trên các dự án của 1 mô hình có ngày vào giai đoạn trong [from, to]. */
-export function measure(ps: AffProject[], es: AffEntry[], ts: Pick<Tally, 'date' | 'model' | 'count'>[], model: Model, from: string, to: string): Measured {
+export function measure(ps: AffProject[], es: AffEntry[], ts: Pick<Tally, 'date' | 'model' | 'count'>[], model: Model, from: string, to: string, rule: WinRule = { orders: 5, roas: 4.5, scaleRoas: 3, approval: null }): Measured {
   const byP = new Map<string, AffEntry[]>()
   for (const e of es) byP.set(e.project_id, [...(byP.get(e.project_id) ?? []), e])
   const inR = (d?: string) => !!d && d >= from && d <= to
   const xs = ps.filter((p) => p.model === model)
   const tested = xs.filter((p) => inR(p.dates.test))
-  const wins = xs.filter((p) => inR(p.dates.win))
-  const costs = tested.map((p) => totals(byP.get(p.id) ?? [], undefined, p.dates.win ? prevDay(p.dates.win) : undefined).cost)
+  const life = new Map(xs.filter((p) => p.dates.win).map((p) => [p.id, winnerLife(byP.get(p.id) ?? [], to, rule)]))
+  const wins = tested.filter((p) => life.get(p.id))
+  const scaled = xs.filter((p) => inR(p.dates.win) && life.get(p.id)?.scaled)
+  const costs = tested.map((p) => life.get(p.id)?.testCost ?? totals(byP.get(p.id) ?? [], undefined, to).cost)
   const withOrders = tested.filter((p) => totals(byP.get(p.id) ?? []).orders > 0).length
   const all = totals(xs.flatMap((p) => byP.get(p.id) ?? []), from, to)
-  const winMonthly = wins
-    .map((p) => {
-      const t = totals(byP.get(p.id) ?? [], p.dates.win, to)
-      const months = Math.max(1, monthsSpan(p.dates.win!, to))
-      return (t.received - t.cost) / months
-    })
+  const winMonthly = scaled.map((p) => life.get(p.id)!.profit / life.get(p.id)!.months)
   const regs = xs.filter((p) => inR(p.dates.dang_ky)).length
   const research = searchSum(ts, from, to, model)
   const approvedRegs = xs.filter((p) => inR(p.dates.dang_ky) && p.dates.duoc_duyet).length
   return {
     n_tests: tested.length,
     n_wins: wins.length,
+    n_scaled: scaled.length,
     test_cost: tested.length ? costs.reduce((a, b) => a + b, 0) / tested.length : null,
     tests_per_win: wins.length ? tested.length / wins.length : null,
     order_rate: tested.length ? (withOrders / tested.length) * 100 : null,
     approval: all.revenue > 0 ? (all.received / all.revenue) * 100 : null,
-    win_profit: winMonthly.length ? winMonthly.reduce((a, b) => a + b, 0) / winMonthly.length : null,
+    win_profit: winMonthly.length >= MIN_SCALED ? winMonthly.reduce((a, b) => a + b, 0) / winMonthly.length : null,
     reg_per_test: tested.length ? regs / tested.length : null,
     research_per_test: tested.length ? research / tested.length : null,
     reg_approved: regs ? (approvedRegs / regs) * 100 : null,
@@ -242,7 +271,6 @@ const prevDay = (d: string) => {
   x.setDate(x.getDate() - 1)
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
 }
-const monthsSpan = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + (Number(b.slice(5, 7)) - Number(a.slice(5, 7))) + (b.slice(8) >= a.slice(8) ? 1 : 0)
 
 /** Lợi nhuận đã nhận của mọi dự án trong khoảng ngày (Thực nhận − Chi phí). */
 export const receivedProfit = (es: AffEntry[], from: string, to: string) => {

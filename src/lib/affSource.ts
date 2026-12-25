@@ -2,6 +2,7 @@
    - Research: dự án, đăng ký (ngày đăng ký / duyệt link / từ chối), lần test, Cài đặt tính toán (tỷ giá, maxtest, ROA, Click/Sale).
    - Ads-Hub: chi phí + click theo ngày từng camp, hoa hồng theo ngày × trạng thái, camp ↔ link affiliate (ref_key).
    Ghép Research ↔ Ads-Hub bằng ref_key (cùng quy tắc ở cả hai app). Ngày tính theo giờ Việt Nam. */
+import { everScaled, SCALE_ORDERS } from './affProjects'
 
 export type Model3 = 'phys' | 'tools_ai' | 'saas'
 export const MODEL3: Model3[] = ['phys', 'tools_ai', 'saas']
@@ -258,6 +259,12 @@ export interface SharedThresholds {
   winner_orders: number | null
   click_rules: Pick<WsType, 'code' | 'name' | 'tier_low_vnd' | 'tier_high_vnd' | 'clicks_low' | 'clicks_mid' | 'clicks_high'>[]
 }
+/** ROAS để là winner = mức "Lãi tốt" ở Research, giống gợi ý Winner của Ads-Hub. 4,5 là mặc định của Research, chỉ dùng khi chưa đọc được. */
+export const winRoas = (th: Pick<SharedThresholds, 'roa'> | null | undefined) => th?.roa?.[2] ?? 4.5
+/** ROAS để được tăng ngân sách, và để winner đã scale còn là winner = mức "Lãi" ở Research. Mức hoà 1,5 chỉ lãi ~37$ trên 100$ ads sau phí, thuế: quá mỏng để scale. */
+export const scaleRoas = (th: Pick<SharedThresholds, 'roa'> | null | undefined) => th?.roa?.[1] ?? 3
+/** Số đơn tối thiểu để là winner: cài đặt ở Ads-Hub. 5 chỉ dùng khi không đọc được (nhân viên luôn vậy). */
+export const winOrders = (th: Pick<SharedThresholds, 'winner_orders'> | null | undefined) => th?.winner_orders ?? 5
 export function sharedThresholds(ws: Pick<WsData, 'settings' | 'types'> | null, ah: Pick<AhData, 'settings'> | null): SharedThresholds {
   const s = ws?.settings ?? null
   return {
@@ -468,7 +475,9 @@ export const SCALE_MANUAL: { k: keyof ScaleManual; label: string }[] = [
   { k: 'cap3', label: 'Cap của offer ≥ 3 lần mức muốn scale' },
 ]
 export interface WinCheck {
-  candidate: boolean // ứng viên thắng: ≥ N đơn và ROAS thực nhận dự kiến ≥ ngưỡng
+  candidate: boolean // ứng viên thắng: ≥ N đơn và ROAS thực nhận dự kiến ≥ mức Lãi tốt (đã scale: ≥ mức Lãi)
+  scaled: boolean // từng có ≥ 30 đơn trong 30 ngày
+  band: 'up' | 'hold' | 'cut' // ngân sách khi scale: tăng được / giữ nguyên / giảm hoặc dừng
   orders: number // đơn không bị huỷ
   roas_expected: number | null // (đã duyệt + chờ × % duyệt) ÷ chi phí
   roas_real: number | null // đã duyệt ÷ chi phí
@@ -486,10 +495,8 @@ export function winCheck(
   th: Pick<SharedThresholds, 'roa' | 'winner_orders'>,
   manual: ScaleManual,
   today: string,
-  fallback = { roa: 1.5, winner: 3 },
 ): WinCheck {
-  const roaMin = th.roa?.[0] ?? fallback.roa
-  const winN = th.winner_orders ?? fallback.winner
+  const roaScale = scaleRoas(th)
   const orders = liveOrders(r)
   const got = receivedComm(r)
   const expected = got + r.comm.pending * ((approvalPct ?? 100) / 100)
@@ -498,13 +505,17 @@ export function winCheck(
   const from30 = addDaysIso(today, -29)
   const from14 = addDaysIso(today, -13)
   const set = new Set(r.camps)
-  let conv30 = 0
-  for (const o of ah?.orders ?? []) if (o.camp && set.has(o.camp) && o.status !== 'denied' && o.d >= from30 && o.d <= today) conv30 += Number(o.n)
+  const live = (ah?.orders ?? []).filter((o) => o.camp && set.has(o.camp) && o.status !== 'denied').map((o) => ({ date: o.d, orders: Number(o.n) }))
+  const conv30 = live.reduce((s, o) => (o.date >= from30 && o.date <= today ? s + o.orders : s), 0)
+  const scaled = everScaled(live)
   const steady = r.order_days.filter((d) => d >= from14 && d <= today).length
-  const auto = { conv30: conv30 >= 30, roas: roasReal !== null && roasReal >= roaMin, steady: steady >= 7 }
+  const auto = { conv30: conv30 >= SCALE_ORDERS, roas: roasReal !== null && roasReal >= roaScale, steady: steady >= 7 }
   const manualOk = SCALE_MANUAL.every((m) => !!manual[m.k])
   return {
-    candidate: orders >= winN && roasExp !== null && roasExp >= roaMin,
+    candidate: orders >= winOrders(th) && roasExp !== null && roasExp >= (scaled ? roaScale : winRoas(th)),
+    scaled,
+    // tăng: chỉ tính tiền đã duyệt; giảm: kể cả đơn chờ duyệt vẫn dưới mức hoà (đơn còn chờ thì giữ nguyên, chưa vội cắt)
+    band: roasReal !== null && roasReal >= roaScale ? 'up' : roasExp !== null && roasExp < (th.roa?.[0] ?? 1.5) ? 'cut' : 'hold',
     orders,
     roas_expected: roasExp,
     roas_real: roasReal,
@@ -570,9 +581,9 @@ export interface FlagSum {
   candidate: number // ứng viên thắng chưa đủ điều kiện scale
   ready: number // đủ điều kiện scale
 }
-/** Giai đoạn theo trạng thái Research: Rejected / đã test xong → Dừng; Lãi → Thắng; đang test → test… */
-function stageOf(r: Pick<WsReg, 'reg_status' | 'test_status' | 'test_result'>, tested: boolean): VProject['stage'] {
-  if (r.test_result === 'Lãi') return 'win'
+/** Giai đoạn theo trạng thái Research: camp thắng → Thắng; Rejected / đã test xong → Dừng; đang test → test… */
+function stageOf(r: Pick<WsReg, 'reg_status' | 'test_status'>, tested: boolean, win: boolean): VProject['stage'] {
+  if (win) return 'win'
   if (r.reg_status === 'Rejected') return 'dung'
   if (r.test_status === 'Đang Testing') return 'test'
   if (['Đã Test', 'Dừng chờ Paid', 'Closed Program'].includes(r.test_status)) return 'dung'
@@ -584,9 +595,9 @@ function stageOf(r: Pick<WsReg, 'reg_status' | 'test_status' | 'test_result'>, t
 /** Dựng projects + entries theo khuôn cũ:
  *  - mỗi đăng ký = 1 dự án; ngày "chọn" = ngày tạo dự án ở Research (chỉ gán cho đăng ký đầu tiên của dự án, tránh đếm trùng);
  *    dự án Research chưa có đăng ký vẫn tính 1 lần "chọn"
- *  - đăng ký / duyệt link / dừng = ngày ghi ở Research (09_reg_dates); test = ngày test đầu tiên; thắng (kết quả "Lãi") = ngày có đơn gần nhất
+ *  - đăng ký / duyệt link / dừng = ngày ghi ở Research (09_reg_dates); test = ngày test đầu tiên; thắng = ghi "Lãi" VÀ đạt chuẩn winner (isWin), ngày thắng = ngày có đơn gần nhất
  *  - entries theo ngày từ Ads-Hub: chi phí, hoa hồng chưa huỷ, hoa hồng đã nhận, số đơn */
-export function researchProjects(ws: WsData, ah: AhData | null, ledger: LedgerRow[], extReason: (regId: number) => string = () => ''): { projects: VProject[]; entries: VEntry[] } {
+export function researchProjects(ws: WsData, ah: AhData | null, ledger: LedgerRow[], isWin: (regId: number) => boolean, extReason: (regId: number) => string = () => ''): { projects: VProject[]; entries: VEntry[] } {
   const first = firstTestDay(ws.runs)
   const lr = new Map(ledger.map((r) => [r.reg_id, r]))
   const firstReg = new Map<number, number>()
@@ -599,13 +610,14 @@ export function researchProjects(ws: WsData, ah: AhData | null, ledger: LedgerRo
     const model = modelOfType(p?.type_code) ?? 'phys'
     const row = lr.get(r.id)
     const t = first.get(r.id)
+    const win = r.test_result === 'Lãi' && isWin(r.id)
     const dates: VProject['dates'] = {}
     if (firstReg.get(r.project_id) === r.id && p && p.own !== false) dates.dat_loc = vnDate(p.created_at)
     if (r.registered_on) dates.dang_ky = r.registered_on
     if (r.approved_on) dates.duoc_duyet = r.approved_on
     if (t) dates.test = t
     if (r.rejected_on) dates.dung = r.rejected_on
-    if (r.test_result === 'Lãi') dates.win = row?.order_days[row.order_days.length - 1] ?? t ?? r.approved_on ?? vnDate(r.created_at)
+    if (win) dates.win = row?.order_days[row.order_days.length - 1] ?? t ?? r.approved_on ?? vnDate(r.created_at)
     const id = `ws-${r.id}`
     projects.push({
       id,
@@ -615,7 +627,7 @@ export function researchProjects(ws: WsData, ah: AhData | null, ledger: LedgerRo
       network: '',
       niche: '',
       geo: '',
-      stage: stageOf(r, !!t),
+      stage: stageOf(r, !!t, win),
       dates,
       op_status: null,
       ext_reason: extReason(r.id),
@@ -677,12 +689,12 @@ export interface LedgerItem<L extends LinkRow = LinkRow> {
 export function approvalByModel(ah: AhData, ws: Pick<WsData, 'projects' | 'regs'>, today: string, payout: Record<Model3, number>): Record<Model3, ApprovalStat> {
   return Object.fromEntries(MODEL3.map((m) => [m, approvalStat(ah, ws, today, payout[m], m)])) as Record<Model3, ApprovalStat>
 }
-/** Gắn cờ dừng + cờ thắng cho từng dòng Sổ dự án. opts: trần mở rộng, tiền test dự phòng, ngưỡng dự phòng khi chưa đọc được Research / Ads-Hub. */
+/** Gắn cờ dừng + cờ thắng cho từng dòng Sổ dự án. opts: trần mở rộng, tiền test dự phòng khi chưa đọc được Research / Ads-Hub. */
 export function ledgerItems<L extends LinkRow>(
   rows: LedgerRow[],
   links: L[],
   th: Pick<SharedThresholds, 'usd_vnd' | 'max_test_usd' | 'click_rules' | 'roa' | 'winner_orders'>,
-  opts: { capMult: number; testCost: number; roa: number; winner: number },
+  opts: { capMult: number; testCost: number },
   ah: AhData | null,
   appr: Record<Model3, ApprovalStat> | null,
   today: string,
@@ -693,10 +705,13 @@ export function ledgerItems<L extends LinkRow>(
       r,
       link,
       stop: stopCheck(r, th, opts.capMult, !!link?.ext_reason?.trim(), today, opts.testCost),
-      win: winCheck(r, ah, r.model && appr ? appr[r.model].pct : null, th, (link?.scale_check ?? {}) as ScaleManual, today, { roa: opts.roa, winner: opts.winner }),
+      win: winCheck(r, ah, r.model && appr ? appr[r.model].pct : null, th, (link?.scale_check ?? {}) as ScaleManual, today),
     }
   })
 }
+
+/** Đăng ký đạt chuẩn winner (chưa xét nhãn Lãi). */
+export const winnerIds = (items: { r: Pick<LedgerRow, 'reg_id'>; win: Pick<WinCheck, 'candidate'> }[]) => new Set(items.filter((x) => x.win.candidate).map((x) => x.r.reg_id))
 
 /* ---------- GĐ6: ROI theo trường lọc của Research (C2) ---------- */
 export interface RoiBucket {

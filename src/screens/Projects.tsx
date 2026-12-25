@@ -7,7 +7,7 @@ import { useAff, useLedger } from '../components/aff/useAff'
 import { Sec, Txt, toNum } from '../components/ui'
 import { analyze, ceilCount, coeffsOf, gateOf, monthOf, paceTargets, targetsFor, v2Of, winsLabel } from '../lib/affiliate'
 import { advance, countBetween, flags, kindOf, measure, metrics, MODEL_NAME, nextStage, OP_COLOR, OP_NAME, searchSum, STAGE_NAME, STAGES, totals, type AffEntry, type AffProject, type Model, type OpStatus, type Stage, type Tally } from '../lib/affProjects'
-import { monthlyMoney, wsCounts } from '../lib/affSource'
+import { monthlyMoney, winOrders, winRoas, wsCounts } from '../lib/affSource'
 import { dropAffCache } from '../lib/affData'
 import { useRows } from '../lib/ctx'
 import { listAll } from '../lib/db'
@@ -185,7 +185,7 @@ function OwnerProjects() {
                 {manual.map((p) => {
                   const t = totals(byP.get(p.id) ?? [])
                   const m = metrics(t)
-                  const f = flags(p, t, coeffs, cfg.test_cap_mult, aff.th?.winner_orders ?? cfg.win_min_orders ?? 3, p.model === 'phys' ? apprAll.phys : apprAll.saas, aff.th?.roa?.[0])
+                  const f = flags(p, t, coeffs, cfg.test_cap_mult, winOrders(aff.th), p.model === 'phys' ? apprAll.phys : apprAll.saas, winRoas(aff.th))
                   const k = kindOf(p, t)
                   const nx = nextStage(p.stage)
                   return (

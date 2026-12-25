@@ -28,7 +28,7 @@ Nối hoạt động chính (Affiliate Global: chạy Google Ads Search cho dự
 | maxtest ($ test tối đa 1 dự án) | Research → Cài đặt tính toán (`max_test_usd`) | Là tiền test 1 dự án của cả 3 mô hình; OKR chụp vào tháng khi chốt |
 | Ngưỡng ROAS Hoà / Lãi / Lãi tốt | Research (`roa_hoa`, `roa_lai`, `roa_lai_tot`) | Mặc định 1,5 / 3 / 4,5 |
 | Click/Sale theo bậc CPC | Research → bảng Loại dự án | Dùng cho luật dừng |
-| Số đơn tối thiểu để là Winner | Ads-Hub (`winner_orders`, mặc định 3) | |
+| Số đơn tối thiểu để là Winner | Ads-Hub (`winner_orders`, 5 đơn) | |
 | Dự án đã chọn, đăng ký, duyệt link, từ chối, lên camp test | Research (dự án, đăng ký có ngày, lần test) | Đếm theo ngày giờ VN |
 | Chi phí, click, đơn, hoa hồng chờ / đã duyệt / đã trả / bị huỷ | Ads-Hub (`qa_campaigns`, `okr_daily`) | Ghép dự án ↔ camp theo `ref_key` |
 | Thực nhận PayPal, tiền nạp Ads (gồm phí, thuế), chi phí chung | Workspace KQKD | Chỉ dùng cho KR chọn thêm (§9). Đổi ra USD theo tỷ giá tháng của KQKD. Không vào mô hình, không vào lợi nhuận |
@@ -122,8 +122,10 @@ Mỗi đăng ký ở Research đã lên camp (hoặc có chi phí ở Ads-Hub) l
 - Chưa có click (số tay cũ) thì chỉ xét theo tiền.
 
 ### 6.2 Hai cờ thắng
-- **Ứng viên thắng**: ≥ `winner_orders` đơn (không tính đơn huỷ) và ROAS thực nhận dự kiến ≥ `roa_hoa`. Thực nhận dự kiến = đã duyệt + chờ duyệt × % duyệt.
-- **Đủ điều kiện scale**: tự kiểm ≥ 30 chuyển đổi/30 ngày, ROAS thực nhận ≥ `roa_hoa`, có đơn ≥ 7 ngày trong 14 ngày gần nhất; tick tay: Quality Score ≥ 7, Impression Share ≤ 40%, Lost IS do ngân sách ≥ 30%, cap offer ≥ 3 lần mức scale. Dưới 20 chuyển đổi/30 ngày: "đừng scale dù đang lãi". Tăng tối đa 30%/ngày.
+- **Ứng viên thắng**: ≥ `winner_orders` đơn (không tính đơn huỷ) và ROAS thực nhận dự kiến ≥ `roa_lai_tot` (Lãi tốt, mặc định 4,5), giống Winner ở Ads-Hub. Thực nhận dự kiến = đã duyệt + chờ duyệt × % duyệt. ROAS từ `roa_hoa` tới dưới mức này là hoà hoặc lãi nhẹ, không tính thắng. Camp đã scale (từng có ≥ 30 đơn trong 30 ngày) chỉ cần giữ ≥ `roa_lai` (Lãi, mặc định 3).
+- **Camp thắng** (KR tự đếm, Kết quả theo người): đạt chuẩn trên **và** ghi "Lãi" ở Research. Ngày thắng = ngày có đơn gần nhất. Nhân viên không thấy tiền chờ duyệt nên camp của họ chỉ tính thắng khi hoa hồng đã duyệt đủ mức.
+- **Đủ điều kiện scale**: tự kiểm ≥ 30 chuyển đổi/30 ngày, ROAS thực nhận ≥ `roa_lai` (Lãi, mặc định 3), có đơn ≥ 7 ngày trong 14 ngày gần nhất; tick tay: Quality Score ≥ 7, Impression Share ≤ 40%, Lost IS do ngân sách ≥ 30%, cap offer ≥ 3 lần mức scale. Dưới 20 chuyển đổi/30 ngày: "đừng scale dù đang lãi". Tăng tối đa 30%/ngày.
+- **Ngân sách khi scale** (ROAS đã duyệt): ≥ `roa_lai` được tăng; từ `roa_hoa` tới dưới `roa_lai` giữ nguyên, không tăng; dưới `roa_hoa` kể cả đơn chờ thì giảm hoặc dừng. Lãi trên 100$ ads sau phí 5%, thuế 8%: ROAS 1,5 → 37$, 2 → 87$, 3 → 187$, 4,5 → 337$.
 
 ### 6.3 % duyệt hoa hồng
 - % duyệt = đã duyệt ÷ (đã duyệt + bị huỷ), **chỉ đơn đã quá hạn payout** (Vật lý 30 ngày, Tools AI/SaaS 45 ngày). Đơn chờ duyệt hiện riêng.
@@ -149,6 +151,7 @@ Bộ đếm search theo ngày và mô hình; một chạm "loại vì…" với 
 - Bảng phân bổ: tháng tới luôn sửa được; tháng đang chạy chỉ trong 3 ngày đầu; tháng đã qua khoá.
 - **Chốt tháng** lưu bản chụp: hệ số, phí/thuế/quỹ, maxtest, tỷ giá, ROA, Click/Sale, winner_orders và **số thực tế** đọc từ Research/Ads-Hub. Tháng đã chốt không tính lại khi ngưỡng hay dữ liệu nguồn đổi. Quá 3 ngày đầu tháng chưa chốt thì app tự chốt.
 - Số đo thật **không tự ghi đè** hệ số; app chỉ gợi ý "Dùng số đo" khi đủ mẫu (tiền test ≥ 5 test, % duyệt ≥ 5 đơn, tỷ lệ thắng ≥ 3 thắng).
+- Lợi nhuận 1 thắng đo trên **winner đã scale** (camp thắng từng có ≥ 30 đơn trong 30 ngày), cần đủ 3 camp; chưa đủ thì app ghi "chưa đủ mẫu" và giữ giả định: (hoa hồng đã duyệt + đơn chờ × % duyệt − chi phí Ads) **cả đời camp** ÷ số tháng chạy. Chưa trừ phí nạp và thuế, vì mô hình trừ riêng. Số test ra 1 thắng = số test trong kỳ ÷ số winner trong chính các test đó. Tiền test của winner tính tới trước ngày đủ số đơn.
 
 ---
 
@@ -173,7 +176,7 @@ Nhãn trong app: **Research** = đọc từ Research · **nguồn** = có trong 
 | Cả 3 | Số test ra 1 thắng | 100 (kịch bản 200, 300) | nguồn (mức sàn) |
 | Vật lý | Lợi nhuận 1 thắng/tháng | $2.000 | giả định |
 | Vật lý | Thắng sống | 3 tháng | giả định |
-| Vật lý | ROAS thực nhận khi scale | 1,5 | nguồn |
+| Vật lý | ROAS thực nhận khi scale | 1,5 | nguồn, giả định thận trọng để lập kế hoạch; ngưỡng cho phép tăng ngân sách là 3 |
 | Vật lý | Tiền về sau | 30 ngày | nguồn |
 | Vật lý | Mùa vụ | 1 mọi tháng | giả định, anh đặt theo tháng |
 | SaaS | Hoa hồng/khách/tháng | $15 | giả định |

@@ -1,8 +1,8 @@
 /* Dựng dữ liệu Affiliate từ số đã đọc của Research + Ads-Hub. Logic thuần, dùng chung cho app và Worker okrs-push. */
 import { adCharges, coeffsOf, v2Of, type AffConfig } from './affiliate'
 import type { AffData } from './affLink'
-import type { AffEntry, AffProject, Tally } from './affProjects'
-import { approvalByModel, buildLedger, flagSum, ledgerItems, monthlyMoney, researchProjects, sharedThresholds, type AhData, type WsData } from './affSource'
+import { measure, type AffEntry, type AffProject, type Measured, type Model, type Tally } from './affProjects'
+import { approvalByModel, buildLedger, flagSum, ledgerItems, monthlyMoney, researchProjects, scaleRoas, sharedThresholds, winnerIds, winOrders, winRoas, type AhData, type WsData } from './affSource'
 import type { FinData } from './finSource'
 
 export interface AffRaw {
@@ -17,6 +17,16 @@ export interface AffRaw {
   missing: NonNullable<AffData['missing']>
   warn: string[]
 }
+/** Đo hệ số từ số đã tải, theo chuẩn winner dùng chung (số đơn ở Ads-Hub, ROAS Lãi tốt ở Research). */
+export function measureData(d: AffData, model: Model, from: string, to: string): Measured {
+  const th = d.ws ? sharedThresholds(d.ws, d.ah ?? null) : null
+  return measure(d.projects, d.entries, d.tallies, model, from, to, {
+    orders: winOrders(th),
+    roas: winRoas(th),
+    scaleRoas: scaleRoas(th),
+    approval: d.appr?.[model]?.pct ?? null,
+  })
+}
 export function buildAffData({ projects, tallies, entries, cfg, ws, ah, fin, today, missing, warn }: AffRaw): AffData {
   const v = v2Of(cfg ?? {})
   const costMult = adCharges(1, v.fee_pct, v.tax_pct).mult
@@ -28,8 +38,9 @@ export function buildAffData({ projects, tallies, entries, cfg, ws, ah, fin, tod
   const co = coeffsOf({ coeffs: null }, base, { max_test_usd: th.max_test_usd })
   const appr = ah ? approvalByModel(ah, ws, today, { phys: co.phys.payout_days, tools_ai: co.tools.payout_days, saas: co.saas.payout_days }) : null
   const links = projects.filter((p) => p.ws_reg_id)
-  const items = ledgerItems(ledger, links, th, { capMult: base.test_cap_mult ?? 2, testCost: co.phys.test_cost, roa: co.phys.roas, winner: base.win_min_orders ?? 3 }, ah, appr, today)
-  const r = researchProjects(ws, ah, ledger, (id) => links.find((l) => l.ws_reg_id === id)?.ext_reason ?? '')
+  const items = ledgerItems(ledger, links, th, { capMult: base.test_cap_mult ?? 2, testCost: co.phys.test_cost }, ah, appr, today)
+  const wins = winnerIds(items)
+  const r = researchProjects(ws, ah, ledger, (id) => wins.has(id), (id) => links.find((l) => l.ws_reg_id === id)?.ext_reason ?? '')
   return {
     projects: r.projects as unknown as AffProject[],
     entries: r.entries as unknown as AffEntry[],

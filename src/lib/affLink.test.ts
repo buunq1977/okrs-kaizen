@@ -128,9 +128,10 @@ describe('mất kết nối nguồn', () => {
     expect(metricCount('test', d, '2026-12-01', '2026-12-31')).toBeNull()
     expect(metricCount('search', d, '2026-12-01', '2026-12-31')).toBe(5)
   })
-  it('mất Ads-Hub chỉ ảnh hưởng lợi nhuận và đủ điều kiện scale', () => {
+  it('mất Ads-Hub ảnh hưởng camp thắng, lợi nhuận và đủ điều kiện scale', () => {
     const a = { ...d, missing: { ah: true } }
     expect(metricReady('test', a)).toBe(true)
+    expect(metricReady('win', a)).toBe(false)
     expect(metricReady('profit', a)).toBe(false)
     expect(metricReady('scale_ready', a)).toBe(false)
   })

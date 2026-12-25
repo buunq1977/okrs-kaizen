@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PHYS_DEFAULT, SAAS_DEFAULT } from './affiliate'
-import { advance, bumpReject, countBetween, flags, kindOf, measure, metrics, nextStage, parseImport, receivedProfit, rejectSum, totals, type AffEntry, type AffProject } from './affProjects'
+import { advance, bumpReject, countBetween, flags, kindOf, measure, winnerLife, metrics, nextStage, parseImport, receivedProfit, rejectSum, totals, type AffEntry, type AffProject } from './affProjects'
 
 const C = { phys: PHYS_DEFAULT, saas: SAAS_DEFAULT }
 const P = (id: string, p: Partial<AffProject> = {}): AffProject => ({
@@ -99,15 +99,58 @@ describe('đếm và đo', () => {
     expect(countBetween(ps, ts, '2026-11-01', '2026-11-30')).toEqual({ search: 42, chon: 3, dang_ky: 3, duyet: 1, test: 2, win: 1 })
     expect(countBetween(ps, ts, '2026-11-01', '2026-11-30', 'saas')).toEqual({ search: 12, chon: 1, dang_ky: 1, duyet: 0, test: 0, win: 0 })
   })
+  it('1 winner: cả đời camp ÷ số tháng chạy, không chỉ từ ngày có đơn cuối', () => {
+    const w = P('w', { stage: 'win', dates: { test: '2026-10-01', win: '2026-12-01' } })
+    const we = [E('w', '2026-10-01', { cost: 50 }), E('w', '2026-10-20', { cost: 50, revenue: 200, received: 200, orders: 10 }), E('w', '2026-12-01', { cost: 2, revenue: 100, received: 0, orders: 1 })]
+    const rule = { orders: 3, roas: 1.5, scaleRoas: 1.5, approval: 50 }
+    const l = winnerLife(we, '2026-12-25', rule)!
+    expect(l.profit / l.months).toBeCloseTo((200 + 50 - 102) / (62 / (365 / 12))) // đơn chờ × 50% duyệt
+    expect(l.scaled).toBe(false)
+    const m = measure([w], we, [], 'phys', '2026-10-01', '2026-12-25', rule)
+    expect(m.test_cost).toBe(50) // chi phí sau khi đủ 3 đơn không phải tiền test
+  })
+  it('lợi nhuận 1 thắng chỉ đo khi đủ 3 winner đã scale (≥ 30 đơn trong 30 ngày)', () => {
+    const mk = (id: string) => P(id, { stage: 'win', dates: { test: '2026-11-01', win: '2026-11-30' } })
+    const run = (id: string, day2: string) => [E(id, '2026-11-01', { cost: 20, revenue: 150, received: 150, orders: 15 }), E(id, day2, { cost: 20, revenue: 150, received: 150, orders: 15 })]
+    const three = [...run('a', '2026-11-30'), ...run('b', '2026-11-30'), ...run('c', '2026-11-30')]
+    const ps3 = [mk('a'), mk('b'), mk('c')]
+    const m = measure(ps3, three, [], 'phys', '2026-11-01', '2026-12-25')
+    expect([m.n_wins, m.n_scaled, m.win_profit]).toEqual([3, 3, 260])
+    // cách nhau 31 ngày → c chưa scale → chưa đủ mẫu
+    const m2 = measure(ps3, [...run('a', '2026-11-30'), ...run('b', '2026-11-30'), ...run('c', '2026-12-01')], [], 'phys', '2026-11-01', '2026-12-25')
+    expect([m2.n_wins, m2.n_scaled, m2.win_profit]).toEqual([3, 2, null])
+  })
+  it('winner đã scale giữ danh hiệu khi ROAS còn ≥ 3; camp chưa scale thì vẫn cần 4,5; 4 đơn chưa phải winner', () => {
+    const rule = { orders: 5, roas: 4.5, scaleRoas: 3, approval: null }
+    const one = (orders: number, comm: number) => winnerLife([E('x', '2026-11-10', { cost: 100, revenue: comm, received: comm, orders })], '2026-12-25', rule)
+    expect(one(30, 300)?.scaled).toBe(true)
+    expect(one(30, 299)).toBeNull()
+    expect(one(29, 440)).toBeNull()
+    expect(one(5, 450)?.scaled).toBe(false)
+    expect(one(4, 900)).toBeNull()
+  })
+  it('số test ra 1 thắng không tính winner đã test từ trước kỳ', () => {
+    const old = P('old', { stage: 'win', dates: { test: '2026-03-01', win: '2026-11-20' } })
+    const cur = P('cur', { stage: 'test', dates: { test: '2026-11-05' } })
+    const m = measure([old, cur], [E('old', '2026-03-02', { cost: 10, revenue: 90, received: 90, orders: 5 })], [], 'phys', '2026-11-01', '2026-11-30')
+    expect([m.n_tests, m.n_wins, m.tests_per_win]).toEqual([1, 0, null])
+  })
+  it('camp ghi Lãi nhưng chưa đạt chuẩn (ít đơn, ROAS thấp, 0 đơn) không tính là thắng', () => {
+    const mk = (id: string) => P(id, { stage: 'win', dates: { test: '2026-10-05', win: '2026-10-20' } })
+    const we = [E('few', '2026-10-20', { cost: 5, revenue: 90, received: 90, orders: 1 }), E('low', '2026-10-20', { cost: 100, revenue: 440, received: 440, orders: 9 }), E('zero', '2026-10-20', { cost: 15 })]
+    const m = measure([mk('few'), mk('low'), mk('zero')], we, [], 'phys', '2026-10-01', '2026-12-25')
+    expect([m.n_tests, m.n_wins, m.tests_per_win, m.win_profit]).toEqual([3, 0, null, null])
+    expect(m.test_cost).toBe(40)
+  })
   it('đo hệ số Vật lý', () => {
-    const m = measure(ps, es, ts, 'phys', '2026-11-01', '2026-11-30')
+    const m = measure(ps, es, ts, 'phys', '2026-11-01', '2026-11-30', { orders: 3, roas: 1.5, scaleRoas: 1.5, approval: null })
     expect(m.n_tests).toBe(2)
     expect(m.n_wins).toBe(1)
     expect(m.tests_per_win).toBe(2)
     expect(m.test_cost).toBe((12 + 30) / 2) // chi phí của b chỉ tính trước ngày thắng
     expect(m.order_rate).toBe(50)
     expect(m.approval).toBeCloseTo((100 / 160) * 100)
-    expect(m.win_profit).toBe(40) // (90 − 50) trong 1 tháng từ ngày thắng
+    expect(m.win_profit).toBeNull() // chưa có winner nào scale
     expect(m.research_per_test).toBe(15) // 30 search / 2 test
     expect(m.reg_approved).toBe(50) // 2 đăng ký, 1 được duyệt
   })

@@ -2,7 +2,7 @@
    Chuẩn so sánh lấy từ phễu minh hoạ của nguồn (20 apply → 12 duyệt → 10 test → 3 có sale → 1 thắng);
    ngưỡng % duyệt hoa hồng 50% là giả định, đổi khi có số thật. */
 import type { PhysCoeffs, SaasCoeffs } from './affiliate'
-import type { Counts, Measured } from './affProjects'
+import { MIN_SCALED, type Counts, type Measured } from './affProjects'
 
 export const BENCH = {
   reg_approved: 60, // % đăng ký được duyệt link (nguồn minh hoạ 12/20)
@@ -93,7 +93,7 @@ export function suggestCoeffs(mp: Measured, ms: Measured, set: { phys: PhysCoeff
   return [
     sug('phys.test_cost', round1(mp.test_cost), mp.n_tests, BENCH.min_tests, set.phys.test_cost),
     sug('phys.tests_per_win', mp.tests_per_win === null ? null : Math.round(mp.tests_per_win), mp.n_wins, 3, set.phys.tests_per_win),
-    sug('phys.win_profit', mp.win_profit === null ? null : Math.round(mp.win_profit), mp.n_wins, 3, set.phys.win_profit),
+    sug('phys.win_profit', mp.win_profit === null ? null : Math.round(mp.win_profit), mp.n_scaled, MIN_SCALED, set.phys.win_profit),
     sug('saas.test_cost', round1(ms.test_cost), ms.n_tests, BENCH.min_tests, set.saas.test_cost),
     sug('saas.tests_per_win', ms.tests_per_win === null ? null : Math.round(ms.tests_per_win), ms.n_wins, 3, set.saas.tests_per_win),
     sug('reg_per_test', round1(mp.reg_per_test), mp.n_tests, BENCH.min_tests_funnel, set.reg_per_test),

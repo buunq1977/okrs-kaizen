@@ -26,7 +26,8 @@ const norm = (s?: string | null) => (s ?? '').trim().toLowerCase()
 const round2 = (x: number) => Math.round(x * 100) / 100
 const roasOf = (cost: number, comm: number) => (cost > 0 ? comm / cost : null)
 
-export function peopleReport(ws: WsData, ah: AhData, from: string, to: string): PeopleReport {
+/** isWin: đăng ký đạt chuẩn winner (winnerIds của Sổ dự án). */
+export function peopleReport(ws: WsData, ah: AhData, from: string, to: string, isWin: (regId: number) => boolean): PeopleReport {
   const inR = (d?: string | null) => !!d && d >= from && d <= to
   const sum = new Map<string, { cost: number; orders: number; comm: number; wins: number }>()
   const at = (k: string) => {
@@ -62,7 +63,7 @@ export function peopleReport(ws: WsData, ah: AhData, from: string, to: string): 
     if (o.status !== 'pending') r.comm += Number(o.comm)
   }
   const regById = new Map(ws.regs.map((r) => [`ws-${r.id}`, r]))
-  for (const p of researchProjects(ws, ah, buildLedger(ws, ah)).projects) if (inR(p.dates.win)) at(norm(regById.get(p.id)?.assignee) || NONE).wins++
+  for (const p of researchProjects(ws, ah, buildLedger(ws, ah), isWin).projects) if (inR(p.dates.win)) at(norm(regById.get(p.id)?.assignee) || NONE).wins++
 
   const order = { person: 0, none: 1, unmatched: 2 }
   const rows = [...sum]

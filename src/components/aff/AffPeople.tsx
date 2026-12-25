@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { peopleReport, type PersonRow } from '../../lib/affPeople'
 import { fmtDM, monthEnd, monthStart, mondayOf, addDays, today } from '../../lib/dates'
+import { winnerIds } from '../../lib/affSource'
 import { quarterEnd, quarterOf, quarterStart } from '../../lib/numeric'
 import { Sec } from '../ui'
 import type { Ledger } from './useAff'
@@ -22,7 +23,11 @@ export default function AffPeople({ led }: { led: Ledger }) {
   const { from, to } = spans[span]
   const ws = led.ws?.data ?? null
   const ah = led.ah?.data ?? null
-  const rep = useMemo(() => (ws && ah ? peopleReport(ws, ah, from, to) : null), [ws, ah, from, to])
+  const rep = useMemo(() => {
+    if (!ws || !ah) return null
+    const wins = winnerIds(led.items)
+    return peopleReport(ws, ah, from, to, (id) => wins.has(id))
+  }, [ws, ah, from, to, led.items])
   if (!led.ws || !ws) return null // chưa đọc được Research: khối Cần xử lý đã báo
   const cells = (r: Omit<PersonRow, 'kind' | 'email'>) => (
     <>
@@ -85,7 +90,7 @@ export default function AffPeople({ led }: { led: Ledger }) {
           )}
           {rep.noRate > 0 && <p className="flag">{rep.noRate} dòng chi phí chưa có tỷ giá ở Ads-Hub, chưa cộng vào bảng.</p>}
           <p className="note">
-            Đơn = chờ + đã duyệt + đã trả. ROAS = hoa hồng đã duyệt ÷ chi phí Ads, đầu kỳ thường thấp vì đơn chưa duyệt. Camp thắng = đăng ký có kết quả Lãi, tính vào kỳ có đơn gần nhất. Đổi người phụ trách ở Workspace thì số cũ cũng chuyển theo.
+            Đơn = chờ + đã duyệt + đã trả. ROAS = hoa hồng đã duyệt ÷ chi phí Ads, đầu kỳ thường thấp vì đơn chưa duyệt. Camp thắng = đăng ký ghi Lãi, đủ số đơn và ROAS từ mức Lãi tốt (gồm đơn chờ × % duyệt), tính vào kỳ có đơn gần nhất. Đổi người phụ trách ở Workspace thì số cũ cũng chuyển theo.
           </p>
         </>
       )}

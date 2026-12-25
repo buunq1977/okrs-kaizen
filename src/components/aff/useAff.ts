@@ -152,10 +152,12 @@ export function useLedger(links: Links): Ledger {
   const payout: Record<Model3, number> = { phys: co.phys.payout_days, tools_ai: co.tools.payout_days, saas: co.saas.payout_days }
   const appr = ahD ? approvalByModel(ahD, wsD, t0, payout) : null
   const thr = aff.th ?? { usd_vnd: null, max_test_usd: null, roa: null, winner_orders: null, click_rules: [] }
-  const items: Item[] = ledgerItems(rows, links.rows, thr, { capMult: cfg.test_cap_mult, testCost: co.phys.test_cost, roa: co.phys.roas, winner: cfg.win_min_orders ?? 3 }, ahD, appr, t0)
+  const items: Item[] = ledgerItems(rows, links.rows, thr, { capMult: cfg.test_cap_mult, testCost: co.phys.test_cost }, ahD, appr, t0)
   return { ws, ah, items, appr, cfg, th: aff.th, live: aff.live }
 }
 export const testing = (x: Item) => x.r.test_status === 'Đang Testing'
+/** Camp đã scale, còn ra đơn, nhưng ROAS tụt khỏi chuẩn winner: phải giữ hoặc giảm ngân sách. */
+export const scaleSlip = (x: Item) => x.win.scaled && x.win.conv30 > 0 && !x.win.candidate && !x.win.ready
 /** Dự án cần anh làm gì đó: nên dừng, cân nhắc dừng, chờ dùng thử (đang test) hoặc ứng viên thắng / đủ điều kiện scale. */
-export const needsAction = (x: Item) => x.win.candidate || x.win.ready || (testing(x) && ['stop', 'consider', 'trial'].includes(x.stop.level))
+export const needsAction = (x: Item) => x.win.candidate || x.win.ready || scaleSlip(x) || (testing(x) && ['stop', 'consider', 'trial'].includes(x.stop.level))
 
