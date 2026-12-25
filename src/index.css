@@ -1056,3 +1056,13 @@ main.thm .step.locked > h3 .n { color: var(--ink) }
   main.thm .daytabs .dtab > button[role='tab'] { padding: 5px 2px; font-size: 13px }
   main.thm .daytabs .peek-btn { flex-basis: 26px }
 }
+
+/* Khôi phục từ bản sao lưu */
+.restore { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; margin-top: 10px }
+.restore .fld { width: 100%; max-width: 460px }
+.restore-t { width: 100%; max-width: 460px; border-collapse: collapse; font-size: 13px }
+.restore-t th, .restore-t td { padding: 5px 8px; border-bottom: 1px solid var(--rule-2); text-align: left }
+.restore-t :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums }
+.restore-t th { white-space: nowrap }
+.restore-t .diff td { font-weight: 700 }
+.restore-b { display: flex; gap: 8px; flex-wrap: wrap }

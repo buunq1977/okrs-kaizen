@@ -21,4 +21,6 @@ Repo `okrs-kaizen` là public, nên bản sao lưu **không** được lưu ở 
 Không dùng khoá cũ `service_role` (`eyJ...`): Supabase ngừng hỗ trợ từ đầu 2027.
 
 Bản sao lưu giữ 60 ngày gần nhất, cũ hơn tự xoá. Không gồm các bảng thông báo và bản tin (SPEC §16) vì không phải dữ liệu kế hoạch.
-Thêm bảng mới vào app thì thêm tên bảng vào `backup.mjs`, rồi copy lại file này sang repo private.
+Thêm bảng mới vào app thì thêm tên bảng vào `backup.mjs`, `BACKUP_TABLES` (`src/lib/restore.ts`) và hàm `restore_backup` (migration mới), rồi copy lại `backup.mjs` sang repo private.
+
+**Khôi phục:** tải file trong `backups/` về máy, mở app → Cài đặt → Tài khoản & sao lưu → **Khôi phục từ file (JSON)** (SPEC §16.1).

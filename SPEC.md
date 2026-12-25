@@ -495,7 +495,7 @@ Thẻ nền trắng có tiêu đề xanh, ô cần nhập tô nổi, mục cố 
 
 ## 16. Dữ liệu
 
-Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`019` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
+Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`020` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
 
 | Nhóm | Bảng |
 |---|---|
@@ -510,6 +510,17 @@ Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`019` (danh
 Nguồn ngoài, chỉ đọc: Supabase **Research** (`settings`, `project_types`, `projects`, `registrations` + ngày đăng ký/duyệt/từ chối từ `workspace/supabase/09_reg_dates.sql`, `test_runs`; tiền KQKD: `fin_fx`, `fin_wallets`, `fin_wallet_tx`, `fin_ads_topups`, `fin_expenses`) và Supabase **Ads-Hub** (`qa_meta`, `qa_campaigns`, `okr_daily` từ `ads-hub/supabase/12_okr_read.sql`). Đăng nhập cùng một email ở **Mô hình thu nhập → Kết nối nguồn số**.
 
 Thêm bảng hay cột mới: file migration mới `NNN_*.sql`, chạy thử trên Postgres cục bộ, Luca tự chạy trong SQL Editor, rồi mới push.
+
+### 16.1 Khôi phục từ bản sao lưu
+
+Cài đặt → Tài khoản & sao lưu → **Khôi phục từ file (JSON)**. Nhận file sao lưu hằng đêm và file tải từ app.
+
+- **Thay toàn bộ** dữ liệu của tài khoản đang đăng nhập, không khôi phục lẻ. Gồm cả kỳ đã khoá và cài đặt: đây là ngoại lệ duy nhất của luật khoá (§4.5) và luật điều chỉnh (§11.5).
+- Trước khi thay: hiện ngày sao lưu, bảng so sánh số dòng, phải gõ `KHÔI PHỤC`; app tự tải bản hiện tại về máy.
+- Thay trong một giao dịch (`restore_backup`, migration 020): lỗi thì huỷ hết, dữ liệu cũ còn nguyên. Không đụng dữ liệu tài khoản khác.
+- File có tài khoản đang đăng nhập thì luôn lấy đúng tài khoản đó. Không có (project Supabase mới) thì chọn tài khoản trong file.
+- File cũ thiếu cột thì lấy giá trị mặc định; thiếu bảng thì bảng đó thành trống.
+- Không gồm nhóm Thông báo và bản tin.
 
 ---
 
@@ -571,3 +582,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.13 | 24/12/2026 | §8.2 | Đổi được ngày bắt đầu Kỳ khởi động và Năm 1 ngay trên trang Kỳ khởi động. Không có migration. |
 | v0.14 | 24/12/2026 | §11.5 | Sửa lỗi: KR thêm sau khi chốt điền được ô Từ, Đến, Hạn còn trống; có số rồi thì khoá như cũ. Không có migration. |
 | v0.15 | 24/12/2026 | §14 | Màu sáng / tối theo cài đặt của điện thoại: mọi chữ đạt độ tương phản tối thiểu 4,5; ô lịch trên điện thoại cho tên việc nằm trọn một dòng. Không đổi luật. Không có migration. |
+| v0.16 | 25/12/2026 | §16, §16.1 | Khôi phục dữ liệu từ bản sao lưu: thay toàn bộ dữ liệu của tài khoản, có so sánh, xác nhận và tự tải bản hiện tại trước. Ngoại lệ duy nhất của luật khoá. Migration 020. |

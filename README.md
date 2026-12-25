@@ -40,6 +40,7 @@ Chạy lần lượt trong **SQL Editor**, mỗi file một lần:
 | 17 | `017_feed_state.sql` | Bản tin "Từ lần xem trước" |
 | 18 | `018_aff_metrics_more.sql` | Thêm số tự đếm cho KR (Ads-Hub, Workspace KQKD) |
 | 19 | `019_push_numbers.sql` | Thông báo theo số: KR đạt / đỏ, bản tin tối (khoá Worker gắn với 1 tài khoản) |
+| 20 | `020_restore_backup.sql` | Khôi phục dữ liệu từ bản sao lưu (hàm `restore_backup`) |
 
 Các file nằm trong `supabase/migrations/`. Thiếu file nào thì app hiện màn báo lỗi kèm danh sách.
 

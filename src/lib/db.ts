@@ -1,5 +1,6 @@
 import type { AffConfig } from './affiliate'
 import { readAll } from './readAll'
+import { BACKUP_TABLES, type Dump } from './restore'
 import { supabase } from './supabase'
 import type { Goal, Metric, Objective, Period, PeriodKind, ScheduleSeries, Settings, Vision } from './types'
 
@@ -19,6 +20,8 @@ function must<T>(r: { data: T | null; error: { message: string } | null }): T {
   return r.data as T
 }
 export function viDbError(msg: string) {
+  if (/function public\.restore_backup/.test(msg)) return 'Supabase chưa có hàm khôi phục: chạy 020_restore_backup.sql trong SQL Editor rồi thử lại.'
+  if (/^restore: /.test(msg)) return msg.replace(/^restore: /, 'Không khôi phục được: ')
   if (/goals_target_differs/.test(msg)) return 'Mục tiêu phải khác điểm xuất phát.'
   if (/goals_drop_needs_reason/.test(msg)) return 'Bỏ mục tiêu phải ghi lý do.'
   if (/change_lower_rule/.test(msg)) return 'Nhóm (a) "làm chưa đủ" không được hạ mục tiêu.'
@@ -156,11 +159,15 @@ export async function insertMany<T>(table: Table, rows: Record<string, unknown>[
 
 /* ---------- xuất toàn bộ ---------- */
 export async function exportAll() {
-  const tables = ['visions', 'goals', 'metrics', 'vision_items', 'periods', 'objectives', 'schedule_series', 'income_models', 'key_results', 'key_actions', 'kr_actuals', 'plan_changes', 'events', 'schedule_items', 'observations', 'next_actions', 'validations', 'settings', 'aff_months', 'aff_projects', 'aff_entries', 'aff_tallies', 'aff_config']
   const out: Record<string, unknown> = { exported_at: new Date().toISOString(), version: 5 }
-  for (const t of tables) {
+  for (const t of BACKUP_TABLES) {
     const pk = t === 'settings' || t === 'aff_config' ? 'user_id' : 'id'
     out[t] = await readAll(async (from, to) => must(await sb().from(t).select('*').order(pk).range(from, to)) as unknown[])
   }
   return out
+}
+
+/** Thay toàn bộ dữ liệu của tài khoản đang đăng nhập (SPEC §16.1). Lỗi thì database tự huỷ, dữ liệu cũ còn nguyên. */
+export async function restoreBackup(dump: Dump) {
+  must(await sb().rpc('restore_backup', { p: dump }))
 }

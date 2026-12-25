@@ -185,11 +185,20 @@ Vào **Thêm → Cài đặt**, sửa xong bấm **Lưu cài đặt**.
 | Nhắc giờ | Giờ từng loại nhắc, giờ bản tin tối, file lịch .ics, bật thông báo |
 | Màu % | Ngưỡng đỏ và xanh của Ngày, Tuần |
 | Tháng · Quý · Năm | Ngưỡng tình trạng, số KR, luật kích hoạt, luật điều chỉnh |
-| Tài khoản & sao lưu | Đổi mật khẩu, tải toàn bộ dữ liệu (JSON) |
+| Tài khoản & sao lưu | Đổi mật khẩu, tải toàn bộ dữ liệu (JSON), khôi phục từ file |
 
 Các giờ và ngưỡng trong hướng dẫn này là mặc định; anh đổi ở đây thì app theo số mới.
 
-**Sao lưu:** dữ liệu tự lưu một bản mỗi đêm, khoảng 23:45, vào kho riêng trên GitHub. Muốn có bản trong máy thì bấm **Tải toàn bộ dữ liệu (JSON)**. App chưa có nút khôi phục từ bản sao lưu.
+**Sao lưu:** dữ liệu tự lưu một bản mỗi đêm vào kho riêng trên GitHub. Lịch đặt lúc 23:43 nhưng GitHub thường chạy trễ vài tiếng, có khi tới sáng. Muốn có bản trong máy ngay thì bấm **Tải toàn bộ dữ liệu (JSON)**.
+
+**Khôi phục từ bản sao lưu:**
+
+1. Tải file cần dùng: vào kho `okrs-kaizen-backup` trên GitHub, mở thư mục `backups`, chọn ngày rồi bấm nút tải. File từng tải từ app cũng dùng được.
+2. Trong app bấm **Khôi phục từ file (JSON)** và chọn file.
+3. Xem ngày sao lưu và bảng so sánh số dòng đang có với số dòng trong file.
+4. Gõ `KHÔI PHỤC` rồi bấm **Thay toàn bộ dữ liệu**. App tự tải bản hiện tại về máy trước khi thay.
+
+Khôi phục thay hết dữ liệu, gồm cả kỳ đã khoá và cài đặt; những gì nhập sau thời điểm sao lưu sẽ mất. Không khôi phục lẻ từng ngày. Lỗi giữa chừng thì dữ liệu cũ còn nguyên. Lỡ khôi phục nhầm thì chọn file `okrs-kaizen-truoc-khoi-phuc-…` vừa tải về.
 
 ---
 
@@ -217,6 +226,7 @@ Các giờ và ngưỡng trong hướng dẫn này là mặc định; anh đổi
 | Bản tin "Từ lần xem trước" chưa bật | Chạy `017_feed_state.sql` |
 | Thêm KR báo chưa nhận loại số này | Chạy `018_aff_metrics_more.sql` |
 | Không thấy ô Bản tin tối trong Cài đặt | Chạy `019_push_numbers.sql` |
+| Khôi phục báo chưa có hàm khôi phục | Chạy `020_restore_backup.sql` |
 | "Không thể cài đặt ứng dụng này" | Tải lại trang 1–2 lần. Vẫn vậy: xoá dữ liệu trang trong Chrome rồi đăng nhập lại |
 | Biểu tượng app có logo Chrome ở góc | Đó là lối tắt. Xoá đi, tải lại trang, bấm 📲 Cài app |
 | Bật rồi mà không có thông báo thử | Đợi 5 phút. Vẫn không có thì xem dòng dưới |

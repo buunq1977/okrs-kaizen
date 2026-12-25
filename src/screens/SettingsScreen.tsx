@@ -1,21 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { Sec } from '../components/ui'
 import PushBox from '../components/PushBox'
+import RestoreBox from '../components/RestoreBox'
 import { useApp } from '../lib/ctx'
 import { errMsg, exportAll, saveSettings } from '../lib/db'
+import { download } from '../lib/download'
 import { addDays, DOW_LONG, today } from '../lib/dates'
 import { remindTime } from '../lib/okr'
 import { supabase } from '../lib/supabase'
 import type { Settings } from '../lib/types'
-
-function download(name: string, content: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
-}
 
 /** File lịch nhắc hằng ngày (§9, §17 D4). Giờ "trôi" theo múi giờ của máy. */
 function reminderIcs(time: string) {
@@ -231,6 +224,7 @@ export default function SettingsScreen() {
         >
           Tải toàn bộ dữ liệu (JSON)
         </button>
+        <RestoreBox />
       </Sec>
     </div>
   )
