@@ -14,6 +14,7 @@ import { fmtNum } from '../../lib/pace'
 import type { AffMetric, KA, KaizenData, KR, Objective } from '../../lib/types'
 import SrcLink from '../SrcLink'
 import { StatTile, TargetTile } from '../KzNum'
+import { sourceFor, useStaff } from '../../lib/srcRole'
 import { toNum } from '../ui'
 import { useAff } from './useAff'
 
@@ -47,7 +48,11 @@ function paceOf(data: AffData | null, cfg: AffConfig | null): number | null {
 const srcLabel = (d: AffData | null) => (d?.source === 'research' ? 'Research + Ads-Hub' : 'Sổ dự án')
 
 /* ---------- Ngày / Tuần: KR "Nhịp phễu Affiliate" + KA tự tick ---------- */
-export function AffDayWeek(props: { level: 'day' | 'week'; start: string; end: string; periodId: string; objectiveId: string; krs: Rows<KR>; kas: Rows<KA> & { rows: KA[] }; editable: boolean; maxKr: number }) {
+interface DayWeekProps { level: 'day' | 'week'; start: string; end: string; periodId: string; objectiveId: string; krs: Rows<KR>; kas: Rows<KA> & { rows: KA[] }; editable: boolean; maxKr: number }
+export function AffDayWeek(props: DayWeekProps) {
+  return useStaff() ? <StaffDayWeek {...props} /> : <OwnerDayWeek {...props} />
+}
+function OwnerDayWeek(props: DayWeekProps) {
   const { level, start, end, periodId, objectiveId, krs, kas, editable, maxKr } = props
   const { toast, go } = useApp()
   const aff = useAff()
@@ -104,6 +109,10 @@ export function AffDayWeek(props: { level: 'day' | 'week'; start: string; end: s
 }
 
 /* ---------- Thêm KR từ số khác của Ads-Hub / Workspace KQKD (SPEC §9.5) ---------- */
+const OWNER_GROUPS: [string, readonly AffMetric[]][] = [
+  ['Ads-Hub', AH_METRICS],
+  ['Workspace KQKD', FIN_METRICS],
+]
 const MORE_NOTE: Partial<Record<AffMetric, string>> = {
   ads_spend: 'Chỉ tiêu cần chi đủ. Chưa gồm phí, thuế.',
   orders: 'Đơn chờ + đã duyệt + đã trả, theo ngày đặt đơn.',
@@ -114,7 +123,7 @@ const MORE_NOTE: Partial<Record<AffMetric, string>> = {
   overhead: 'Trần chi: đạt khi hết kỳ không vượt số này.',
 }
 const metricVal = (m: AffMetric, v: number) => (METRIC_UNIT[m] === '$' ? usd(v) : `${m === 'roas' ? fmtRoas(v) : fmtNum(Math.round(v * 100) / 100)} ${METRIC_UNIT[m]}`)
-function MoreKr(p: { start: string; end: string; periodId: string; o: Objective; krs: Rows<KR>; have: Set<unknown>; full: boolean; maxOpen: number; locked: boolean; data: AffData | null }) {
+function MoreKr(p: { groups?: [string, readonly AffMetric[]][]; start: string; end: string; periodId: string; o: Objective; krs: Rows<KR>; have: Set<unknown>; full: boolean; maxOpen: number; locked: boolean; data: AffData | null }) {
   const { toast } = useApp()
   const [reason, setReason] = useState('')
   const [m, setM] = useState<AffMetric | ''>('')
@@ -137,7 +146,7 @@ function MoreKr(p: { start: string; end: string; periodId: string; o: Objective;
         target: v,
         unit: METRIC_UNIT[m],
         deadline: p.end,
-        source: `${metricSource(m)} (tự đếm)`,
+        source: `${sourceFor(metricSource(m))} (tự đếm)`,
         aff_metric: m,
         sort: p.krs.rows.length,
       })
@@ -163,9 +172,12 @@ function MoreKr(p: { start: string; end: string; periodId: string; o: Objective;
     <>
       <div className="addrow">
         <select value={m} onChange={(e) => setM(e.target.value as AffMetric | '')} aria-label="Số tự đếm khác">
-          <option value="">+ Số tự đếm khác…</option>
-          <optgroup label="Ads-Hub">{opts(AH_METRICS)}</optgroup>
-          <optgroup label="Workspace KQKD">{opts(FIN_METRICS)}</optgroup>
+          <option value="">{p.groups ? '+ Chọn số tự đếm…' : '+ Số tự đếm khác…'}</option>
+          {(p.groups ?? OWNER_GROUPS).map(([g, ms]) => (
+            <optgroup key={g} label={g}>
+              {opts(ms)}
+            </optgroup>
+          ))}
         </select>
         {m && (
           <>
@@ -179,7 +191,7 @@ function MoreKr(p: { start: string; end: string; periodId: string; o: Objective;
       </div>
       {m && (
         <p className="note">
-          {MORE_NOTE[m]} Kỳ này đến nay: <b>{now === null ? `– (chưa đọc được ${metricSource(m)})` : m === 'roas' && now === 0 ? 'chưa có' : metricVal(m, now)}</b>.{p.full && ` Đã đủ ${p.maxOpen} KR đang mở.`}
+          {MORE_NOTE[m]} Kỳ này đến nay: <b>{now === null ? `– (chưa đọc được ${sourceFor(metricSource(m))})` : m === 'roas' && now === 0 ? 'chưa có' : metricVal(m, now)}</b>.{p.full && ` Đã đủ ${p.maxOpen} KR đang mở.`}
         </p>
       )}
     </>
@@ -187,7 +199,11 @@ function MoreKr(p: { start: string; end: string; periodId: string; o: Objective;
 }
 
 /* ---------- Tháng / Quý / Năm / Khởi động: KR số tự đếm ---------- */
-export function AffLongKrs(props: { level: Level; start: string; end: string; periodId: string; o: Objective; krs: Rows<KR>; locked: boolean; openKrs: number; maxOpen: number; patchObj: (p: Partial<Objective>) => void }) {
+interface LongProps { level: Level; start: string; end: string; periodId: string; o: Objective; krs: Rows<KR>; locked: boolean; openKrs: number; maxOpen: number; patchObj: (p: Partial<Objective>) => void }
+export function AffLongKrs(props: LongProps) {
+  return useStaff() ? <StaffLongKrs {...props} /> : <OwnerLongKrs {...props} />
+}
+function OwnerLongKrs(props: LongProps) {
   const { level, start, end, periodId, o, krs, locked, openKrs, maxOpen, patchObj } = props
   const { toast } = useApp()
   const aff = useAff()
@@ -263,7 +279,11 @@ export function AffLongKrs(props: { level: Level; start: string; end: string; pe
 }
 
 /* ---------- Kaizen: cập nhật Sổ dự án ---------- */
-export function AffPulse({ level, start, end }: { level: 'day' | 'week' | 'month' | 'quarter' | 'year' | 'kickoff'; start: string; end: string }) {
+interface PulseProps { level: 'day' | 'week' | 'month' | 'quarter' | 'year' | 'kickoff'; start: string; end: string }
+export function AffPulse(props: PulseProps) {
+  return useStaff() ? <StaffPulse {...props} /> : <OwnerPulse {...props} />
+}
+function OwnerPulse({ level, start, end }: PulseProps) {
   const { go } = useApp()
   const aff = useAff()
   const data = useAffData(start + end)
@@ -348,7 +368,12 @@ export function AffWeekActual({ kr, start, end }: { kr: KR; start: string; end: 
 }
 
 /* ---------- Kaizen tháng/quý/năm: chẩn đoán phễu ---------- */
-export function AffDiagnosis({ level, start, end, k, save }: { level: Level; start: string; end: string; k: KaizenData; save: (p: Partial<KaizenData>) => void }) {
+interface DiagProps { level: Level; start: string; end: string; k: KaizenData; save: (p: Partial<KaizenData>) => void }
+/** Chẩn đoán dựa trên tiền của cả nhóm: nhân viên không có. */
+export function AffDiagnosis(props: DiagProps) {
+  return useStaff() ? null : <OwnerDiagnosis {...props} />
+}
+function OwnerDiagnosis({ level, start, end, k, save }: DiagProps) {
   const aff = useAff()
   const data = useAffData('diag' + start + end)
   if (!aff.cfg || !data) return null
@@ -546,6 +571,89 @@ function RoiByField({ data }: { data: AffData }) {
         })}
       </div>
       <p className="note">Xếp ROI cao xuống thấp; thanh sang phải là lãi, sang trái là lỗ. Nhóm lỗ rõ và đủ mẫu thì siết bộ lọc ở Research.</p>
+    </div>
+  )
+}
+
+/* ---------- Nhân viên: chỉ đếm việc mình phụ trách, chỉ tiêu tự nhập, không có số tiền (SPEC §9.6) ---------- */
+const STAFF_DAY = ['search', 'dang_ky', 'test'] as const
+const STAFF_ALL = ['search', 'chon', 'dang_ky', 'duyet', 'test'] as const
+function StaffDayWeek({ level, start, end, periodId, objectiveId, krs, kas, editable, maxKr }: DayWeekProps) {
+  const { toast, go } = useApp()
+  const affKas = kas.rows.filter((k) => k.aff_metric)
+  const data = useAffData(start + affKas.map((k) => k.id + (k.done ? 1 : 0)).join(','))
+  const [t, setT] = useState<Partial<Record<AffMetric, string>>>({})
+  const [busy, setBusy] = useState(false)
+  const items = STAFF_DAY.map((m) => [m, Math.round(toNum(t[m] ?? '') ?? 0)] as const).filter(([, v]) => v > 0)
+  async function create() {
+    if (krs.rows.length >= maxKr) return toast(`Đã đủ ${maxKr} KR. Xoá bớt 1 KR hoặc gộp trước khi thêm.`)
+    setBusy(true)
+    try {
+      const kr = await krs.add({ period_id: periodId, objective_id: objectiveId, title: level === 'day' ? `Nhịp phễu Affiliate ngày ${fmtDM(start)}` : 'Nhịp phễu Affiliate tuần này', sort: krs.rows.length })
+      if (!kr) return
+      let i = 0
+      for (const [m, v] of items) await kas.add({ kr_id: kr.id, title: `${METRIC_NAME[m]} ${v} ${METRIC_UNIT[m]}`, sort: i++, aff_metric: m, aff_target: v })
+      kas.reload()
+      setT({})
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="aff-q">
+      <div className="aff-q-h">
+        <b>Affiliate của tôi {level === 'week' ? 'tuần này' : start === today() ? 'hôm nay' : `ngày ${fmtDM(start)}`}</b>
+        {STAFF_DAY.map((m) => (
+          <span key={m}>
+            {METRIC_NAME[m]} <b>{(data && metricCount(m, data, start, end)) ?? '–'}</b>
+          </span>
+        ))}
+        <button className="linkbtn" onClick={() => go('projects')}>
+          Mở Sổ dự án
+        </button>
+      </div>
+      {affKas.length > 0 ? (
+        <p className="note">KA Affiliate tự tick khi số của bạn đạt chỉ tiêu.</p>
+      ) : editable ? (
+        <div className="addrow">
+          {STAFF_DAY.map((m) => (
+            <input key={m} className="num" inputMode="numeric" value={t[m] ?? ''} onChange={(e) => setT({ ...t, [m]: e.target.value })} placeholder={METRIC_NAME[m]} aria-label={`Chỉ tiêu ${METRIC_NAME[m]}`} />
+          ))}
+          <button className="btn" disabled={busy || !items.length} onClick={create}>
+            Thêm KR tự đếm
+          </button>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+function StaffLongKrs({ start, end, periodId, o, krs, locked, openKrs, maxOpen }: LongProps) {
+  const data = useAffData('long' + start + end)
+  const have = new Set(krs.rows.filter((k) => k.objective_id === o.id && k.aff_metric).map((k) => k.aff_metric))
+  return (
+    <div className="aff-q">
+      <p className="note">KR tự đếm phần bạn phụ trách ở Workspace: chọn số, nhập đích.</p>
+      <MoreKr groups={[['Số của tôi', STAFF_ALL]]} locked={locked} start={start} end={end} periodId={periodId} o={o} krs={krs} have={have} full={openKrs >= maxOpen} maxOpen={maxOpen} data={data} />
+    </div>
+  )
+}
+function StaffPulse({ start, end }: PulseProps) {
+  const { go } = useApp()
+  const data = useAffData(start + end)
+  if (!data) return null
+  return (
+    <div className="aff-q">
+      <div className="aff-q-h">
+        <b>Affiliate · số của tôi</b>
+        <button className="linkbtn" onClick={() => go('projects')}>
+          Mở Sổ dự án
+        </button>
+      </div>
+      <div className="stiles">
+        {STAFF_ALL.map((m) => (
+          <TargetTile key={m} label={METRIC_NAME[m]} n={metricCount(m, data, start, end)} target={null} ended={end < today()} />
+        ))}
+      </div>
     </div>
   )
 }

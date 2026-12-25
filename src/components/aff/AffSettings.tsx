@@ -8,6 +8,7 @@ import type { AffData } from '../../lib/affLink'
 import { measure } from '../../lib/affProjects'
 import { addMonths, today } from '../../lib/dates'
 import { fmtNum } from '../../lib/pace'
+import { useStaff } from '../../lib/srcRole'
 import { Sec } from '../ui'
 import { useAff } from './useAff'
 
@@ -257,6 +258,7 @@ const usd2 = (n: number) => '$' + n.toLocaleString('vi-VN', { minimumFractionDig
 
 /** Đăng nhập Research / Ads-Hub, xem ngưỡng dùng chung và số tháng này đọc được. OKR không ghi gì sang hai app. */
 export function AffSources() {
+  const staff = useStaff()
   const t0 = today()
   const from = t0.slice(0, 8) + '01'
   const [email, setEmail] = useState<Record<SrcKey, string | null>>({ ws: null, ah: null })
@@ -333,14 +335,20 @@ export function AffSources() {
   const cols: (Model3 | undefined)[] = [...MODEL3, undefined]
 
   return (
-    <Sec title="Kết nối nguồn số: Research + Ads-Hub" hint="Chỉ đọc">
-      <p className="note">
-        Research cho số đầu vào (dự án, đăng ký, duyệt link, lên camp test) và ngưỡng dùng chung (tỷ giá, maxtest, ROA, Click/Sale). Ads-Hub cho kết quả (chi phí, click, hoa hồng theo trạng thái). OKR chỉ đọc, không ghi sang hai app. Mỗi app đăng nhập một lần, trình duyệt nhớ phiên.
-      </p>
+    <Sec title={staff ? 'Kết nối nguồn số: Research' : 'Kết nối nguồn số: Research + Ads-Hub'} hint="Chỉ đọc">
+      {staff ? (
+        <p className="note">
+          Đăng nhập Research bằng email Workspace của bạn. KR tự đếm chỉ tính đăng ký, link được duyệt và lần test bạn phụ trách. Thiếu số thì nhờ chủ Workspace đổi ô Người phụ trách.
+        </p>
+      ) : (
+        <p className="note">
+          Research cho số đầu vào (dự án, đăng ký, duyệt link, lên camp test) và ngưỡng dùng chung (tỷ giá, maxtest, ROA, Click/Sale). Ads-Hub cho kết quả (chi phí, click, hoa hồng theo trạng thái). OKR chỉ đọc, không ghi sang hai app. Mỗi app đăng nhập một lần, trình duyệt nhớ phiên. Nhân viên chỉ cần đăng nhập Research.
+        </p>
+      )}
       <div className="tbl">
         <table className="ktable">
           <tbody>
-            {(['ws', 'ah'] as SrcKey[]).map((k) => (
+            {(staff ? ['ws' as SrcKey] : (['ws', 'ah'] as SrcKey[])).map((k) => (
               <tr key={k}>
                 <td>
                   <b>{SRC[k].name}</b>
@@ -388,64 +396,69 @@ export function AffSources() {
         </div>
       )}
 
-      <b>Ngưỡng dùng chung đang có hiệu lực</b>
-      <div className="tbl">
-        <table className="ktable">
-          <tbody>
-            <tr>
-              <td>Tỷ giá USD/VND</td>
-              <td className="n">{th.usd_vnd != null ? fmtNum(th.usd_vnd) : '—'}</td>
-              <td>Research · Cài đặt tính toán</td>
-            </tr>
-            <tr>
-              <td>maxtest ($ test tối đa 1 dự án)</td>
-              <td className="n">{th.max_test_usd != null ? usd2(th.max_test_usd) : '—'}</td>
-              <td>Research · Cài đặt tính toán</td>
-            </tr>
-            <tr>
-              <td>ROA Hòa / Lãi / Lãi tốt</td>
-              <td className="n">{th.roa ? th.roa.map(fmtNum).join(' / ') : '—'}</td>
-              <td>Research · Cài đặt tính toán</td>
-            </tr>
-            <tr>
-              <td>Winner khi ≥ N đơn</td>
-              <td className="n">{th.winner_orders ?? '—'}</td>
-              <td>Ads-Hub · Cài đặt</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      {th.click_rules.length > 0 && (
-        <div className="tbl">
-          <table className="ktable">
-            <thead>
-              <tr>
-                <th>Loại dự án</th>
-                <th style={R}>Bậc CPC (đ)</th>
-                <th style={R}>Click / Sale: CPC thấp · giữa · cao</th>
-              </tr>
-            </thead>
-            <tbody>
-              {th.click_rules.map((r) => (
-                <tr key={r.code}>
-                  <td>{r.name}</td>
-                  <td className="n">
-                    {fmtNum(r.tier_low_vnd)} / {fmtNum(r.tier_high_vnd)}
-                  </td>
-                  <td className="n">
-                    {r.clicks_low} · {r.clicks_mid} · {r.clicks_high}
-                  </td>
+      {!staff && (
+        <>
+          <b>Ngưỡng dùng chung đang có hiệu lực</b>
+          <div className="tbl">
+            <table className="ktable">
+              <tbody>
+                <tr>
+                  <td>Tỷ giá USD/VND</td>
+                  <td className="n">{th.usd_vnd != null ? fmtNum(th.usd_vnd) : '—'}</td>
+                  <td>Research · Cài đặt tính toán</td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                <tr>
+                  <td>maxtest ($ test tối đa 1 dự án)</td>
+                  <td className="n">{th.max_test_usd != null ? usd2(th.max_test_usd) : '—'}</td>
+                  <td>Research · Cài đặt tính toán</td>
+                </tr>
+                <tr>
+                  <td>ROA Hòa / Lãi / Lãi tốt</td>
+                  <td className="n">{th.roa ? th.roa.map(fmtNum).join(' / ') : '—'}</td>
+                  <td>Research · Cài đặt tính toán</td>
+                </tr>
+                <tr>
+                  <td>Winner khi ≥ N đơn</td>
+                  <td className="n">{th.winner_orders ?? '—'}</td>
+                  <td>Ads-Hub · Cài đặt</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {th.click_rules.length > 0 && (
+            <div className="tbl">
+              <table className="ktable">
+                <thead>
+                  <tr>
+                    <th>Loại dự án</th>
+                    <th style={R}>Bậc CPC (đ)</th>
+                    <th style={R}>Click / Sale: CPC thấp · giữa · cao</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {th.click_rules.map((r) => (
+                    <tr key={r.code}>
+                      <td>{r.name}</td>
+                      <td className="n">
+                        {fmtNum(r.tier_low_vnd)} / {fmtNum(r.tier_high_vnd)}
+                      </td>
+                      <td className="n">
+                        {r.clicks_low} · {r.clicks_mid} · {r.clicks_high}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+        </>
       )}
 
       {(ws?.data || ah?.data) && (
         <>
           <b>
-            Đọc thử tháng {from.slice(5, 7)}/{from.slice(0, 4)} (từ ngày 1 đến hôm nay)
+            {staff ? 'Số của tôi' : 'Số cả nhóm'} tháng {from.slice(5, 7)}/{from.slice(0, 4)} (từ ngày 1 đến hôm nay)
           </b>
           <div className="tbl">
             <table className="ktable">
@@ -475,7 +488,8 @@ export function AffSources() {
                       })}
                     </tr>
                   ))}
-                {ah?.data &&
+                {!staff &&
+                  ah?.data &&
                   MONEY_ROWS.map(([label, f]) => (
                     <tr key={label}>
                       <td>{label}</td>
@@ -494,7 +508,7 @@ export function AffSources() {
               Research chưa có ngày đăng ký / duyệt link / từ chối: chạy <code>{SRC.ws.sql}</code> trong Supabase của Research.
             </p>
           )}
-          {ah?.data && <AhWarn t={ahTotals(ah.data, ws?.data ?? null, from, t0)} hasWs={!!ws?.data} />}
+          {!staff && ah?.data && <AhWarn t={ahTotals(ah.data, ws?.data ?? null, from, t0)} hasWs={!!ws?.data} />}
         </>
       )}
       <div className="savebar">

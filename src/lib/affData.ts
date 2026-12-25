@@ -3,10 +3,11 @@ import { buildAffData } from './affBuild'
 import type { AffConfig } from './affiliate'
 import type { AffData } from './affLink'
 import type { AffEntry, AffProject, Tally } from './affProjects'
-import { sharedThresholds, type AhData, type SharedThresholds, type WsData, type WsProject, type WsReg, type WsRun, type WsSettings, type WsType } from './affSource'
+import { personWs, sharedThresholds, type AhData, type SharedThresholds, type WsData, type WsProject, type WsReg, type WsRun, type WsSettings, type WsType } from './affSource'
 import { listAll } from './db'
 import type { FinData } from './finSource'
 import { addDays, today as todayIso } from './dates'
+import { setSrcRole, srcRole } from './srcRole'
 import { ahClient, supabase, wsClient } from './supabase'
 
 /** Tải dữ liệu cho OKR / Kaizen (KR tự đếm, nhịp, đo lường, chẩn đoán).
@@ -52,6 +53,13 @@ async function loadAffDataNow(): Promise<AffData> {
   const [wsR, ahR, finR] = await Promise.all([loadWs(), loadAh(addDays(t0, -399), t0).catch((e) => ({ data: null, error: 'Ads-Hub: ' + msgOf(e), needSql: false })), loadFin()])
   if (wsR.data) lastWs = wsR.data
   else warn.push(dot(wsR.error ?? 'Chưa đọc được Research.') + (lastWs ? ' Đang dùng số đọc lần trước.' : ''))
+  if (srcRole() === 'staff') {
+    // Nhân viên: chỉ có Research, không đọc tiền. KQKD bị RLS chặn nên trả rỗng: bỏ hẳn, không được hiện thành 0.
+    lastAh = lastFin = null
+    missing.ws = !lastWs
+    missing.ah = true
+    return buildAffData({ ...own, ws: lastWs, ah: null, fin: null, today: t0 })
+  }
   if (ahR.data) lastAh = ahR.data
   else warn.push(dot(ahR.error ?? 'Ads-Hub chưa có hàm okr_daily (chạy ads-hub/supabase/12_okr_read.sql).') + (lastAh ? ' Đang dùng số đọc lần trước.' : ''))
   // RLS trả rỗng khi không có quyền: chỉ tin số KQKD khi Research đọc được (đã kiểm người dùng)
@@ -87,11 +95,15 @@ export async function srcSignIn(k: SrcKey, email: string, password: string) {
   if (error) throw new Error(/invalid/i.test(error.message) ? `Sai email hoặc mật khẩu ${SRC[k].name}.` : error.message)
 }
 export async function srcSignOut(k: SrcKey) {
-  if (k === 'ws') lastWs = lastFin = null
-  else lastAh = null
+  if (k === 'ws') {
+    lastWs = lastFin = null
+    setSrcRole(null)
+  } else lastAh = null
   dropAffCache()
-  await SRC[k].client?.auth.signOut()
+  await SRC[k].client?.auth.signOut({ scope: 'local' }) // chỉ ngắt ở trình duyệt này, không đăng xuất Workspace / Ads-Hub ở máy khác
 }
+/** Đăng xuất OKR thì ngắt luôn Research, Ads-Hub: người đăng nhập sau trên cùng máy không thấy số của người trước. */
+export const srcSignOutAll = () => Promise.allSettled([srcSignOut('ws'), srcSignOut('ah')])
 
 async function pageAll<T>(c: SupabaseClient, table: string, cols: string, order = 'id'): Promise<T[]> {
   const out: T[] = []
@@ -107,16 +119,30 @@ const dot = (s: string) => s.replace(/[.\s]*$/, '.')
 const msgOf = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : String(e))
 const codeOf = (e: unknown) => (e && typeof e === 'object' && 'code' in e ? String((e as { code: unknown }).code) : '')
 
+/** Email + vai trò ở Workspace; null = không có quyền. Workspace chưa chạy SQL 18 thì ai cũng là chủ, đếm cả nhóm như trước. */
+async function whoAmI(c: SupabaseClient): Promise<{ email: string; role: 'owner' | 'staff'; sql18: boolean } | null> {
+  const me = await c.rpc('ws_me')
+  if (!me.error) {
+    const d = me.data as { email: string; role: string } | null
+    return d ? { email: d.email, role: d.role === 'owner' ? 'owner' : 'staff', sql18: true } : null
+  }
+  if (codeOf(me.error) !== 'PGRST202') throw me.error
+  const old = await c.rpc('is_ws_user')
+  if (old.error) throw old.error
+  return old.data === true ? { email: '', role: 'owner', sql18: false } : null
+}
+
 /** Đọc Research: Cài đặt tính toán, loại dự án, dự án, đăng ký, lần test. Chỉ lấy cột cần (không lấy email, PayPal…). */
 export async function loadWs(): Promise<SrcResult<WsData>> {
   const c = wsClient
   if (!c) return { data: null, error: 'Chưa cấu hình kết nối Research (thiếu VITE_WS_URL / VITE_WS_KEY).', needSql: false }
   if (!(await srcEmail('ws'))) return { data: null, error: 'Chưa đăng nhập Research.', needSql: false }
   try {
-    const member = await c.rpc('is_ws_user')
-    if (member.error) throw member.error
-    if (member.data !== true) return { data: null, error: 'Email này chưa có trong danh sách người dùng Research (ws_users).', needSql: false }
-    const regBase = 'id, project_id, ref_key, reg_status, test_status, test_result, created_at'
+    const who = await whoAmI(c)
+    if (!who) return { data: null, error: 'Email này chưa có trong danh sách người dùng Research (ws_users).', needSql: false }
+    setSrcRole(who.role)
+    const asg = who.sql18 ? ', assignee' : ''
+    const regBase = 'id, project_id, ref_key, reg_status, test_status, test_result, created_at' + asg
     let hasDates = true
     let regs: WsReg[]
     try {
@@ -129,11 +155,12 @@ export async function loadWs(): Promise<SrcResult<WsData>> {
     const [settings, types, projects, runs] = await Promise.all([
       c.from('settings').select('max_test_usd, usd_vnd, roa_hoa, roa_lai, roa_lai_tot, updated_at').eq('id', 1).maybeSingle(),
       pageAll<WsType>(c, 'project_types', 'code, name, tier_low_vnd, tier_high_vnd, clicks_low, clicks_mid, clicks_high, active', 'sort'),
-      pageAll<WsProject>(c, 'projects', 'id, name, type_code, trial_days, created_at, fixed_commission, commission_pct, pricing, commission_type, top_countries, cookie_days'),
+      pageAll<WsProject>(c, 'projects', 'id, name, type_code, trial_days, created_at, fixed_commission, commission_pct, pricing, commission_type, top_countries, cookie_days' + asg),
       pageAll<WsRun>(c, 'test_runs', 'id, registration_id, started_on, cost_usd, clicks'),
     ])
     if (settings.error) throw settings.error
-    return { data: { settings: (settings.data as WsSettings | null) ?? null, types, projects, regs, runs, hasDates }, error: null, needSql: !hasDates }
+    const all: WsData = { settings: (settings.data as WsSettings | null) ?? null, types, projects, regs, runs, hasDates }
+    return { data: who.role === 'staff' ? personWs(all, who.email) : all, error: null, needSql: !hasDates }
   } catch (e) {
     return { data: null, error: 'Research: ' + msgOf(e), needSql: false }
   }

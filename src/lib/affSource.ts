@@ -45,6 +45,8 @@ export interface WsProject {
   commission_type?: string | null
   top_countries?: string[] | null
   cookie_days?: number | null
+  assignee?: string | null // người phụ trách (SQL 18 của Workspace)
+  own?: boolean // false = dự án người khác, chỉ giữ để biết tên và mô hình, không đếm (xem personWs)
 }
 export type RegStatus = 'Chưa đăng ký' | 'Pending approval' | 'Active' | 'Rejected'
 export interface WsReg {
@@ -58,6 +60,7 @@ export interface WsReg {
   registered_on?: string | null
   approved_on?: string | null
   rejected_on?: string | null
+  assignee?: string | null
 }
 export interface WsRun {
   id: number
@@ -74,6 +77,21 @@ export interface WsData {
   runs: WsRun[]
   /** Research đã chạy 09_reg_dates.sql (có ngày đăng ký / duyệt / từ chối). */
   hasDates: boolean
+}
+/** Research của riêng 1 người: đăng ký họ phụ trách + lần test của các đăng ký đó + dự án họ phụ trách.
+ *  Dự án của người khác mà họ có đăng ký thì giữ lại để biết tên, loại dự án nhưng đánh dấu own = false (không tính là họ chọn). */
+export function personWs(ws: WsData, email: string): WsData {
+  const me = email.trim().toLowerCase()
+  const mine = (x: { assignee?: string | null }) => !!me && (x.assignee ?? '').toLowerCase() === me
+  const regs = ws.regs.filter(mine)
+  const regIds = new Set(regs.map((r) => r.id))
+  const pids = new Set(regs.map((r) => r.project_id))
+  return {
+    ...ws,
+    regs,
+    runs: ws.runs.filter((r) => regIds.has(r.registration_id)),
+    projects: ws.projects.filter((p) => mine(p) || pids.has(p.id)).map((p) => ({ ...p, own: mine(p) })),
+  }
 }
 
 /* ---------- Ads-Hub ---------- */
@@ -152,7 +170,7 @@ export function wsCounts(ws: WsData, from: string, to: string, model?: Model3): 
   const first = firstTestDay(ws.runs)
   const n = (f: (r: WsReg) => string | null | undefined) => (ws.hasDates ? regs.filter((r) => inRange(f(r), from, to)).length : null)
   return {
-    chon: ws.projects.filter((p) => (!model || modelOfType(p.type_code) === model) && inRange(vnDate(p.created_at), from, to)).length,
+    chon: ws.projects.filter((p) => p.own !== false && (!model || modelOfType(p.type_code) === model) && inRange(vnDate(p.created_at), from, to)).length,
     dang_ky: n((r) => r.registered_on),
     duyet: n((r) => r.approved_on),
     tu_choi: n((r) => r.rejected_on),
@@ -582,7 +600,7 @@ export function researchProjects(ws: WsData, ah: AhData | null, ledger: LedgerRo
     const row = lr.get(r.id)
     const t = first.get(r.id)
     const dates: VProject['dates'] = {}
-    if (firstReg.get(r.project_id) === r.id && p) dates.dat_loc = vnDate(p.created_at)
+    if (firstReg.get(r.project_id) === r.id && p && p.own !== false) dates.dat_loc = vnDate(p.created_at)
     if (r.registered_on) dates.dang_ky = r.registered_on
     if (r.approved_on) dates.duoc_duyet = r.approved_on
     if (t) dates.test = t

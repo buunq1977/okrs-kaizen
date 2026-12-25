@@ -8,6 +8,7 @@ import { fmtNum } from '../../lib/pace'
 import { repeatLabel } from '../../lib/schedule'
 import { KR_HINT } from '../../lib/hints'
 import type { KR, Leading, ScheduleSeries } from '../../lib/types'
+import { sourceFor } from '../../lib/srcRole'
 import SrcLink from '../SrcLink'
 import { Txt, toNum } from '../ui'
 import { Trend } from './Trend'
@@ -135,7 +136,7 @@ export function NumericKr(props: {
 
       {kr.aff_metric ? (
         <p className="note">
-          Tự đếm từ {metricSource(kr.aff_metric)} ({entries.length} lần ghi).{' '}
+          Tự đếm từ {sourceFor(metricSource(kr.aff_metric))} ({entries.length} lần ghi).{' '}
           <button className="linkbtn" onClick={() => setShowLog(!showLog)}>
             Xem
           </button>{' '}

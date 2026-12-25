@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ahTotals, approvalStat, buildLedger, commissionPerOrder, flagSum, researchProjects, roiByField, campModels, firstTestDay, modelOfType, monthlyMoney, sharedThresholds, stopCheck, vnDate, winCheck, wsCounts, type AhData, type WsData } from './affSource'
+import { ahTotals, approvalStat, buildLedger, commissionPerOrder, flagSum, researchProjects, roiByField, campModels, firstTestDay, modelOfType, monthlyMoney, personWs, sharedThresholds, stopCheck, vnDate, winCheck, wsCounts, type AhData, type WsData } from './affSource'
 
 const ws: WsData = {
   settings: {
@@ -406,5 +406,42 @@ describe('GĐ6: ROI theo trường lọc của Research', () => {
     const r = roiByField(rows, { projects })
     expect(r.enough).toBe(true)
     expect(r.groups[0].buckets[0]).toMatchObject({ bucket: '< $10', n: 10, roi: 20, few: false })
+  })
+})
+
+describe('đếm theo người phụ trách (SPEC §9.6)', () => {
+  const nv = 'nv@x.vn'
+  // Đèn (1) của chủ, Writely (2) của nhân viên, CRM (3) chưa gán; đăng ký 11 của nhân viên nằm trong dự án của chủ
+  const team: WsData = {
+    ...ws,
+    projects: ws.projects.map((p) => ({ ...p, assignee: p.id === 1 ? 'chu@x.vn' : p.id === 2 ? nv : null })),
+    regs: ws.regs.map((r) => ({ ...r, assignee: r.id === 11 || r.id === 12 ? nv : r.id === 13 ? 'chu@x.vn' : null })),
+  }
+  const all = wsCounts(team, '2026-10-01', '2026-12-31')
+  it('nhân viên chỉ thấy đăng ký, lần test của mình; email không phân biệt hoa thường', () => {
+    const me = personWs(team, ' NV@x.vn ')
+    expect(me.regs.map((r) => r.id)).toEqual([11, 12])
+    expect(me.runs.every((r) => [11, 12].includes(r.registration_id))).toBe(true)
+    const c = wsCounts(me, '2026-10-01', '2026-12-31')
+    expect(c.dang_ky).toBe(2)
+    expect(c.dang_ky!).toBeLessThan(all.dang_ky!)
+  })
+  it('có đăng ký trong dự án người khác: vẫn biết mô hình, không tính là mình chọn', () => {
+    const me = personWs(team, nv)
+    expect(me.projects.map((p) => [p.id, p.own])).toEqual([[1, false], [2, true]])
+    expect(wsCounts(me, '2026-10-01', '2026-12-31', 'phys').dang_ky).toBe(1)
+    expect(wsCounts(me, '2026-10-01', '2026-12-31').chon).toBe(1)
+    const v = researchProjects(me, null, buildLedger(me, null)).projects
+    expect(v.find((p) => p.id === 'ws-11')!.dates.dat_loc).toBeUndefined()
+    expect(v.find((p) => p.id === 'ws-12')!.dates.dat_loc).toBeTruthy()
+  })
+  it('cộng số của từng người + chưa gán = số cả nhóm, không trùng, không sót', () => {
+    const parts = [personWs(team, nv), personWs(team, 'chu@x.vn'), { ...team, regs: team.regs.filter((r) => !r.assignee), runs: team.runs.filter((x) => !team.regs.find((r) => r.id === x.registration_id)?.assignee) }]
+    const sum = (k: 'dang_ky' | 'duyet' | 'test') => parts.reduce((a, p) => a + (wsCounts(p, '2026-10-01', '2026-12-31')[k] ?? 0), 0)
+    for (const k of ['dang_ky', 'duyet', 'test'] as const) expect(sum(k)).toBe(all[k])
+  })
+  it('email trống hoặc người chưa có gì: không vơ đăng ký chưa gán', () => {
+    expect(personWs(team, '').regs).toEqual([])
+    expect(personWs(team, 'moi@x.vn').projects).toEqual([])
   })
 })

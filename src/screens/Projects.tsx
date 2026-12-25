@@ -1,15 +1,18 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import AffLedger from '../components/aff/AffLedger'
+import SearchTally from '../components/aff/SearchTally'
+import StaffProjects from '../components/aff/StaffProjects'
 import { useAff, useLedger } from '../components/aff/useAff'
 import { Sec, Txt, toNum } from '../components/ui'
 import { analyze, ceilCount, coeffsOf, gateOf, monthOf, paceTargets, targetsFor, v2Of, winsLabel } from '../lib/affiliate'
-import { advance, bumpReject, countBetween, flags, kindOf, measure, metrics, MODEL_NAME, nextStage, OP_COLOR, OP_NAME, rejectSum, searchSum, STAGE_NAME, STAGES, totals, type AffEntry, type AffProject, type Model, type OpStatus, type Stage, type Tally } from '../lib/affProjects'
-import { MODEL3, MODEL3_NAME, monthlyMoney, wsCounts, type Model3 } from '../lib/affSource'
+import { advance, countBetween, flags, kindOf, measure, metrics, MODEL_NAME, nextStage, OP_COLOR, OP_NAME, searchSum, STAGE_NAME, STAGES, totals, type AffEntry, type AffProject, type Model, type OpStatus, type Stage, type Tally } from '../lib/affProjects'
+import { monthlyMoney, wsCounts } from '../lib/affSource'
 import { dropAffCache } from '../lib/affData'
 import { useRows } from '../lib/ctx'
 import { listAll } from '../lib/db'
 import { addDays, fmtDM, monthEnd, mondayOf, today } from '../lib/dates'
 import { fmtNum } from '../lib/pace'
+import { useStaff } from '../lib/srcRole'
 
 const usd = (n: number | null) => (n === null || !Number.isFinite(n) ? '–' : (n < 0 ? '−$' : '$') + fmtNum(Math.round(Math.abs(n) * 100) / 100))
 const pct = (n: number | null) => (n === null ? '–' : Math.round(n) + '%')
@@ -17,6 +20,9 @@ const pct = (n: number | null) => (n === null ? '–' : Math.round(n) + '%')
 /** Sổ dự án: mục tiêu tuần/tháng (KR Affiliate), bộ đếm search, việc cần xử lý từ Research + Ads-Hub.
  *  Dự án, đăng ký, lần test nhập ở Research; chi phí, click, đơn xem ở Ads-Hub. OKR không nhập lại. */
 export default function Projects() {
+  return useStaff() ? <StaffProjects /> : <OwnerProjects />
+}
+function OwnerProjects() {
   const aff = useAff()
   const ps = useRows<AffProject>('aff_projects', 'all', () => listAll<AffProject>('aff_projects'))
   const es = useRows<AffEntry>('aff_entries', 'all', () => listAll<AffEntry>('aff_entries', 'date'))
@@ -24,8 +30,6 @@ export default function Projects() {
   const ts = useRows<Tally>('aff_tallies', 'all', () => listAll<Tally>('aff_tallies', 'date'))
   const t0 = today()
   const [open, setOpen] = useState<string | null>(null)
-  const [tm3, setTm3] = useState<Model3>('phys')
-  const [lastRej, setLastRej] = useState<string | null>(null)
   const led = useLedger(ps)
 
   const byP = useMemo(() => {
@@ -77,22 +81,6 @@ export default function Projects() {
       </span>
     )
 
-  const todayTally = ts.rows.find((x) => x.date === t0 && x.model === (tm3 as Tally['model']))
-  // "Loại vì…": chạm 1 lần +1 cho nhãn; nhớ nhãn vừa chạm để hoàn tác
-  const labels = v2Of(cfg).reject_labels
-  const rejToday = todayTally?.reject_reasons ?? {}
-  const rejMonth = Object.entries(rejectSum(ts.rows, mo.from, mo.to)).sort((x, y) => y[1] - x[1])
-  async function bumpRej(label: string, d: number) {
-    const next = bumpReject(todayTally?.reject_reasons, label, d)
-    if (todayTally) ts.patch(todayTally.id, { reject_reasons: next })
-    else if (d > 0) await ts.add({ date: t0, kind: 'search', model: tm3, count: 0, reject_reasons: next })
-    setLastRej(d > 0 ? label : null)
-  }
-  async function setSearch(n: number) {
-    const v = Math.max(0, Math.round(n))
-    if (todayTally) ts.patch(todayTally.id, { count: v })
-    else if (v > 0) await ts.add({ date: t0, kind: 'search', model: tm3, count: v })
-  }
   const apprAll = { phys: measure(manual, es.rows, ts.rows, 'phys', '2000-01-01', t0).approval, saas: measure(manual, es.rows, ts.rows, 'saas', '2000-01-01', t0).approval }
   function move(p: AffProject, to: Stage) {
     ps.patch(p.id, advance(p, to, t0) as Partial<AffProject>)
@@ -163,42 +151,7 @@ export default function Projects() {
             </tbody>
           </table>
         </div>
-        <div className="tally">
-          <span className="tally-l">Search hôm nay</span>
-          {MODEL3.map((m) => (
-            <button key={m} className="chip" aria-pressed={tm3 === m} onClick={() => setTm3(m)}>
-              {MODEL3_NAME[m]}
-            </button>
-          ))}
-          <button className="btn" aria-label="Bớt 1" disabled={!todayTally?.count} onClick={() => setSearch((todayTally?.count ?? 0) - 1)}>
-            −1
-          </button>
-          <input type="number" min={0} aria-label="Số dự án đã search hôm nay" value={todayTally?.count ?? 0} onChange={(e) => setSearch(Number(e.target.value))} />
-          {[1, 5, 10].map((n) => (
-            <button key={n} className="btn" onClick={() => setSearch((todayTally?.count ?? 0) + n)}>
-              +{n}
-            </button>
-          ))}
-        </div>
-        <div className="tally rej">
-          <span className="tally-l">Loại vì…</span>
-          {labels.map((l) => (
-            <button key={l} className="chip" onClick={() => bumpRej(l, 1)} title={`Chạm để +1: ${l}`}>
-              {l}
-              {rejToday[l] ? <b> · {rejToday[l]}</b> : null}
-            </button>
-          ))}
-          {lastRej && (
-            <button className="btn mini ghost" onClick={() => bumpRej(lastRej, -1)}>
-              ↶ Hoàn tác
-            </button>
-          )}
-        </div>
-        {rejMonth.length > 0 && (
-          <p className="note">
-            Tháng này loại nhiều nhất: {rejMonth.slice(0, 3).map(([k, v]) => `${k} (${v})`).join(' · ')}. Lý do lặp lại nhiều thì siết bộ lọc ở bước research để đỡ tốn công.
-          </p>
-        )}
+        <SearchTally ts={ts} labels={v2Of(cfg).reject_labels} />
         <p className="note">
           {wsD
             ? `Đăng ký, lên camp đếm từ Research${wsD.hasDates ? '' : ' (Research chưa có ngày đăng ký: chạy 09_reg_dates.sql)'}; search đếm ở đây (chỉ số, không cần tên).`

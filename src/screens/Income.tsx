@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import AffiliatePlan from '../components/aff/AffiliatePlan'
 import AffSettings, { AffSources } from '../components/aff/AffSettings'
+import { useStaff } from '../lib/srcRole'
 import { INCOME_TAB_EVENT, takeIncomeTab, type IncomeTab } from '../lib/incomeTab'
 
 /** Mô hình thu nhập: kế hoạch Affiliate Global, cấu hình mô hình (hệ số, phí, cổng…) và kết nối nguồn số (Research + Ads-Hub).
@@ -13,6 +14,13 @@ export default function Income() {
     window.addEventListener(INCOME_TAB_EVENT, f)
     return () => window.removeEventListener(INCOME_TAB_EVENT, f)
   }, [])
+  if (useStaff())
+    return (
+      <div className="stack">
+        <h1>Kết nối nguồn số</h1>
+        <AffSources />
+      </div>
+    )
   const TABS: [IncomeTab, string][] = [
     ['plan', 'Kế hoạch Affiliate'],
     ['config', 'Cấu hình mô hình'],

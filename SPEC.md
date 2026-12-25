@@ -297,6 +297,22 @@ Chọn ở O Công việc/Tài chính của Tháng, Quý, Năm, Kỳ khởi đ�
 - Thực nhận PayPal **không phải lợi nhuận** và không trộn với "Lợi nhuận đã nhận" của mô hình (§9.2).
 - Chi phí Ads, tiền nạp, chi phí chung và ROAS không cộng lên KR cha.
 
+### 9.6 Đếm theo người (chủ và nhân viên)
+Vai trò lấy từ Workspace (`ws_users.role`), theo email đang kết nối Research. Chưa chạy SQL 18 của Workspace thì ai cũng như chủ.
+
+| | Chủ | Nhân viên |
+|---|---|---|
+| Đăng ký, duyệt link, lên camp test | Cả nhóm, gồm việc chưa gán | Chỉ đăng ký mình phụ trách |
+| Chọn dự án | Cả nhóm | Chỉ dự án mình phụ trách |
+| Search | Bộ đếm của tài khoản mình | Bộ đếm của tài khoản mình |
+| Tiền, Ads-Hub, camp thắng, cổng, kế hoạch Affiliate, chẩn đoán phễu | Có | Không |
+
+- Đầu trang luôn ghi **Số cả nhóm** hoặc **Số của tôi**.
+- **Số của chủ đã gồm số của nhân viên**: không cộng hai bên với nhau.
+- Người phụ trách gán ở Workspace cho từng dự án, từng đăng ký; chỉ chủ đổi được. Đổi người thì cả ngày cũ của đăng ký đó chuyển sang người mới.
+- Nhân viên tự nhập chỉ tiêu KR/KA tự đếm (không lấy từ mô hình của chủ).
+- **Đăng xuất** OKR thì ngắt luôn Research và Ads-Hub ở trình duyệt đó.
+
 ---
 
 ## 10. Công thức tính
@@ -443,8 +459,8 @@ Thanh trên cùng: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng ·
    - O, KR mới lập lấy số hiện tại làm mốc. Mất kết nối nguồn thì không báo và giữ mốc cũ. KA tự tick xem lại tối đa 7 ngày.
 3. **Tuần** (§7) · **Tháng** · **Quý** · **Năm** · **Kỳ khởi động** (§8): mỗi cấp 2 tab OKR | Kaizen; Tuần/Tháng/Quý có nút **Lưu** ở tab Kaizen.
 4. **Tầm nhìn** (§8.2).
-5. **Sổ dự án:** mục tiêu tuần & tháng, bộ đếm search + lý do loại, danh sách **Cần xử lý** (dự án Research + số Ads-Hub, cờ dừng/thắng), dự án nhập tay cũ.
-6. **Mô hình thu nhập:** 3 tab **Kế hoạch Affiliate** (cổng, nguồn lực & cảnh báo, chỉ tiêu Năm → Ngày, bảng phân bổ, hệ số đang dùng) · **Cấu hình mô hình** (mục tiêu, ngân sách, phí, vốn, cổng, hệ số 3 mô hình, số đo) · **Kết nối nguồn số** (đăng nhập Research + Ads-Hub, ngưỡng dùng chung).
+5. **Sổ dự án** (nhân viên: chỉ số của mình + bộ đếm search, §9.6)**:** mục tiêu tuần & tháng, bộ đếm search + lý do loại, danh sách **Cần xử lý** (dự án Research + số Ads-Hub, cờ dừng/thắng), dự án nhập tay cũ.
+6. **Mô hình thu nhập** (nhân viên: chỉ có **Kết nối nguồn số**)**:** 3 tab **Kế hoạch Affiliate** (cổng, nguồn lực & cảnh báo, chỉ tiêu Năm → Ngày, bảng phân bổ, hệ số đang dùng) · **Cấu hình mô hình** (mục tiêu, ngân sách, phí, vốn, cổng, hệ số 3 mô hình, số đo) · **Kết nối nguồn số** (đăng nhập Research + Ads-Hub, ngưỡng dùng chung).
 7. **Cây liên kết:** Tầm nhìn → … → KA, màu theo tình trạng.
 8. **Lịch sử Kaizen:** lọc theo cấp, xếp hạng từ khoá đỏ lặp lại, tìm theo từ khoá, nhóm nguyên nhân, quyết định; mỗi kỳ 1 dòng, bấm để mở chi tiết.
 9. **Hướng dẫn:** nội dung `docs/HUONG-DAN.md`, việc hằng ngày lên đầu. Mỗi mục `##` gập/mở được, mục 1 mở sẵn; ô tìm nhận chữ không dấu, chỉ hiện dòng khớp; trên điện thoại bảng thành thẻ.
@@ -583,3 +599,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.14 | 24/12/2026 | §11.5 | Sửa lỗi: KR thêm sau khi chốt điền được ô Từ, Đến, Hạn còn trống; có số rồi thì khoá như cũ. Không có migration. |
 | v0.15 | 24/12/2026 | §14 | Màu sáng / tối theo cài đặt của điện thoại: mọi chữ đạt độ tương phản tối thiểu 4,5; ô lịch trên điện thoại cho tên việc nằm trọn một dòng. Không đổi luật. Không có migration. |
 | v0.16 | 25/12/2026 | §16, §16.1 | Khôi phục dữ liệu từ bản sao lưu: thay toàn bộ dữ liệu của tài khoản, có so sánh, xác nhận và tự tải bản hiện tại trước. Ngoại lệ duy nhất của luật khoá. Migration 020. |
+| v0.17 | 25/12/2026 | §9.6, §14 | Số tự đếm theo người: chủ đếm cả nhóm, nhân viên đếm phần mình phụ trách và không thấy số tiền. Đăng xuất OKR ngắt luôn nguồn số. Không có migration ở OKR; cần `18_phan_quyen.sql` ở Workspace. |

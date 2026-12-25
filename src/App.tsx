@@ -17,6 +17,8 @@ import Projects from './screens/Projects'
 import Dashboard from './screens/Dashboard'
 import Tree from './screens/Tree'
 import History from './screens/History'
+import { srcSignOutAll } from './lib/affData'
+import { useStaff } from './lib/srcRole'
 import Day from './screens/Day'
 import SettingsScreen from './screens/SettingsScreen'
 import Guide from './screens/Guide'
@@ -138,6 +140,8 @@ function Main({ session }: { session: Session }) {
   }, [])
 
   const syncer = useSync()
+  const staff = useStaff()
+  const label = (s: { id: Screen; label: string }) => (staff && s.id === 'income' ? 'Kết nối nguồn số' : s.label)
   const sync = syncer.tick
   const ctx = useMemo<AppCtx | null>(() => (settings ? { uid, settings, setSettings, toast, go, sync } : null), [uid, settings, toast, go, sync])
 
@@ -190,7 +194,7 @@ function Main({ session }: { session: Session }) {
           <a className="acct-b" href={WORKSPACE_URL} title="Về trang Workspace (Research, Ads-Hub)">
             ← Workspace
           </a>
-          <button className="acct-b" onClick={() => supabase?.auth.signOut()}>
+          <button className="acct-b" onClick={() => srcSignOutAll().then(() => supabase?.auth.signOut())}>
             Đăng xuất
           </button>
         </div>
@@ -202,13 +206,13 @@ function Main({ session }: { session: Session }) {
           ))}
           <div className="more" ref={moreRef}>
             <button className="more-b" aria-haspopup="menu" aria-expanded={moreOpen} aria-pressed={MORE.some((m) => m.id === screen)} onClick={() => setMoreOpen((o) => !o)}>
-              {MORE.find((m) => m.id === screen)?.label ?? 'Thêm'} {moreOpen ? '▴' : '▾'}
+              {MORE.filter((m) => m.id === screen).map(label)[0] ?? 'Thêm'} {moreOpen ? '▴' : '▾'}
             </button>
             {moreOpen && (
               <div className="more-m" role="menu">
                 {MORE.map((s) => (
                   <button key={s.id} role="menuitem" aria-pressed={s.id === screen} onClick={() => open(s.id)}>
-                    {s.label}
+                    {label(s)}
                   </button>
                 ))}
               </div>

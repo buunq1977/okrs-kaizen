@@ -3,6 +3,7 @@ import { loadAffData } from '../lib/affData'
 import { SYNC_EVERY_MIN, SYNC_MIN_GAP_MIN } from '../lib/config'
 import { useApp } from '../lib/ctx'
 import { openIncomeTab } from '../lib/incomeTab'
+import { useSrcRole } from '../lib/srcRole'
 
 export interface Syncer {
   tick: number
@@ -54,9 +55,11 @@ const hm = (t: number) => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-dig
 /** Dòng "Cập nhật lúc…" + cảnh báo mất kết nối nguồn số. */
 export function SyncBar({ s }: { s: Syncer }) {
   const { go } = useApp()
+  const role = useSrcRole()
   return (
     <div className={'syncbar' + (s.warn.length ? ' bad' : '')} role="status">
       <span>{s.busy ? 'Đang đọc số mới…' : s.at ? `Cập nhật lúc ${hm(s.at)}` : 'Chưa đọc được đủ số'}</span>
+      {role && <span title={role === 'staff' ? 'KR tự đếm chỉ tính đăng ký, link, lần test bạn phụ trách ở Workspace' : 'KR tự đếm tính của mọi người trong Workspace'}>{role === 'staff' ? 'Số của tôi' : 'Số cả nhóm'}</span>}
       <button className="linkbtn" onClick={s.run} disabled={s.busy}>
         Làm mới
       </button>

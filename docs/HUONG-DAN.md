@@ -109,6 +109,21 @@ App tự đọc Research, Ads-Hub và Workspace khi mở, khi quay lại và m�
 - **Mũi tên ↗** cạnh số mở đúng trang nguồn. Research hiện trạng thái lúc này nên có thể khác số OKR đếm theo ngày.
 - KR tự đếm không nhập tay. KR chi phí, trần chi và ROAS không cộng lên cấp trên.
 
+### Chủ và nhân viên
+
+Đầu trang ghi **Số cả nhóm** (chủ) hoặc **Số của tôi** (nhân viên), theo email đang đăng nhập Research.
+
+- **Chủ:** đếm việc của mọi người, gồm việc chưa gán. Số này đã gồm số của nhân viên, đừng cộng thêm.
+- **Nhân viên:** chỉ đếm đăng ký, link được duyệt, lần test mình phụ trách. Chỉ tiêu tự nhập. Không có số tiền, Ads-Hub, kế hoạch Affiliate.
+- **Giao việc:** chủ mở dự án ở Workspace, đổi ô **Người phụ trách**, bấm Lưu. Ngày cũ của đăng ký đi theo người mới.
+
+**Thêm nhân viên** (chủ làm 1 lần cho mỗi người):
+
+1. Supabase của Workspace → **Authentication → Users → Add user**: email, mật khẩu, bật *Auto Confirm User*.
+2. SQL Editor của Workspace: `insert into public.ws_users (email, role) values ('email-nhan-vien', 'staff');`
+3. Ở Workspace, đổi ô **Người phụ trách** của dự án, đăng ký cần giao.
+4. Nhân viên tạo tài khoản OKR riêng, rồi vào **Thêm → Mô hình thu nhập → Kết nối nguồn số**, chỉ đăng nhập **Research**. Không đăng nhập Ads-Hub.
+
 ---
 
 ## 6. Sổ dự án
@@ -219,6 +234,7 @@ Khôi phục thay hết dữ liệu, gồm cả kỳ đã khoá và cài đặt;
 |---|---|
 | Vẫn là giao diện cũ | Kéo xuống tải lại 1–2 lần |
 | Dòng cập nhật màu vàng, hoặc số hiện "–" | Mô hình thu nhập → Kết nối nguồn số → đăng nhập lại |
+| Nhân viên thấy số ít hơn thực tế | Đăng ký đó chưa đổi Người phụ trách sang nhân viên ở Workspace |
 | Không sửa được hệ số hay bảng phân bổ | Đã qua 3 ngày đầu tháng, chờ đầu tháng sau |
 | OKR ngày bị khoá | Đã qua 08:00. Bấm Mở khoá để sửa và ghi lý do |
 | Không thêm được KR/KA | Đỏ nhiều ngày liền: viết bài học ở Kaizen ngày được nhắc |
