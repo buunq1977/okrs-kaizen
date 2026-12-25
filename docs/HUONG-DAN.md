@@ -50,11 +50,16 @@ Bấm biểu tượng con mắt cạnh tên tab để xem nhanh tab khác mà kh
 
 | Kỳ | Rà khi nào | Việc chính |
 |---|---|---|
-| Tháng | Ngày cuối tháng hoặc ngày đầu tháng sau | Kaizen số liệu, OKR tháng, chốt kế hoạch Affiliate trong 3 ngày đầu tháng |
+| Tháng | Ngày cuối tháng hoặc ngày đầu tháng sau | Kaizen số liệu, OKR tháng, chốt kế hoạch Affiliate trong những ngày đầu tháng (mặc định 3) |
 | Quý | Ngày cuối quý hoặc ngày đầu quý sau | Rà KR, dự án trọng tâm. Đây là nơi duy nhất sửa kế hoạch năm |
 | Năm | 1–5/1 | Rà Tầm nhìn, OKR năm. Mỗi KR số có ô nhập mốc cuối từng tháng hoặc từng quý |
 
 Kỳ khởi động dùng cách làm giống Quý, cho phần thời gian trước Năm 1. Bấm **Đổi thời gian** ở đầu trang để chọn ngày bắt đầu kỳ và ngày bắt đầu Năm 1; kỳ tự kết thúc ngay trước Năm 1. Đích KR giữ nguyên, nhớ xem lại cho vừa số ngày.
+
+### Lập kế hoạch sớm cho kỳ sau
+Không cần chờ buổi rà: ở trang Tháng, Quý hoặc Năm bấm **›** để sang kỳ sau và soạn trước. Nên để nháp, tới buổi rà mới bấm **Chốt kế hoạch**; chốt rồi thì sửa theo luật điều chỉnh.
+
+Lập năm mới theo thứ tự: **Tầm nhìn** → **Cấu hình mô hình** (mục tiêu, hệ số) → **Kế hoạch Affiliate** (từng tháng) → OKR **Năm** → **Quý 1** → **Tháng 1**. Đổi mục tiêu trước, tạo KR tự đếm sau, vì KR đã tạo giữ đích cũ.
 
 ### OKR: 3 O và KR số
 - Mỗi kỳ có 3 O: Công việc/Tài chính, Mối quan hệ, Thân–Tâm–Trí.
@@ -134,7 +139,7 @@ Vào **Thêm → Sổ dự án**. Đăng ký, duyệt link, lên camp làm ở *
 1. **Mục tiêu tuần & tháng:** số đã làm so với chỉ tiêu.
 2. **Đếm search:** bấm +1, +5 hoặc +10 sau mỗi lượt. Loại dự án nào thì chạm lý do loại.
 3. **Cần xử lý:** dự án có cờ cân nhắc dừng, nên dừng, chờ dùng thử, ứng viên thắng, đủ điều kiện scale. Bấm dòng để xem vì sao, checklist scale và nên tăng, giữ hay giảm ngân sách (ROAS đã duyệt từ 3 mới được tăng, dưới 1,5 thì giảm hoặc dừng).
-4. **Chạy quá maxtest:** phải ghi lý do mở rộng, trần test thành gấp 2.
+4. **Chạy quá maxtest:** phải ghi lý do mở rộng. Trần test khi đó gấp mấy lần maxtest là theo Cấu hình mô hình (mặc định 2).
 5. **Kết quả theo người** (chỉ chủ thấy): chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng của từng người trong Tuần, Tháng, Quý này.
    - **Chưa gán:** vào Workspace chọn **Người phụ trách** cho đăng ký.
    - **Chưa ghép được:** camp hoặc đơn chưa nối với đăng ký nào ở Research; kiểm lại link affiliate của đăng ký.
@@ -145,11 +150,17 @@ Vào **Thêm → Sổ dự án**. Đăng ký, duyệt link, lên camp làm ở *
 
 Vào **Thêm → Mô hình thu nhập**, có 3 tab.
 
-- **Kế hoạch Affiliate:** cổng đang đứng, nguồn lực và cảnh báo, chỉ tiêu Năm → Ngày, bảng phân bổ theo tháng. Ô có 2 số là tối thiểu / mục tiêu. **Chốt kế hoạch tháng** trong 3 ngày đầu tháng; quá hạn app tự chốt.
-- **Cấu hình mô hình:** mục tiêu năm (3 mức: tối thiểu, mục tiêu, vươn tới), ngân sách, phí, cổng, hệ số. Mục tiêu năm chỉ đặt ở đây; lưu xong Kế hoạch Affiliate tính lại, trừ tháng đã chốt và KR đã tạo. Chỉ sửa trong 3 ngày đầu tháng, xong bấm **Lưu mô hình Affiliate**. **Dùng số đo** thay hệ số bằng số thật khi đủ mẫu. Camp thắng = ghi Lãi, đủ số đơn (5) và ROAS từ mức Lãi tốt (mặc định 4,5); thấp hơn là hoà hoặc lãi nhẹ. Đã scale thì chỉ cần giữ ROAS từ 3. Lợi nhuận 1 thắng chỉ đo khi có 3 winner đã scale (từng có 30 đơn trong 30 ngày).
+- **Kế hoạch Affiliate:** cổng đang đứng, nguồn lực và cảnh báo, chỉ tiêu Năm → Ngày, bảng phân bổ theo tháng. Ô có 2 số là tối thiểu / mục tiêu. **Chốt kế hoạch tháng** trong những ngày đầu tháng; đã từng chốt một tháng thì các tháng sau quá hạn app tự chốt.
+- **Cấu hình mô hình:** mục tiêu năm (3 mức: tối thiểu, mục tiêu, vươn tới), ngân sách, phí, cổng, hệ số. Mục tiêu năm chỉ đặt ở đây; bấm **Lưu mô hình Affiliate** xong thì Kế hoạch Affiliate tính lại.
 - **Kết nối nguồn số:** đăng nhập Research và Ads-Hub, xem lần đọc cuối. Tỷ giá, maxtest, ROAS sửa ở Research hoặc Ads-Hub.
 
 Bốn cổng: **Cổng 0** tìm winner với nhịp 60 test/tháng, **Cổng 1** mở ngân sách scale, **Cổng 2** mở Tools AI và SaaS, **Cổng 3** gợi ý đội ngũ. App tự xác định cổng từ số thật.
+
+### Khi đổi Cấu hình mô hình
+- **Không tự đổi theo:** tháng đã chốt, KR đã tạo, số đã gõ trong bảng tháng. Ngân sách test tự nâng khi tăng nhịp hoặc maxtest, còn giảm thì sửa tay.
+- **Khi nào khoá:** sửa tự do tới khi chốt tháng đầu tiên. Sau đó chỉ sửa được trong những ngày đầu tháng; số ngày đặt ở chính tab này, mặc định 3.
+- **Dùng số đo:** thay hệ số bằng số thật khi đủ mẫu. Đừng đổi riêng "Số test ra 1 thắng" khi "Lợi nhuận 1 thắng" chưa đo được, vì dự báo sẽ cao ảo.
+- **Chuẩn camp thắng:** camp thắng = ghi Lãi ở Research, đủ số đơn (5) và ROAS từ mức Lãi tốt (mặc định 4,5); thấp hơn là hoà hoặc lãi nhẹ. Đã scale thì chỉ cần giữ ROAS từ 3. Lợi nhuận 1 thắng chỉ đo khi có 3 winner đã scale (từng có 30 đơn trong 30 ngày).
 
 ---
 
@@ -239,7 +250,7 @@ Khôi phục thay hết dữ liệu, gồm cả kỳ đã khoá và cài đặt;
 | Vẫn là giao diện cũ | Kéo xuống tải lại 1–2 lần |
 | Dòng cập nhật màu vàng, hoặc số hiện "–" | Mô hình thu nhập → Kết nối nguồn số → đăng nhập lại |
 | Nhân viên thấy số ít hơn thực tế | Đăng ký đó chưa đổi Người phụ trách sang nhân viên ở Workspace |
-| Không sửa được hệ số hay bảng phân bổ | Đã qua 3 ngày đầu tháng, chờ đầu tháng sau |
+| Không sửa được hệ số hay bảng phân bổ | Đã qua những ngày được sửa đầu tháng (mặc định 3), chờ đầu tháng sau |
 | OKR ngày bị khoá | Đã qua 08:00. Bấm Mở khoá để sửa và ghi lý do |
 | Không thêm được KR/KA | Đỏ nhiều ngày liền: viết bài học ở Kaizen ngày được nhắc |
 | Báo thiếu bảng hoặc cột | Chạy file SQL app chỉ ra trong Supabase SQL Editor, rồi bấm Thử lại |
