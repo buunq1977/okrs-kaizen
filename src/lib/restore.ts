@@ -19,7 +19,7 @@ export const TABLE_LABEL: Record<BackupTable, string> = {
   key_results: 'KR', key_actions: 'KA', kr_actuals: 'Số thực tế của KR', plan_changes: 'Điều chỉnh kế hoạch', events: 'Sự kiện',
   schedule_items: 'Việc trong lịch', observations: 'Quan sát Kaizen', next_actions: 'Hành động tiếp theo', validations: 'Kiểm chứng 3 chiều',
   settings: 'Cài đặt', aff_config: 'Cấu hình Affiliate', aff_months: 'Tháng Affiliate', aff_projects: 'Dự án Affiliate',
-  aff_entries: 'Số liệu dự án', aff_tallies: 'Bộ đếm search', notes: 'Ghi chú',
+  aff_entries: 'Số liệu dự án', aff_tallies: 'Bộ đếm research cũ', notes: 'Ghi chú',
 }
 
 export interface Owner { id: string; rows: number }

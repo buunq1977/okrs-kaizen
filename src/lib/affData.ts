@@ -4,7 +4,7 @@ import { mineAh, mineStale, type RegDay } from './affMine'
 import type { AffConfig } from './affiliate'
 import type { AffData } from './affLink'
 import type { AffEntry, AffProject, Tally } from './affProjects'
-import { personWs, sharedThresholds, type AhData, type SharedThresholds, type WsData, type WsProject, type WsReg, type WsRun, type WsSettings, type WsType } from './affSource'
+import { personWs, sharedThresholds, type AhData, type SharedThresholds, type WsData, type WsProject, type WsReg, type WsReview, type WsRun, type WsSettings, type WsType } from './affSource'
 import { listAll } from './db'
 import type { FinData } from './finSource'
 import { addDays, today as todayIso } from './dates'
@@ -47,7 +47,7 @@ async function loadAffDataNow(): Promise<AffData> {
   ])
   const tallies = tl ?? []
   const warn: string[] = []
-  if (!tl) warn.push('Chưa đọc được bộ đếm search.')
+  if (!tl) warn.push('Chưa đọc được bộ đếm research cũ.')
   const missing: NonNullable<AffData['missing']> = { tally: !tl }
   const own = { projects, tallies, entries, cfg: cfgs[0], missing, warn }
   const t0 = todayIso()
@@ -139,6 +139,9 @@ async function whoAmI(c: SupabaseClient): Promise<{ email: string; role: 'owner'
   return old.data === true ? { email: '', role: 'owner', sql18: false } : null
 }
 
+/** Lịch sử đánh giá (research). Lỗi thì undefined: research hiện "–", các số khác vẫn đọc bình thường. */
+const loadReviews = (c: SupabaseClient) => pageAll<WsReview>(c, 'project_reviews', 'id, project_id, kind, is_first, created_at, created_by, reasons').catch(() => undefined)
+
 /** Đọc Research: Cài đặt tính toán, loại dự án, dự án, đăng ký, lần test. Chỉ lấy cột cần (không lấy email, PayPal…). */
 export async function loadWs(): Promise<SrcResult<WsData>> {
   const c = wsClient
@@ -159,14 +162,15 @@ export async function loadWs(): Promise<SrcResult<WsData>> {
       hasDates = false
       regs = await pageAll<WsReg>(c, 'registrations', regBase)
     }
-    const [settings, types, projects, runs] = await Promise.all([
+    const [settings, types, projects, runs, reviews] = await Promise.all([
       c.from('settings').select('max_test_usd, usd_vnd, roa_hoa, roa_lai, roa_lai_tot, updated_at').eq('id', 1).maybeSingle(),
       pageAll<WsType>(c, 'project_types', 'code, name, tier_low_vnd, tier_high_vnd, clicks_low, clicks_mid, clicks_high, active', 'sort'),
       pageAll<WsProject>(c, 'projects', 'id, name, type_code, trial_days, created_at, fixed_commission, commission_pct, pricing, commission_type, top_countries, cookie_days' + asg),
       pageAll<WsRun>(c, 'test_runs', 'id, registration_id, started_on, cost_usd, clicks'),
+      loadReviews(c),
     ])
     if (settings.error) throw settings.error
-    const all: WsData = { settings: (settings.data as WsSettings | null) ?? null, types, projects, regs, runs, hasDates }
+    const all: WsData = { settings: (settings.data as WsSettings | null) ?? null, types, projects, regs, runs, reviews, hasDates }
     return { data: who.role === 'staff' ? personWs(all, who.email) : all, error: null, needSql: !hasDates }
   } catch (e) {
     return { data: null, error: 'Research: ' + msgOf(e), needSql: false }

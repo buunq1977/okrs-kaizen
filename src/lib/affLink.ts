@@ -7,7 +7,7 @@ import { finSeries, type FinData, type FinMetric } from './finSource'
 import type { AffMetric } from './types'
 
 export const METRIC_NAME: Record<AffMetric, string> = {
-  search: 'Search dự án',
+  search: 'Research dự án',
   chon: 'Chọn dự án',
   dang_ky: 'Đăng ký',
   duyet: 'Duyệt link',
@@ -32,7 +32,7 @@ const isFin = (m: AffMetric): m is FinMetric => (FIN_METRICS as readonly string[
 /** ROAS luôn hiện 2 số lẻ: 1,46 không được làm tròn thành 1,5. */
 export const fmtRoas = (v: number) => (Math.round(v * 100) / 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })
 /** Tên nguồn hiện cho người dùng. */
-export const metricSource = (m: AffMetric, manual = false) => (m === 'search' ? 'bộ đếm search' : isAh(m) ? 'Ads-Hub' : isFin(m) ? 'Workspace KQKD' : manual ? 'Sổ dự án' : 'Research + Ads-Hub')
+export const metricSource = (m: AffMetric, manual = false) => (m === 'search' ? 'Research' : isAh(m) ? 'Ads-Hub' : isFin(m) ? 'Workspace KQKD' : manual ? 'Sổ dự án' : 'Research + Ads-Hub')
 const STAGE_OF: Partial<Record<AffMetric, Stage>> = { chon: 'dat_loc', dang_ky: 'dang_ky', duyet: 'duoc_duyet', test: 'test', win: 'win' }
 
 export interface AffData {
@@ -50,7 +50,7 @@ export interface AffData {
   fin?: FinData | null // tiền từ Workspace KQKD; null = chưa đọc được
   today?: string
   /* Lỗi đang chặn việc đọc nguồn (không có cả số cũ để dùng) → chỉ số của nguồn đó là "chưa đọc được", không phải 0. */
-  missing?: { tally?: boolean; ws?: boolean; ah?: boolean; win?: boolean } // win: nhân viên chưa có số Ads-Hub, chưa biết ngày thắng
+  missing?: { tally?: boolean; reviews?: boolean; ws?: boolean; ah?: boolean; win?: boolean } // win: nhân viên chưa có số Ads-Hub, chưa biết ngày thắng
   warn?: string[] // thông báo mất kết nối để hiện cho người dùng (có thể vẫn đang dùng số cũ)
   at?: number // thời điểm đọc (ms)
   mineAt?: string | null // nhân viên: lần cuối Worker ghi số Ads-Hub sang Workspace
@@ -58,7 +58,7 @@ export interface AffData {
 /** Chỉ số có đọc được không. Lợi nhuận và "đủ điều kiện scale" cần cả Research lẫn Ads-Hub (SPEC §9.1). */
 export function metricReady(metric: AffMetric, d: AffData): boolean {
   const m = d.missing ?? {}
-  if (metric === 'search') return !m.tally
+  if (metric === 'search') return !m.tally && !m.reviews
   if (isAh(metric)) return !!d.ah
   if (metric === 'win' && (m.win || m.ah)) return false // chuẩn winner cần đơn và chi phí ở Ads-Hub
   if (isFin(metric)) return !!d.fin
@@ -71,7 +71,7 @@ export function gateFromData(d: AffData | null, cfg: AffConfig): GateInfo | null
   if (!d || d.source !== 'research' || !d.flags) return null
   return gateOf(d.flags.ready, d.money ?? [], cfg)
 }
-/** Chuỗi (ngày, giá trị) của 1 chỉ số: search từ bộ đếm, các bước từ ngày vào giai đoạn, lợi nhuận = Thực nhận − Chi phí. */
+/** Chuỗi (ngày, giá trị) của 1 chỉ số: research từ lượt đánh giá (trước 2027: bộ đếm +1), các bước từ ngày vào giai đoạn, lợi nhuận = Thực nhận − Chi phí. */
 export function metricSeries(metric: AffMetric, d: AffData, model?: Model | null): { date: string; value: number }[] {
   const ok = (m: Model) => !model || m === model
   if (metric === 'search') return d.tallies.filter((t) => ok(t.model)).map((t) => ({ date: t.date, value: Number(t.count) }))

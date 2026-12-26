@@ -5,7 +5,7 @@ import type { useRows } from '../../lib/ctx'
 import { monthEnd, today } from '../../lib/dates'
 import { monthOf } from '../../lib/affiliate'
 
-/** Bộ đếm search hôm nay + "Loại vì…" (số duy nhất của phễu nhập ở OKR). */
+/** Bộ đếm research +1 (dùng tới trước ngày tự đếm, xem ResearchToday), hôm nay + "Loại vì…". */
 export default function SearchTally({ ts, labels }: { ts: ReturnType<typeof useRows<Tally>>; labels: string[] }) {
   const t0 = today()
   const [tm3, setTm3] = useState<Model3>('phys')
@@ -28,7 +28,7 @@ export default function SearchTally({ ts, labels }: { ts: ReturnType<typeof useR
   return (
     <>
       <div className="tally">
-        <span className="tally-l">Search hôm nay</span>
+        <span className="tally-l">Research hôm nay</span>
         {MODEL3.map((m) => (
           <button key={m} className="chip" aria-pressed={tm3 === m} onClick={() => setTm3(m)}>
             {MODEL3_NAME[m]}
@@ -37,7 +37,7 @@ export default function SearchTally({ ts, labels }: { ts: ReturnType<typeof useR
         <button className="btn" aria-label="Bớt 1" disabled={!todayTally?.count} onClick={() => setSearch((todayTally?.count ?? 0) - 1)}>
           −1
         </button>
-        <input type="number" min={0} aria-label="Số dự án đã search hôm nay" value={todayTally?.count ?? 0} onChange={(e) => setSearch(Number(e.target.value))} />
+        <input type="number" min={0} aria-label="Số dự án đã research hôm nay" value={todayTally?.count ?? 0} onChange={(e) => setSearch(Number(e.target.value))} />
         {[1, 5, 10].map((n) => (
           <button key={n} className="btn" onClick={() => setSearch((todayTally?.count ?? 0) + n)}>
             +{n}

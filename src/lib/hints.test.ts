@@ -7,7 +7,7 @@ describe('Gợi ý ô nhập', () => {
     expect(resultHint('Thiền 1 giờ')).toContain('60 phút')
     expect(resultHint('Học toán 8h45')).toContain('1 bài')
     expect(resultHint('Rước con học toán 10h15')).toContain('đúng giờ')
-    expect(resultHint('Phiên làm việc ngày')).toContain('search')
+    expect(resultHint('Phiên làm việc ngày')).toContain('research')
     expect(resultHint('◆ Tắt camp chạm maxtest')).toContain('2 camp')
     expect(resultHint('Đăng ký 5 dự án')).toContain('duyệt 3')
     expect(resultHint('Hoàn tất test app Okrs-Kaizen')).toContain('lỗi')

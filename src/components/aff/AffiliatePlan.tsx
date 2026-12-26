@@ -260,7 +260,7 @@ export default function AffiliatePlan() {
             <tbody>
               <tr>
                 <td>
-                  Search dự án <small className="sub">tham khảo · phễu minh hoạ ×{cfg.research_per_test}</small>
+                  Research dự án <small className="sub">tham khảo · phễu minh hoạ ×{cfg.research_per_test}</small>
                 </td>
                 {cols.map((c) => (
                   <td key={c.label} className="n">{count(c, 'research')}</td>

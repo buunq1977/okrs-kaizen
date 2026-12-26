@@ -70,25 +70,39 @@ export interface WsRun {
   cost_usd: number | null
   clicks: number | null
 }
+/** 1 dòng lịch sử đánh giá ở Research (bảng project_reviews, SQL 20 của Workspace). */
+export interface WsReview {
+  id: number
+  project_id: number
+  kind: string // chỉ 'danh_gia' là research
+  is_first: boolean
+  created_at: string
+  created_by?: string | null // Worker không nhận trường này
+  reasons?: string[] | null
+}
 export interface WsData {
   settings: WsSettings | null
   types: WsType[]
   projects: WsProject[]
   regs: WsReg[]
   runs: WsRun[]
+  reviews?: WsReview[] // không có = chưa đọc được (Workspace chưa chạy SQL 20, Worker chưa có SQL 21)
+  me?: string // nhân viên: chỉ đếm research của email này
   /** Research đã chạy 09_reg_dates.sql (có ngày đăng ký / duyệt / từ chối). */
   hasDates: boolean
 }
 /** Research của riêng 1 người: đăng ký họ phụ trách + lần test của các đăng ký đó + dự án họ phụ trách.
- *  Dự án của người khác mà họ có đăng ký thì giữ lại để biết tên, loại dự án nhưng đánh dấu own = false (không tính là họ chọn). */
+ *  Dự án của người khác mà họ có đăng ký hoặc đã đánh giá thì giữ lại để biết tên, loại dự án nhưng đánh dấu own = false (không tính là họ chọn). */
 export function personWs(ws: WsData, email: string): WsData {
   const me = email.trim().toLowerCase()
   const mine = (x: { assignee?: string | null }) => !!me && (x.assignee ?? '').toLowerCase() === me
   const regs = ws.regs.filter(mine)
   const regIds = new Set(regs.map((r) => r.id))
-  const pids = new Set(regs.map((r) => r.project_id))
+  const did = (ws.reviews ?? []).filter((r) => !!me && (r.created_by ?? '').toLowerCase() === me)
+  const pids = new Set([...regs, ...did].map((r) => r.project_id))
   return {
     ...ws,
+    me, // reviews giữ đủ cả nhóm: lọc trùng 30 ngày phải thấy lượt của người khác
     regs,
     runs: ws.runs.filter((r) => regIds.has(r.registration_id)),
     projects: ws.projects.filter((p) => mine(p) || pids.has(p.id)).map((p) => ({ ...p, own: mine(p) })),
@@ -656,7 +670,7 @@ export function researchProjects(ws: WsData, ah: AhData | null, ledger: LedgerRo
     }
   }
   for (const p of ws.projects)
-    if (!firstReg.has(p.id))
+    if (!firstReg.has(p.id) && p.own !== false)
       projects.push({ id: `wsp-${p.id}`, name: p.name, link: '', model: modelOfType(p.type_code) ?? 'phys', network: '', niche: '', geo: '', stage: 'dat_loc', dates: { dat_loc: vnDate(p.created_at) }, op_status: null, ext_reason: '', stop_reason: '', note: '', created_at: p.created_at })
   return { projects, entries }
 }

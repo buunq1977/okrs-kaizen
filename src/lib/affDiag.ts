@@ -37,9 +37,9 @@ export function diagnose(c: Counts, t: Targets | null, m: Measured, set: { phys:
   if (t && t.test > 0 && c.test < t.test) {
     out.push({ key: 'vol', level: 'red', stage: 'Lên camp test', text: `Test ${c.test}/${t.test} camp`, number: `${c.test}/${t.test}`, action: 'Thiếu khối lượng test: tìm khâu nghẽn ở dưới.' })
     if (t.search > 0 && c.search < t.search)
-      out.push({ key: 'vol-search', level: 'red', stage: 'Search', text: `Search ${c.search}/${t.search} dự án`, number: `${c.search}/${t.search}`, action: 'Nghẽn từ đầu phễu: giữ khung giờ search cố định, đếm search mỗi ngày.' })
+      out.push({ key: 'vol-search', level: 'red', stage: 'Research', text: `Research ${c.search}/${t.search} dự án`, number: `${c.search}/${t.search}`, action: 'Nghẽn từ đầu phễu: giữ khung giờ research cố định, lưu kết luận từng dự án ở Research.' })
     else if (t.dang_ky > 0 && c.dang_ky < t.dang_ky)
-      out.push({ key: 'vol-reg', level: 'red', stage: 'Chọn & đăng ký', text: `Đăng ký ${c.dang_ky}/${t.dang_ky} (search đủ ${c.search})`, number: `${c.dang_ky}/${t.dang_ky}`, action: 'Search đủ nhưng chọn/đăng ký ít: xem lại tiêu chí lọc (quá chặt?) hoặc đăng ký ngay sau khi chọn.' })
+      out.push({ key: 'vol-reg', level: 'red', stage: 'Chọn & đăng ký', text: `Đăng ký ${c.dang_ky}/${t.dang_ky}${t.search > 0 ? ` (research đủ ${c.search})` : ''}`, number: `${c.dang_ky}/${t.dang_ky}`, action: 'Research đủ nhưng chọn/đăng ký ít: xem lại tiêu chí lọc (quá chặt?) hoặc đăng ký ngay sau khi chọn.' })
     else if (c.dang_ky > 0 && (c.duyet / c.dang_ky) * 100 < BENCH.reg_approved)
       out.push({ key: 'vol-approve', level: 'red', stage: 'Duyệt link', text: `Duyệt ${c.duyet}/${c.dang_ky} đăng ký`, number: `${r((c.duyet / c.dang_ky) * 100)}%`, action: 'Đăng ký đủ nhưng ít được duyệt: chọn network/dự án dễ duyệt, hoàn thiện hồ sơ publisher.' })
     else if (waitingLink > 0)

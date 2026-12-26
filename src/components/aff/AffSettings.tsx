@@ -70,7 +70,7 @@ export default function AffSettings() {
     'phys.win_profit': 'Vật lý · lợi nhuận 1 thắng / tháng ($, đã quy về mùa thường)',
     'saas.tests_per_win': 'SaaS · số test ra 1 thắng',
     reg_per_test: 'Đăng ký / 1 test',
-    research_per_test: 'Search / 1 test',
+    research_per_test: 'Research / 1 test',
   }
   const apply = (key: string, v: number) => {
     const [a, b] = key.split('.')
@@ -129,9 +129,9 @@ export default function AffSettings() {
         {fld('Công suất test / tuần (một người)', 'cap_tests_week', 1)}
         {fld('Ngày làm / tuần', 'working_days_week', 1, 7)}
         {fld('Đăng ký / 1 test (phễu minh hoạ)', 'reg_per_test', 0.1)}
-        {fld('Search / 1 test (phễu minh hoạ)', 'research_per_test', 0.1)}
+        {fld('Research / 1 test (phễu minh hoạ)', 'research_per_test', 0.1)}
         <label className="fld">
-          <span>Nhãn "loại vì…" ở bộ đếm search (mỗi dòng 1 nhãn, tối đa 12)</span>
+          <span>Nhãn "loại vì…" của bộ đếm +1, dùng tới hết 2026 (mỗi dòng 1 nhãn, tối đa 12)</span>
           <textarea rows={4} disabled={!ed} value={(c.reject_labels ?? v2.reject_labels).join('\n')} onChange={(e) => set('reject_labels', e.target.value.split('\n').slice(0, 12))} />
         </label>
       </div>

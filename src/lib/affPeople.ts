@@ -1,6 +1,7 @@
 /* Kết quả Ads-Hub theo người phụ trách (SPEC §9.6), chỉ dùng cho chủ. Logic thuần.
    Camp → link affiliate (ref_key) → đăng ký Research → người phụ trách. Một link nằm ở nhiều đăng ký thì tính cho đăng ký đầu tiên, giống Sổ dự án.
    Cách tính từng số giống KR tự đếm cùng tên, nên cộng mọi dòng = số cả nhóm. */
+import { researchCount, wsHits } from './affResearch'
 import { buildLedger, researchProjects, type AhData, type WsData } from './affSource'
 
 export interface PersonRow {
@@ -11,6 +12,7 @@ export interface PersonRow {
   comm: number // đã duyệt + đã trả
   roas: number | null // null = chưa có chi phí, hoặc dòng chưa ghép được (đơn và chi phí ở đó không cùng camp)
   wins: number
+  research: number | null // lượt đánh giá người này lưu, không theo người phụ trách; null = chưa đọc được
 }
 export interface PeopleReport {
   rows: PersonRow[]
@@ -65,11 +67,18 @@ export function peopleReport(ws: WsData, ah: AhData, from: string, to: string, i
   const regById = new Map(ws.regs.map((r) => [`ws-${r.id}`, r]))
   for (const p of researchProjects(ws, ah, buildLedger(ws, ah), isWin).projects) if (inR(p.dates.win)) at(norm(regById.get(p.id)?.assignee) || NONE).wins++
 
+  const hits = wsHits(ws).filter((h) => inR(h.date))
+  const got = new Map<string, number>()
+  for (const h of hits) {
+    got.set(h.by, (got.get(h.by) ?? 0) + 1)
+    at(h.by)
+  }
+
   const order = { person: 0, none: 1, unmatched: 2 }
   const rows = [...sum]
     .map(([k, v]): PersonRow => {
       const kind = k === NONE ? 'none' : k === UNMATCHED ? 'unmatched' : 'person'
-      return { kind, email: kind === 'person' ? k : '', cost: round2(v.cost), orders: v.orders, comm: round2(v.comm), roas: kind === 'unmatched' ? null : roasOf(v.cost, v.comm), wins: v.wins }
+      return { kind, email: kind === 'person' ? k : '', cost: round2(v.cost), orders: v.orders, comm: round2(v.comm), roas: kind === 'unmatched' ? null : roasOf(v.cost, v.comm), wins: v.wins, research: ws.reviews ? (got.get(k) ?? 0) : null }
     })
     .sort((a, b) => order[a.kind] - order[b.kind] || b.cost - a.cost || a.email.localeCompare(b.email))
   const t = [...sum.values()].reduce((a, v) => ({ cost: a.cost + v.cost, orders: a.orders + v.orders, comm: a.comm + v.comm, wins: a.wins + v.wins }), { cost: 0, orders: 0, comm: 0, wins: 0 })
@@ -80,5 +89,5 @@ export function peopleReport(ws: WsData, ah: AhData, from: string, to: string, i
     const others = [...new Set(rest.map((r) => norm(r.assignee)))].filter((e) => e !== norm(first.assignee))
     return others.length ? [{ name: names.get(first.project_id) ?? `Dự án #${first.project_id}`, owner: norm(first.assignee), others }] : []
   })
-  return { rows, total: { ...t, cost: round2(t.cost), comm: round2(t.comm), roas: roasOf(t.cost, t.comm) }, shared, noRate }
+  return { rows, total: { ...t, cost: round2(t.cost), comm: round2(t.comm), roas: roasOf(t.cost, t.comm), research: ws.reviews ? researchCount(hits, from, to).total : null }, shared, noRate }
 }

@@ -255,9 +255,11 @@ Nguồn thu đang có mô hình trong app: **Affiliate Global** (Google Ads Sear
 - **Mỗi con số một nguồn.** Đầu vào (dự án đã chọn, đăng ký, duyệt link, từ chối, lên camp test) đọc từ app **Research**; kết quả (chi phí, click, đơn, hoa hồng chờ / đã duyệt / đã trả / bị huỷ) đọc từ app **Ads-Hub**. Tỷ giá, maxtest, ngưỡng ROAS, Click/Sale theo bậc CPC lấy từ Research; số đơn tối thiểu để là Winner lấy từ Ads-Hub.
 - OKR chỉ đọc hai app đó, không ghi sang. Mất kết nối thì báo "chưa đọc được", không dùng số 0: hiện "–", hoặc dùng số đọc được gần nhất kèm cảnh báo; không bỏ tick KA.
 - Khi app đang mở, số được đọc lại lúc mở app, lúc quay lại app và mỗi 5 phút **[Mặc định]**; có dòng "Cập nhật lúc…" và nút **Làm mới**.
-- KR/KA tự đếm có nút **mở trang nguồn** (tab mới): Research (search, chọn, đăng ký, duyệt link, đủ điều kiện scale) · Ads-Hub Chiến dịch (camp test, camp thắng) · Ads-Hub Tổng quan (chi phí Ads, đơn, hoa hồng, ROAS, lợi nhuận đã nhận) · Workspace Ví PayPal, Nộp tiền, Chi phí chung. Không lọc sẵn: OKR đếm theo ngày vào bước, Research hiện trạng thái hiện tại.
+- KR/KA tự đếm có nút **mở trang nguồn** (tab mới): Research (research, chọn, đăng ký, duyệt link, đủ điều kiện scale) · Ads-Hub Chiến dịch (camp test, camp thắng) · Ads-Hub Tổng quan (chi phí Ads, đơn, hoa hồng, ROAS, lợi nhuận đã nhận) · Workspace Ví PayPal, Nộp tiền, Chi phí chung. Không lọc sẵn: OKR đếm theo ngày vào bước, Research hiện trạng thái hiện tại.
 - Tiền thật (thực nhận PayPal, tiền nạp gồm phí và thuế, chi phí chung) đọc từ **Workspace KQKD**, cùng đăng nhập với Research; chỉ lấy ngày, loại, số tiền, phí, thuế, loại tiền, trạng thái.
-- OKR tự giữ: bộ đếm search + lý do loại, O năm, phân bổ tháng, hệ số mô hình, phí, quỹ, cổng.
+- **Số research tự đếm từ 1/1/2027** theo lịch sử đánh giá ở Research (`project_reviews`): 1 kết luận Đạt hoặc Không đạt = 1 research, tính cho người lưu, theo ngày giờ VN. Không tính: rà cũ hàng loạt, chủ duyệt, chủ trả lại. Cùng dự án phải cách lần đã tính ít nhất **30 ngày** mới tính thêm, kể cả người khác đánh giá. Chỗ nào có chi tiết thì ghi riêng lượt mới và lượt đánh giá lại. Dự án loại nhanh cũng phải nhập tên và lý do mới được tính. Mốc 1/1/2027 và 30 ngày là luật đếm cố định, không phải cài đặt.
+- Ngày trước 1/1/2027 giữ số bộ đếm +1 cũ (nút tự ẩn từ 1/1/2027); không ngày nào cộng cả hai.
+- OKR tự giữ: bộ đếm +1 cũ, O năm, phân bổ tháng, hệ số mô hình, phí, quỹ, cổng.
 
 ### 9.2 Mục tiêu và mô hình
 - O năm có 3 mức lợi nhuận/tháng vào tháng mục tiêu: **tối thiểu / mục tiêu / vươn tới**. Mức tối thiểu là cam kết, dùng tính kế hoạch. Số tiền và tháng mục tiêu đặt ở **Mô hình thu nhập → Cấu hình mô hình**, là nguồn duy nhất; spec không ghi số cụ thể, đổi số không phải sửa spec.
@@ -273,7 +275,7 @@ Cổng tính từ số thật, không nhập tay. **0** chưa có dự án đủ
 
 ### 9.4 Quy tắc
 - Kết quả mô hình đưa vào: chỉ tiêu KR Tháng/Quý/Năm (nút **Tạo KR tự đếm**), KR/KA Tuần/Ngày (nút **Lấy chỉ tiêu từ mô hình Affiliate**), Kaizen các cấp (đo lường + chẩn đoán phễu).
-- Chỉ tiêu thắng chỉ đặt từ Tháng trở lên. Ngày/Tuần chỉ đo việc tự kiểm soát (search, đăng ký, lên camp test). Số dự án là số nguyên.
+- Chỉ tiêu thắng chỉ đặt từ Tháng trở lên. Ngày/Tuần chỉ đo việc tự kiểm soát (research, đăng ký, lên camp test). Số dự án là số nguyên.
 - Hệ số và cấu hình chỉ sửa trong N ngày đầu tháng (mặc định 3). Chốt tháng lưu bản chụp hệ số, ngưỡng và số thực tế; tháng đã chốt không tính lại.
 - Số đo thật không tự ghi đè hệ số; app gợi ý "Dùng số đo" khi đủ mẫu, anh quyết. Lợi nhuận 1 thắng đo trên **winner đã scale** (từng có ≥ 30 đơn trong 30 ngày), đủ 3 camp mới ra số, chưa đủ thì giữ giả định: (hoa hồng đã duyệt + đơn chờ × % duyệt − chi phí Ads) **cả đời camp** ÷ số tháng chạy. Chưa trừ phí nạp và thuế, vì mô hình trừ riêng. Số test ra 1 thắng = số test trong kỳ ÷ số winner trong chính các test đó.
 - **Chuẩn winner (một chuẩn cho cả app, giống Ads-Hub):** đủ số đơn tối thiểu (Ads-Hub, 5 đơn) và ROAS thực nhận dự kiến cả đời camp ≥ mức **Lãi tốt** của Research (mặc định 4,5). Dưới mức đó là hoà hoặc lãi nhẹ, không phải thắng. "Ứng viên thắng" = đạt chuẩn; "camp thắng" (KR, bảng theo người) = đạt chuẩn **và** ghi Lãi ở Research. Winner **đã scale** thì chỉ cần giữ ROAS ≥ mức **Lãi** (mặc định 3).
@@ -307,7 +309,7 @@ Vai trò lấy từ Workspace (`ws_users.role`), theo email đang kết nối Re
 |---|---|---|
 | Đăng ký, duyệt link, lên camp test | Cả nhóm, gồm việc chưa gán | Chỉ đăng ký mình phụ trách |
 | Chọn dự án | Cả nhóm | Chỉ dự án mình phụ trách |
-| Search | Bộ đếm của tài khoản mình | Bộ đếm của tài khoản mình |
+| Research | Cả nhóm | Chỉ lượt mình lưu, kể cả dự án của người khác |
 | Chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng | Cả nhóm | Chỉ đăng ký mình phụ trách; camp thắng xét trên hoa hồng đã duyệt, vì không thấy tiền chờ duyệt |
 | Tiền KQKD, lợi nhuận, cổng, kế hoạch Affiliate, chẩn đoán phễu | Có | Không |
 
@@ -317,7 +319,7 @@ Vai trò lấy từ Workspace (`ws_users.role`), theo email đang kết nối Re
 - Nhân viên tự nhập chỉ tiêu KR/KA tự đếm (không lấy từ mô hình của chủ).
 - **Đăng xuất** OKR thì ngắt luôn Research và Ads-Hub ở trình duyệt đó.
 - **Số Ads-Hub của nhân viên** đi qua Workspace, nhân viên không có tài khoản Ads-Hub. Worker `okrs-push` ghi số theo từng đăng ký mỗi 30 phút, 6:00–22:00; database chỉ trả đăng ký người đó đang phụ trách. Cách tính giống bảng Kết quả theo người của chủ. Quá 12 giờ không có số mới thì app báo; chưa có số thì hiện "–", không hiện 0.
-- **Bảng Kết quả theo người** (Sổ dự án, chỉ chủ thấy; Tuần / Tháng / Quý hiện tại): chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng của từng người phụ trách. Cách tính giống KR tự đếm cùng tên; tổng các dòng = số cả nhóm.
+- **Bảng Kết quả theo người** (Sổ dự án, chỉ chủ thấy; Tuần / Tháng / Quý hiện tại): chi phí Ads, số đơn, hoa hồng đã duyệt, ROAS, camp thắng của từng người phụ trách; từ 2027 thêm số research, tính cho người lưu kết luận. Cách tính giống KR tự đếm cùng tên; tổng các dòng = số cả nhóm.
   - Camp ghép với người qua link affiliate của đăng ký. Link nằm ở nhiều đăng ký thì tính cho đăng ký đầu tiên; các đăng ký đó khác người phụ trách thì bảng ghi rõ.
   - Dòng **Chưa gán**: đăng ký chưa có người phụ trách. Dòng **Chưa ghép được**: camp, đơn chưa nối với đăng ký nào; không tính ROAS.
 
@@ -474,7 +476,7 @@ Thanh trên cùng: **Tổng quan · Hôm nay · Ghi chú · Tuần · Tháng · 
    - Đã đưa vào OKR hoặc bấm **Xong** thì xuống mục **Đã xử lý** (thu gọn), mở lại được. Xoá hẳn phải xác nhận.
 3. **Tuần** (§7) · **Tháng** · **Quý** · **Năm** · **Kỳ khởi động** (§8): mỗi cấp 2 tab OKR | Kaizen; Tuần/Tháng/Quý có nút **Lưu** ở tab Kaizen.
 4. **Tầm nhìn** (§8.2).
-5. **Sổ dự án** (nhân viên: chỉ số của mình + bộ đếm search, §9.6)**:** mục tiêu tuần & tháng, bộ đếm search + lý do loại, danh sách **Cần xử lý** (dự án Research + số Ads-Hub, cờ dừng/thắng), bảng **Kết quả theo người** (§9.6), dự án nhập tay cũ.
+5. **Sổ dự án** (nhân viên: chỉ số của mình, §9.6)**:** mục tiêu tuần & tháng, research hôm nay và tháng này (mới / đánh giá lại, lý do loại nhiều nhất), danh sách **Cần xử lý** (dự án Research + số Ads-Hub, cờ dừng/thắng), bảng **Kết quả theo người** (§9.6), dự án nhập tay cũ.
 6. **Mô hình thu nhập** (nhân viên: chỉ có **Kết nối nguồn số**)**:** 3 tab **Kế hoạch Affiliate** (cổng, nguồn lực & cảnh báo, chỉ tiêu Năm → Ngày, bảng phân bổ, hệ số đang dùng) · **Cấu hình mô hình** (mục tiêu, ngân sách, phí, vốn, cổng, hệ số 3 mô hình, số đo) · **Kết nối nguồn số** (đăng nhập Research + Ads-Hub, ngưỡng dùng chung).
 7. **Cây liên kết:** Tầm nhìn → … → KA, màu theo tình trạng.
 8. **Lịch sử Kaizen:** lọc theo cấp, xếp hạng từ khoá đỏ lặp lại, tìm theo từ khoá, nhóm nguyên nhân, quyết định; mỗi kỳ 1 dòng, bấm để mở chi tiết.
@@ -540,7 +542,7 @@ Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`022` (danh
 | Thông báo và bản tin | `push_subs`, `push_sent`, `push_keys` (§13); `push_state` (số ở lần Worker đọc trước, §13.1); `feed_state` (số ở lần xem trước của bản tin, §14). Không nằm trong bản xuất / sao lưu vì không phải dữ liệu kế hoạch |
 | Giữ, không dùng | `income_models` (phễu tự cấu hình đã bỏ), các bảng của bản đầu (`visions`, `goals`, `metrics`, `krs`, `actions`, `next_actions`, `validations`) |
 
-Nguồn ngoài, chỉ đọc: Supabase **Research** (`settings`, `project_types`, `projects`, `registrations` + ngày đăng ký/duyệt/từ chối từ `workspace/supabase/09_reg_dates.sql`, `test_runs`; tiền KQKD: `fin_fx`, `fin_wallets`, `fin_wallet_tx`, `fin_ads_topups`, `fin_expenses`) và Supabase **Ads-Hub** (`qa_meta`, `qa_campaigns`, `okr_daily` từ `ads-hub/supabase/12_okr_read.sql`). Đăng nhập cùng một email ở **Mô hình thu nhập → Kết nối nguồn số**.
+Nguồn ngoài, chỉ đọc: Supabase **Research** (`settings`, `project_types`, `projects`, `registrations` + ngày đăng ký/duyệt/từ chối từ `workspace/supabase/09_reg_dates.sql`, `test_runs`, lịch sử đánh giá `project_reviews`; tiền KQKD: `fin_fx`, `fin_wallets`, `fin_wallet_tx`, `fin_ads_topups`, `fin_expenses`) và Supabase **Ads-Hub** (`qa_meta`, `qa_campaigns`, `okr_daily` từ `ads-hub/supabase/12_okr_read.sql`). Đăng nhập cùng một email ở **Mô hình thu nhập → Kết nối nguồn số**.
 
 Thêm bảng hay cột mới: file migration mới `NNN_*.sql`, chạy thử trên Postgres cục bộ, Luca tự chạy trong SQL Editor, rồi mới push.
 
@@ -623,3 +625,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.21 | 25/12/2026 | §9.4, §9.6 | Sửa cách đo lợi nhuận 1 thắng: tính cả đời camp thay vì chỉ từ ngày có đơn cuối, gồm đơn chờ × % duyệt, chỉ winner đã scale và đủ 3 camp. Chuẩn winner nâng từ ROAS hoà (1,5) lên Lãi tốt (4,5) và từ 3 lên 5 đơn; ngưỡng scale từ ROAS 1,5 lên 3; áp cho cờ Ứng viên thắng, KR Camp thắng, bảng theo người. Số test ra 1 thắng chỉ đếm winner trong các test của kỳ. Tiền test của winner chỉ tính tới trước ngày đủ số đơn. Không có migration ở OKR; cần `44_winner_5_don.sql` ở Ads-Hub. |
 | v0.22 | 25/12/2026 | §9.2 | Bỏ số tiền cụ thể của 3 mức mục tiêu năm khỏi spec; nguồn duy nhất là Cấu hình mô hình. Lý do: Luca điều chỉnh mục tiêu theo số đo thật, ghi số ở hai nơi thì lệch nhau. Không đổi cách tính, không có migration. |
 | v0.23 | 26/12/2026 | §14, §16 | Thêm tab Ghi chú (3 mức màu, tự ghi giờ, đưa vào bước Quan sát của kỳ tới). Bỏ tab Ngày mai trên thanh, thay bằng nút Lập OKR ngày mai luôn hiện ở Hôm nay; luật lập và khoá OKR ngày không đổi. Migration 022 (`notes`, cập nhật `restore_backup`). |
+| v0.24 | 26/12/2026 | §9.1, §9.4, §9.6, §14, §16 | Research tự đếm từ kết luận đánh giá ở Research từ 1/1/2027, thay bộ đếm +1 và "Loại vì…". Lý do: khâu tốn thời gian nhất, đếm tay dễ thiếu và không biết ai làm. Đổi tên Search thành Research. Không có migration ở OKR; cần `21_okr_research.sql` ở Workspace cho thông báo. |

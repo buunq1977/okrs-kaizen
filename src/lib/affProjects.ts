@@ -141,7 +141,7 @@ export function flags(
   }
 }
 
-/* ---------- Đếm search theo ngày ---------- */
+/* ---------- Đếm research theo ngày (bộ đếm +1 cũ; từ 2027 dựng từ lượt đánh giá, xem affResearch.ts) ---------- */
 export interface Tally {
   id: string
   date: string

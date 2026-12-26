@@ -73,7 +73,7 @@ function OwnerDayWeek(props: DayWeekProps) {
     if (!kr) return
     const items = (['search', 'dang_ky', 'test'] as const).filter((m) => t[m] > 0)
     let i = 0
-    // Search / đăng ký theo phễu minh hoạ 5:2:1 → mức tham khảo; Lên camp test là chỉ tiêu bắt buộc
+    // Research / đăng ký theo phễu minh hoạ 5:2:1 → mức tham khảo; Lên camp test là chỉ tiêu bắt buộc
     for (const m of items) await kas.add({ kr_id: kr.id, title: `${METRIC_NAME[m]} ${t[m]} ${METRIC_UNIT[m]}${m === 'test' ? '' : ' (tham khảo)'}`, sort: i++, aff_metric: m, aff_target: t[m] })
     kas.reload()
   }
@@ -271,7 +271,7 @@ function OwnerLongKrs(props: LongProps) {
         </button>
       ) : (
         <p className="note">
-          Đã có đủ KR Affiliate. Thực tế tự đếm từ bộ đếm search và {srcLabel(data)}.{pace ? ` Cổng 0: chỉ tiêu theo nhịp ${pace} test/tháng.` : ''}
+          Đã có đủ KR Affiliate. Thực tế tự đếm từ {srcLabel(data)}.{pace ? ` Cổng 0: chỉ tiêu theo nhịp ${pace} test/tháng.` : ''}
         </p>
       )}
       {more}
@@ -392,7 +392,7 @@ function OwnerDiagnosis({ level, start, end, k, save }: DiagProps) {
   // % duyệt: Ads-Hub tính trên đơn đã quá hạn payout (không lẫn đơn chờ); Sổ nhập tay thì như cũ
   const apprR = fromRs && data.appr ? data.appr.phys : null
   const fs = [
-    ...diagnose(c, t, fromRs ? { ...mp, approval: null } : mp, set, waiting),
+    ...diagnose(c, t && !metricReady('search', data) ? { ...t, search: 0 } : t, fromRs ? { ...mp, approval: null } : mp, set, waiting),
     ...(fromRs
       ? extraFindings({
           testCost: mp.test_cost,

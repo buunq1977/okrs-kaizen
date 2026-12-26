@@ -125,7 +125,7 @@ export function Kaizen(props: {
           {journal.map((r) => (
             <div key={r.id} className="jr">
               <Txt value={r.time} onSave={(v) => setRow(r.id, { time: v })} placeholder={level === 'day' ? '09:30' : 'T2 02/11'} label={level === 'day' ? 'Giờ' : 'Ngày'} />
-              <Txt value={r.did} onSave={(v) => setRow(r.id, { did: v })} placeholder="Search 30 dự án" label="Đã làm gì" />
+              <Txt value={r.did} onSave={(v) => setRow(r.id, { did: v })} placeholder="Research 6 dự án" label="Đã làm gì" />
               <Txt value={r.result} onSave={(v) => setRow(r.id, { result: v })} placeholder={resultHint(r.did)} label="Kết quả" />
               <button className="x" aria-label="Xoá dòng" onClick={() => save({ journal: journal.filter((x) => x.id !== r.id) })}>
                 ×

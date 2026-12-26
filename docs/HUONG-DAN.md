@@ -9,7 +9,7 @@ Lập mục tiêu từ **Tầm nhìn → Năm → Quý → Tháng → Tuần →
 | Khi nào | Vào đâu | Làm gì |
 |---|---|---|
 | Sáng, trước 08:00 | Hôm nay → OKR | Rà lại, bấm **Chốt kế hoạch**. Sau 08:00 kế hoạch tự khoá |
-| Trong ngày | Hôm nay | Tick KA, tick lịch, đếm search ở **Sổ dự án** |
+| Trong ngày | Hôm nay | Tick KA, tick lịch, lưu kết luận từng dự án ở **Research** (tự đếm) |
 | Tối, trước 22:00 | Hôm nay → Kaizen | Viết Kaizen, bấm **Xác nhận** |
 | Việc phát sinh | Ghi chú | Ghi nhanh, chọn mức, để sau đưa vào OKR |
 | Sau Kaizen | Hôm nay → nút **Lập OKR ngày mai** | Lập OKR ngày mai |
@@ -110,7 +110,7 @@ Lập năm mới theo thứ tự: **Tầm nhìn** → **Cấu hình mô hình** 
 
 App tự đọc Research, Ads-Hub và Workspace khi mở, khi quay lại và mỗi 5 phút. Cần ngay thì bấm **Làm mới** trên đầu trang.
 
-- **Tạo KR phễu:** ở O Công việc/Tài chính, khối Mô hình Affiliate gợi ý → bấm nút tạo KR tự đếm: camp test, search, đăng ký, camp thắng, dự án đủ điều kiện scale, lợi nhuận đã nhận.
+- **Tạo KR phễu:** ở O Công việc/Tài chính, khối Mô hình Affiliate gợi ý → bấm nút tạo KR tự đếm: camp test, research, đăng ký, camp thắng, dự án đủ điều kiện scale, lợi nhuận đã nhận.
 - **Số tự đếm khác:** chọn số, nhập đích, bấm **Thêm KR**. Kế hoạch đã chốt thì ghi thêm lý do.
 
 | Nguồn | Số có thể chọn | Lưu ý |
@@ -145,10 +145,13 @@ App tự đọc Research, Ads-Hub và Workspace khi mở, khi quay lại và m�
 Vào **Thêm → Sổ dự án**. Đăng ký, duyệt link, lên camp làm ở **Research**; ở đây để đếm và ra quyết định.
 
 1. **Mục tiêu tuần & tháng:** số đã làm so với chỉ tiêu.
-2. **Đếm search:** bấm +1, +5 hoặc +10 sau mỗi lượt. Loại dự án nào thì chạm lý do loại.
+2. **Research hôm nay:** từ 1/1/2027 tự đếm, không phải bấm. Mỗi dự án chấm **Đạt** hoặc **Không đạt** ở Research là 1 research cho người lưu.
+   - Cùng dự án trong vòng 30 ngày chỉ tính 1 lần, kể cả người khác đánh giá lại.
+   - Dự án nhìn qua rồi loại ngay: vẫn nhập tên, chọn Không đạt và lý do thì mới được tính.
+   - Tới hết 31/12/2026 vẫn bấm +1, +5, +10 như cũ.
 3. **Cần xử lý:** dự án có cờ cân nhắc dừng, nên dừng, chờ dùng thử, ứng viên thắng, đủ điều kiện scale. Bấm dòng để xem vì sao, checklist scale và nên tăng, giữ hay giảm ngân sách (ROAS đã duyệt từ 3 mới được tăng, dưới 1,5 thì giảm hoặc dừng).
 4. **Chạy quá maxtest:** phải ghi lý do mở rộng. Trần test khi đó gấp mấy lần maxtest là theo Cấu hình mô hình (mặc định 2).
-5. **Kết quả theo người** (chỉ chủ thấy): chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng của từng người trong Tuần, Tháng, Quý này.
+5. **Kết quả theo người** (chỉ chủ thấy): chi phí Ads, đơn, hoa hồng đã duyệt, ROAS, camp thắng (từ 2027 thêm số research) của từng người trong Tuần, Tháng, Quý này.
    - **Chưa gán:** vào Workspace chọn **Người phụ trách** cho đăng ký.
    - **Chưa ghép được:** camp hoặc đơn chưa nối với đăng ký nào ở Research; kiểm lại link affiliate của đăng ký.
 

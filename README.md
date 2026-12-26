@@ -56,7 +56,7 @@ Deploy: `cd push-worker && wrangler deploy`. Secret đặt bằng `wrangler secr
 `push-worker/wrangler.jsonc` và `src/lib/push.ts`. Đổi khoá VAPID thì mọi máy phải bật lại thông báo.
 
 **Thông báo theo số** (`push-worker/src/numbers.js`, luật ở `src/lib/pushNumbers.ts`, SPEC §13.1): mỗi 30 phút đọc OKR, Research/KQKD và Ads-Hub, tính trong Durable Object vì cần hơn 10 ms CPU.
-1. SQL: OKR `019_push_numbers.sql` · Workspace `17_okr_read.sql` · Ads-Hub `43_okr_worker_read.sql`.
+1. SQL: OKR `019_push_numbers.sql` · Workspace `17_okr_read.sql`, `21_okr_research.sql` · Ads-Hub `43_okr_worker_read.sql`.
 2. Ở Workspace và Ads-Hub, chạy `select public.create_okr_read_key('okrs-push');` để lấy khoá đọc (hiện 1 lần, chỉ đọc được, không ghi được).
 3. Secret thêm cho Worker: `WS_URL`, `WS_ANON_KEY`, `WS_READ_KEY`, `AH_URL`, `AH_ANON_KEY`, `AH_READ_KEY`. Thiếu một cái thì phần này tắt, nhắc giờ vẫn chạy. Dán nhầm ô thì log Worker báo tên ô sai, không in giá trị.
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { RESEARCH_FROM } from '../../lib/affResearch'
 import { peopleReport, type PersonRow } from '../../lib/affPeople'
 import { fmtDM, monthEnd, monthStart, mondayOf, addDays, today } from '../../lib/dates'
 import { winnerIds } from '../../lib/affSource'
@@ -29,8 +30,10 @@ export default function AffPeople({ led }: { led: Ledger }) {
     return peopleReport(ws, ah, from, to, (id) => wins.has(id))
   }, [ws, ah, from, to, led.items])
   if (!led.ws || !ws) return null // chưa đọc được Research: khối Cần xử lý đã báo
+  const showR = to >= RESEARCH_FROM // trước ngày tự đếm chưa có số theo người
   const cells = (r: Omit<PersonRow, 'kind' | 'email'>) => (
     <>
+      {showR && <td className="n">{r.research ?? '–'}</td>}
       <td className="n">{usd(r.cost)}</td>
       <td className="n">{r.orders}</td>
       <td className="n">{usd(r.comm)}</td>
@@ -56,6 +59,7 @@ export default function AffPeople({ led }: { led: Ledger }) {
               <thead>
                 <tr>
                   <th>Người phụ trách</th>
+                  {showR && <th>Research</th>}
                   <th>Chi phí Ads</th>
                   <th>Đơn</th>
                   <th>HH đã duyệt</th>
@@ -90,6 +94,7 @@ export default function AffPeople({ led }: { led: Ledger }) {
           )}
           {rep.noRate > 0 && <p className="flag">{rep.noRate} dòng chi phí chưa có tỷ giá ở Ads-Hub, chưa cộng vào bảng.</p>}
           <p className="note">
+            {showR && 'Research tính cho người lưu kết luận, không theo người phụ trách. '}
             Đơn = chờ + đã duyệt + đã trả. ROAS = hoa hồng đã duyệt ÷ chi phí Ads, đầu kỳ thường thấp vì đơn chưa duyệt. Camp thắng = đăng ký ghi Lãi, đủ số đơn và ROAS từ mức Lãi tốt (gồm đơn chờ × % duyệt), tính vào kỳ có đơn gần nhất. Đổi người phụ trách ở Workspace thì số cũ cũng chuyển theo.
           </p>
         </>

@@ -1,12 +1,13 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import AffLedger from '../components/aff/AffLedger'
 import AffPeople from '../components/aff/AffPeople'
-import SearchTally from '../components/aff/SearchTally'
+import ResearchToday from '../components/aff/ResearchToday'
 import StaffProjects from '../components/aff/StaffProjects'
 import { useAff, useLedger } from '../components/aff/useAff'
 import { Sec, Txt, toNum } from '../components/ui'
 import { analyze, ceilCount, coeffsOf, gateOf, monthOf, paceTargets, targetsFor, v2Of, winsLabel } from '../lib/affiliate'
-import { advance, countBetween, flags, kindOf, measure, metrics, MODEL_NAME, nextStage, OP_COLOR, OP_NAME, searchSum, STAGE_NAME, STAGES, totals, type AffEntry, type AffProject, type Model, type OpStatus, type Stage, type Tally } from '../lib/affProjects'
+import { advance, countBetween, flags, kindOf, measure, metrics, MODEL_NAME, nextStage, OP_COLOR, OP_NAME, STAGE_NAME, STAGES, totals, type AffEntry, type AffProject, type Model, type OpStatus, type Stage, type Tally } from '../lib/affProjects'
+import { researchSum } from '../lib/affResearch'
 import { monthlyMoney, winOrders, winRoas, wsCounts } from '../lib/affSource'
 import { dropAffCache } from '../lib/affData'
 import { useRows } from '../lib/ctx'
@@ -14,11 +15,12 @@ import { listAll } from '../lib/db'
 import { addDays, fmtDM, monthEnd, mondayOf, today } from '../lib/dates'
 import { fmtNum } from '../lib/pace'
 import { useStaff } from '../lib/srcRole'
+import { wsClient } from '../lib/supabase'
 
 const usd = (n: number | null) => (n === null || !Number.isFinite(n) ? '–' : (n < 0 ? '−$' : '$') + fmtNum(Math.round(Math.abs(n) * 100) / 100))
 const pct = (n: number | null) => (n === null ? '–' : Math.round(n) + '%')
 
-/** Sổ dự án: mục tiêu tuần/tháng (KR Affiliate), bộ đếm search, việc cần xử lý từ Research + Ads-Hub.
+/** Sổ dự án: mục tiêu tuần/tháng (KR Affiliate), research, việc cần xử lý từ Research + Ads-Hub.
  *  Dự án, đăng ký, lần test nhập ở Research; chi phí, click, đơn xem ở Ads-Hub. OKR không nhập lại. */
 export default function Projects() {
   return useStaff() ? <StaffProjects /> : <OwnerProjects />
@@ -50,9 +52,9 @@ function OwnerProjects() {
   const mo = { from: monthOf(t0), to: monthEnd(t0) }
   const manual = ps.rows.filter((p) => !p.ws_reg_id) // dòng nối Research chỉ giữ checklist, không phải dự án nhập tay
   const wsD = led.ws?.data ?? null
-  // Đầu vào: Research nếu đọc được; chưa kết nối thì đếm Sổ nhập tay cũ. Search luôn từ bộ đếm của OKR.
+  // Đầu vào: Research nếu đọc được; chưa kết nối thì đếm Sổ nhập tay cũ. Research: lượt đánh giá, trước 2027 là bộ đếm +1.
   const cnt = (r: { from: string; to: string }) => {
-    const search = searchSum(ts.rows, r.from, r.to)
+    const search = researchSum(ts.rows, wsD, r.from, r.to, t0, !!wsClient)
     if (wsD) {
       const c = wsCounts(wsD, r.from, r.to)
       return { search, reg: c.dang_ky, test: c.test }
@@ -74,7 +76,7 @@ function OwnerProjects() {
   const nCand = led.items.filter((x) => x.win.candidate && !x.win.ready).length
   const pace = (done: number | null, [lo, hi]: [number, number]) =>
     done === null ? (
-      <span className="note">chưa có ngày</span>
+      <span className="note">chưa đọc được</span>
     ) : (
       <span className={'pace-n ' + (done >= ceilCount(lo) ? 'ok' : '')}>
         <b>{done}</b> / {ceilCount(lo)}
@@ -135,7 +137,7 @@ function OwnerProjects() {
                 <td className="n">{pace(cm.reg, tmo.reg)}</td>
               </tr>
               <tr>
-                <td>Search</td>
+                <td>Research</td>
                 <td className="n">{pace(cw.search, tw.research)}</td>
                 <td className="n">{pace(cm.search, tmo.research)}</td>
               </tr>
@@ -152,10 +154,10 @@ function OwnerProjects() {
             </tbody>
           </table>
         </div>
-        <SearchTally ts={ts} labels={v2Of(cfg).reject_labels} />
+        <ResearchToday ws={led.ws ? wsD : undefined} ts={ts} labels={v2Of(cfg).reject_labels} />
         <p className="note">
           {wsD
-            ? `Đăng ký, lên camp đếm từ Research${wsD.hasDates ? '' : ' (Research chưa có ngày đăng ký: chạy 09_reg_dates.sql)'}; search đếm ở đây (chỉ số, không cần tên).`
+            ? `Đăng ký, lên camp đếm từ Research${wsD.hasDates ? '' : ' (Research chưa có ngày đăng ký: chạy 09_reg_dates.sql)'}; research đếm từ kết luận Đạt / Không đạt ở đó.`
             : 'Chưa đọc được Research: đang đếm từ Sổ nhập tay cũ. Đăng nhập ở Mô hình thu nhập → Kết nối nguồn số.'}{' '}
           Dự án mới, đăng ký, lần test nhập ở Research; chi phí, click, đơn xem ở Ads-Hub.
           {!aff.months.length && ' Chưa có bảng phân bổ: tạo ở Mô hình thu nhập → Affiliate Global để có chỉ tiêu.'}
