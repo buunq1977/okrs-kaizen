@@ -452,7 +452,7 @@ Worker đọc lại số mỗi 30 phút từ 6:00 đến 22:00 **[Mặc định]
 
 ## 14. Màn hình
 
-Thanh trên cùng: **Tổng quan · Hôm nay · Ghi chú · Tuần · Tháng · Quý · Năm** và menu **Thêm** (Tầm nhìn · Kỳ khởi động · Sổ dự án · Mô hình thu nhập · Cây liên kết · Lịch sử Kaizen · Hướng dẫn · Cài đặt). Góc phải có **← Workspace** (về trang Workspace) và **Đăng xuất**.
+Thanh trên cùng: **Tổng quan · Sổ dự án · Hôm nay · Tuần · Tháng · Quý · Năm** và menu **Thêm** (Ghi chú · Tầm nhìn · Kỳ khởi động · Mô hình thu nhập · Cây liên kết · Lịch sử Kaizen · Hướng dẫn · Cài đặt). Góc phải có **← Workspace** (về trang Workspace) và **Đăng xuất**.
 
 1. **Tổng quan**, thứ tự từ trên xuống:
    - **Tiến độ:** vòng % của Hôm nay, Tuần, Tháng, Kỳ khởi động (nếu đang chạy), Quý, Năm. Vòng kỳ dài = trung bình % các O, màu theo Tình trạng; Hôm nay và Tuần để màu trung tính tới khi đạt.
@@ -468,7 +468,7 @@ Thanh trên cùng: **Tổng quan · Hôm nay · Ghi chú · Tuần · Tháng · 
    - Báo: KR đổi số (trước → sau / đích, kèm nguồn), KR đạt đích, KR chuyển đỏ hoặc về xanh, % O đổi, KA tự tick. KA tick tay không báo.
    - Gom theo O; O có KR đạt đích hoặc đổi màu lên trước; hiện 3 O, còn lại bấm Xem thêm. Bấm một dòng thì mở đúng màn hình và cuộn tới KR / KA đó.
    - O, KR mới lập lấy số hiện tại làm mốc. Mất kết nối nguồn thì không báo và giữ mốc cũ. KA tự tick xem lại tối đa 7 ngày.
-   **Ghi chú:** tab riêng, dành cả trang cho ghi nhanh việc phát sinh.
+   **Ghi chú** (trong menu Thêm)**:** dành cả trang cho ghi nhanh việc phát sinh.
    - Ô nhập đầu trang, mở là gõ được; Enter lưu, Shift + Enter xuống dòng (điện thoại: Enter xuống dòng, lưu bằng nút). Sửa thẳng trên ghi chú, tự lưu.
    - 3 mức, mỗi mức một màu nền và màu chữ: Thường (xanh dương), Cần chú ý (vàng), Gấp (đỏ). Gấp lên đầu, cùng mức thì mới nhất trước.
    - Giờ nhập và giờ sửa gần nhất tự ghi, ẩn; rê chuột hoặc chạm vào ghi chú mới hiện cùng các nút.
@@ -629,3 +629,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.24 | 26/12/2026 | §9.1, §9.4, §9.6, §14, §16 | Research tự đếm từ kết luận đánh giá ở Research từ 1/1/2027, thay bộ đếm +1 và "Loại vì…". Lý do: khâu tốn thời gian nhất, đếm tay dễ thiếu và không biết ai làm. Đổi tên Search thành Research. Không có migration ở OKR; cần `21_okr_research.sql` ở Workspace cho thông báo. |
 | v0.25 | 26/12/2026 | §14 | Sổ ghi chú dùng chung ở Workspace và Ads Hub, chung bảng `notes`. Lý do: việc phát sinh thường nảy ra khi đang làm ở hai app đó. Không có migration. |
 | v0.26 | 26/12/2026 | §14 | Thêm nút và cửa sổ Sổ ghi chú vào chính app OKR, để ghi mà không rời trang đang làm. Không có migration. |
+| v0.27 | 26/12/2026 | §14 | Ghi chú chuyển vào menu Thêm vì đã có Sổ ghi chú nổi; Sổ dự án ra thanh trên cùng, sau Tổng quan. Không có migration. |

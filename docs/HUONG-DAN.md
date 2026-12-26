@@ -11,7 +11,7 @@ Lập mục tiêu từ **Tầm nhìn → Năm → Quý → Tháng → Tuần →
 | Sáng, trước 08:00 | Hôm nay → OKR | Rà lại, bấm **Chốt kế hoạch**. Sau 08:00 kế hoạch tự khoá |
 | Trong ngày | Hôm nay | Tick KA, tick lịch, lưu kết luận từng dự án ở **Research** (tự đếm) |
 | Tối, trước 22:00 | Hôm nay → Kaizen | Viết Kaizen, bấm **Xác nhận** |
-| Việc phát sinh | Ghi chú | Ghi nhanh, chọn mức, để sau đưa vào OKR |
+| Việc phát sinh | **📝 Sổ ghi chú** (máy tính) hoặc Thêm → Ghi chú | Ghi nhanh, chọn mức, để sau đưa vào OKR |
 | Sau Kaizen | Hôm nay → nút **Lập OKR ngày mai** | Lập OKR ngày mai |
 
 ### Ghi chú việc phát sinh
@@ -143,7 +143,7 @@ App tự đọc Research, Ads-Hub và Workspace khi mở, khi quay lại và m�
 
 ## 6. Sổ dự án
 
-Vào **Thêm → Sổ dự án**. Đăng ký, duyệt link, lên camp làm ở **Research**; ở đây để đếm và ra quyết định.
+Vào **Sổ dự án**, cạnh Tổng quan. Đăng ký, duyệt link, lên camp làm ở **Research**; ở đây để đếm và ra quyết định.
 
 1. **Mục tiêu tuần & tháng:** số đã làm so với chỉ tiêu.
 2. **Research hôm nay:** từ 1/1/2027 tự đếm, không phải bấm. Mỗi dự án chấm **Đạt** hoặc **Không đạt** ở Research là 1 research cho người lưu.

@@ -28,17 +28,17 @@ import Guide from './screens/Guide'
 type Screen = 'dash' | 'today' | 'plan' | 'notes' | 'week' | 'month' | 'quarter' | 'year' | 'kickoff' | 'vision' | 'income' | 'projects' | 'tree' | 'history' | 'guide' | 'settings'
 const SCREENS: { id: Screen; label: string }[] = [
   { id: 'dash', label: 'Tổng quan' },
+  { id: 'projects', label: 'Sổ dự án' },
   { id: 'today', label: 'Hôm nay' },
-  { id: 'notes', label: 'Ghi chú' },
   { id: 'week', label: 'Tuần' },
   { id: 'month', label: 'Tháng' },
   { id: 'quarter', label: 'Quý' },
   { id: 'year', label: 'Năm' },
 ]
 const MORE: { id: Screen; label: string }[] = [
+  { id: 'notes', label: 'Ghi chú' },
   { id: 'vision', label: 'Tầm nhìn' },
   { id: 'kickoff', label: 'Kỳ khởi động' },
-  { id: 'projects', label: 'Sổ dự án' },
   { id: 'income', label: 'Mô hình thu nhập' },
   { id: 'tree', label: 'Cây liên kết' },
   { id: 'history', label: 'Lịch sử Kaizen' },
