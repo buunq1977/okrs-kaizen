@@ -6,7 +6,7 @@ import { WORKSPACE_URL } from './lib/config'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import { Ctx, type AppCtx } from './lib/ctx'
 import { errMsg, getSettings } from './lib/db'
-import { addDays, today } from './lib/dates'
+import { today } from './lib/dates'
 import type { Settings } from './lib/types'
 import Login, { NewPassword } from './Login'
 import Week from './screens/Week'
@@ -20,14 +20,15 @@ import History from './screens/History'
 import { srcSignOutAll } from './lib/affData'
 import { useStaff } from './lib/srcRole'
 import Day from './screens/Day'
+import Notes from './screens/Notes'
 import SettingsScreen from './screens/SettingsScreen'
 import Guide from './screens/Guide'
 
-type Screen = 'dash' | 'today' | 'plan' | 'week' | 'month' | 'quarter' | 'year' | 'kickoff' | 'vision' | 'income' | 'projects' | 'tree' | 'history' | 'guide' | 'settings'
+type Screen = 'dash' | 'today' | 'plan' | 'notes' | 'week' | 'month' | 'quarter' | 'year' | 'kickoff' | 'vision' | 'income' | 'projects' | 'tree' | 'history' | 'guide' | 'settings'
 const SCREENS: { id: Screen; label: string }[] = [
   { id: 'dash', label: 'Tổng quan' },
   { id: 'today', label: 'Hôm nay' },
-  { id: 'plan', label: 'Ngày mai' },
+  { id: 'notes', label: 'Ghi chú' },
   { id: 'week', label: 'Tuần' },
   { id: 'month', label: 'Tháng' },
   { id: 'quarter', label: 'Quý' },
@@ -102,7 +103,7 @@ function Frame({ children, sub }: { children: ReactNode; sub?: string }) {
   )
 }
 
-/** Ngày ≤ hôm nay → tab Hôm nay; ngày ≥ ngày mai → tab Ngày mai. */
+/** Ngày ≤ hôm nay → trang Hôm nay; từ ngày mai → trang lập kế hoạch (không có tab riêng, tab Hôm nay sáng). */
 const dayScreen = (d: string): Screen => (d > today() ? 'plan' : 'today')
 
 function Main({ session }: { session: Session }) {
@@ -145,7 +146,7 @@ function Main({ session }: { session: Session }) {
   const sync = syncer.tick
   const ctx = useMemo<AppCtx | null>(() => (settings ? { uid, settings, setSettings, toast, go, sync } : null), [uid, settings, toast, go, sync])
 
-  /** Đổi ngày ở trang Ngày: tự chuyển tab Hôm nay ↔ Ngày mai theo ngày đích. */
+  /** Đổi ngày ở trang Ngày: tự chuyển trang Hôm nay ↔ lập kế hoạch theo ngày đích. */
   const setDayDate = useCallback((d: string) => {
     setDate(d)
     setScreen(dayScreen(d))
@@ -180,7 +181,7 @@ function Main({ session }: { session: Session }) {
   }, [])
   function open(s: Screen) {
     setScreen(s)
-    setDate(s === 'plan' ? addDays(today(), 1) : today())
+    setDate(today())
     setMoreOpen(false)
   }
 
@@ -200,7 +201,7 @@ function Main({ session }: { session: Session }) {
         </div>
         <nav aria-label="Màn hình">
           {SCREENS.map((s) => (
-            <button key={s.id} aria-pressed={s.id === screen} onClick={() => open(s.id)}>
+            <button key={s.id} aria-pressed={s.id === screen || (s.id === 'today' && screen === 'plan')} onClick={() => open(s.id)}>
               {s.label}
             </button>
           ))}
@@ -227,10 +228,11 @@ function Main({ session }: { session: Session }) {
           <p className="note">Đang tải cài đặt…</p>
         ) : (
           <Ctx.Provider value={ctx}>
-            <SyncBar s={syncer} />
+            {screen !== 'notes' && <SyncBar s={syncer} />}
             {screen === 'today' && date === today() && <Feed compact />}
             {screen === 'today' && <Day key={'d' + date} date={date} setDate={setDayDate} mode="today" />}
             {screen === 'plan' && <Day key={'p' + date} date={date} setDate={setDayDate} mode="plan" />}
+            {screen === 'notes' && <Notes />}
             {screen === 'week' && <Week key={'w' + date} date={date} setDate={setDate} />}
             {screen === 'dash' && <Dashboard />}
             {screen === 'month' && <Long kind="month" date={date} setDate={setDate} />}
@@ -266,7 +268,7 @@ function SetupError({ msg, retry }: { msg: string; retry: () => void }) {
       {missingTable ? (
         <p>
           Supabase chưa có bảng của app. Vào Supabase → <b>SQL Editor → New query</b>, dán và chạy lần lượt <code>supabase/migrations/001_init.sql</code> rồi{' '}
-          <code>002_goal_current.sql</code>, <code>003_grants.sql</code>, <code>004_okr_kaizen_v2.sql</code>, <code>005_v3_day.sql</code>, <code>006_week.sql</code>, <code>007_long_periods.sql</code>, <code>008_affiliate_plan.sql</code>, <code>009_aff_projects.sql</code>, <code>010_aff_search_tally.sql</code>, <code>011_aff_okr_link.sql</code>, <code>012_okr_lock_morning.sql</code>, <code>013_aff_model_rework.sql</code>, <code>014_aff_reopen_v1.sql</code>, <code>015_aff_reject_labels.sql</code>, <code>016_push_reminders.sql</code>, <code>017_feed_state.sql</code>, <code>018_aff_metrics_more.sql</code>, <code>019_push_numbers.sql</code>, <code>020_restore_backup.sql</code>, <code>021_year_split.sql</code> trong repo, sau đó bấm Thử lại.
+          <code>002_goal_current.sql</code>, <code>003_grants.sql</code>, <code>004_okr_kaizen_v2.sql</code>, <code>005_v3_day.sql</code>, <code>006_week.sql</code>, <code>007_long_periods.sql</code>, <code>008_affiliate_plan.sql</code>, <code>009_aff_projects.sql</code>, <code>010_aff_search_tally.sql</code>, <code>011_aff_okr_link.sql</code>, <code>012_okr_lock_morning.sql</code>, <code>013_aff_model_rework.sql</code>, <code>014_aff_reopen_v1.sql</code>, <code>015_aff_reject_labels.sql</code>, <code>016_push_reminders.sql</code>, <code>017_feed_state.sql</code>, <code>018_aff_metrics_more.sql</code>, <code>019_push_numbers.sql</code>, <code>020_restore_backup.sql</code>, <code>021_year_split.sql</code>, <code>022_notes.sql</code> trong repo, sau đó bấm Thử lại.
         </p>
       ) : noGrant ? (
         <p>

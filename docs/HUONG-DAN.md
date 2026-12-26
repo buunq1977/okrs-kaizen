@@ -11,7 +11,15 @@ Lập mục tiêu từ **Tầm nhìn → Năm → Quý → Tháng → Tuần →
 | Sáng, trước 08:00 | Hôm nay → OKR | Rà lại, bấm **Chốt kế hoạch**. Sau 08:00 kế hoạch tự khoá |
 | Trong ngày | Hôm nay | Tick KA, tick lịch, đếm search ở **Sổ dự án** |
 | Tối, trước 22:00 | Hôm nay → Kaizen | Viết Kaizen, bấm **Xác nhận** |
-| Sau Kaizen | Ngày mai | Lập OKR ngày mai |
+| Việc phát sinh | Ghi chú | Ghi nhanh, chọn mức, để sau đưa vào OKR |
+| Sau Kaizen | Hôm nay → nút **Lập OKR ngày mai** | Lập OKR ngày mai |
+
+### Ghi chú việc phát sinh
+- Gõ vào ô đầu trang, **Enter** để lưu, **Shift + Enter** để xuống dòng. Trên điện thoại bấm **Lưu**.
+- Chọn mức: **Thường** (xanh dương), **Cần chú ý** (vàng), **Gấp** (đỏ). Gấp luôn nằm trên cùng.
+- Sửa thẳng trên ghi chú, bấm ra ngoài là tự lưu. Rê chuột (điện thoại: chạm) để xem giờ nhập, giờ sửa và các nút.
+- **Đưa vào OKR:** chọn kỳ tới và mảng. Ghi chú vào bước **Quan sát** của kỳ đó, chưa thành KR; tới buổi lập OKR thì phân tích như các ý khác.
+- **Xong** hoặc đã đưa vào OKR thì nằm ở **Đã xử lý** cuối trang, bấm **Mở lại** để lấy lên. Mở lại không xoá ý đã đưa vào OKR.
 
 ### OKR ngày: 7 bước
 1. **Lịch cố định & cam kết.** Bấm ★ cho mục không dời được, ↻ cho mục lặp lại. Mục lặp lại gắn được vào KR tháng, mỗi lần tick là cộng số.
@@ -257,7 +265,7 @@ Khôi phục thay hết dữ liệu, gồm cả kỳ đã khoá và cài đặt;
 | Bản tin "Từ lần xem trước" chưa bật | Chạy `017_feed_state.sql` |
 | Thêm KR báo chưa nhận loại số này | Chạy `018_aff_metrics_more.sql` |
 | Không thấy ô Bản tin tối trong Cài đặt | Chạy `019_push_numbers.sql` |
-| Khôi phục báo chưa có hàm khôi phục | Chạy `020_restore_backup.sql` |
+| Ghi chú báo chưa có bảng, hoặc Khôi phục báo chưa có hàm | Chạy `022_notes.sql` |
 | "Không thể cài đặt ứng dụng này" | Tải lại trang 1–2 lần. Vẫn vậy: xoá dữ liệu trang trong Chrome rồi đăng nhập lại |
 | Biểu tượng app có logo Chrome ở góc | Đó là lối tắt. Xoá đi, tải lại trang, bấm 📲 Cài app |
 | Bật rồi mà không có thông báo thử | Đợi 5 phút. Vẫn không có thì xem dòng dưới |

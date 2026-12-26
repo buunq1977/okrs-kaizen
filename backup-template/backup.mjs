@@ -7,7 +7,7 @@ const key = process.env.SUPABASE_SECRET_KEY?.trim()
 if (!url || !key) throw new Error('Thiếu SUPABASE_URL hoặc SUPABASE_SECRET_KEY')
 if (!key.startsWith('sb_secret_')) throw new Error('SUPABASE_SECRET_KEY phải bắt đầu bằng sb_secret_ (Supabase → Settings → API Keys → Secret keys)')
 
-const tables = ['visions', 'goals', 'metrics', 'vision_items', 'periods', 'objectives', 'schedule_series', 'income_models', 'key_results', 'key_actions', 'kr_actuals', 'plan_changes', 'events', 'schedule_items', 'observations', 'next_actions', 'validations', 'settings', 'aff_config', 'aff_months', 'aff_projects', 'aff_entries', 'aff_tallies']
+const tables = ['visions', 'goals', 'metrics', 'vision_items', 'periods', 'objectives', 'schedule_series', 'income_models', 'key_results', 'key_actions', 'kr_actuals', 'plan_changes', 'events', 'schedule_items', 'observations', 'next_actions', 'validations', 'settings', 'aff_config', 'aff_months', 'aff_projects', 'aff_entries', 'aff_tallies', 'notes']
 const order = { settings: 'user_id', aff_config: 'user_id' } // khoá chính; các bảng khác là id
 
 // Supabase trả tối đa ~1000 dòng mỗi lần, nên đọc từng trang tới khi hết.

@@ -1081,3 +1081,41 @@ main.thm .step.locked > h3 .n { color: var(--ink) }
 .restore-t th { white-space: nowrap }
 .restore-t .diff td { font-weight: 700 }
 .restore-b { display: flex; gap: 8px; flex-wrap: wrap }
+
+/* Trang Ghi chú: 3 mức, mỗi mức một màu nền và màu chữ */
+.scr-notes { padding-top: 14px }
+.notes .l1 { --nb: var(--brand-soft); --nc: var(--brand-t) }
+.notes .l2 { --nb: var(--warn-soft); --nc: var(--warn) }
+.notes .l3 { --nb: var(--signal-soft); --nc: var(--signal) }
+.notes, .note-list { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.nq { background: var(--nb); border: 1px solid var(--nc); border-radius: 12px; padding: 12px; margin-bottom: 6px }
+main.thm .notes textarea:not(:disabled):not(#_) { background: transparent; color: var(--nc); border-color: transparent; box-shadow: none; font-size: 16px; line-height: 1.5; resize: none; overflow: hidden; display: block }
+main.thm .nq textarea:not(:disabled):not(#_) { min-height: 104px; font-size: 18px; padding: 4px 6px }
+.notes textarea::placeholder { color: var(--nc); opacity: .85 }
+.nq-b { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 8px }
+.nlv { display: inline-flex; gap: 6px }
+.nlv button { border: 1px solid var(--nc); background: var(--sheet); color: var(--nc); font: 600 13px var(--f-body); border-radius: 7px; padding: 7px 12px; cursor: pointer; white-space: nowrap }
+.nlv button[aria-pressed='true'] { background: var(--nc); color: var(--on-status) }
+.ncard { background: var(--nb); color: var(--nc); border-radius: 10px; padding: 6px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start }
+.ncard:focus-within { box-shadow: 0 0 0 2px var(--nc) }
+.ncard textarea:focus-visible, .nq textarea:focus-visible { outline: none }
+.ncard.done textarea { text-decoration: line-through }
+.nmeta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding: 5px 0; font-size: 12px }
+.nacts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end }
+.nacts .btn, .nacts .nlv button { padding: 4px 9px; font-size: 12px }
+.nacts .nlv { gap: 4px }
+.nacts .btn.ghost { color: var(--nc) }
+.nsend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 6px }
+.nsend select { width: auto; max-width: 100% }
+.note-done { margin-top: 10px }
+.note-done summary { cursor: pointer; font-weight: 700; color: var(--ink-2); padding: 6px 2px }
+/* Ngày giờ và nút: ẩn, rê chuột hoặc chạm vào ghi chú mới hiện. Máy tính giữ sẵn chỗ để danh sách không nhảy */
+.nmeta { visibility: hidden }
+.ncard:hover .nmeta, .ncard:focus-within .nmeta, .ncard.on .nmeta { visibility: visible }
+@media (max-width: 860px) {
+  .ncard { grid-template-columns: minmax(0, 1fr) }
+  .nmeta { display: none; align-items: flex-start }
+  .nacts { justify-content: flex-start }
+  .ncard:hover .nmeta, .ncard:focus-within .nmeta, .ncard.on .nmeta { display: flex }
+  .nacts .btn, .nacts .nlv button { padding: 8px 10px }
+}

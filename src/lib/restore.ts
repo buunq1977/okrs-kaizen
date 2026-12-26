@@ -1,10 +1,10 @@
 /** Khôi phục từ bản sao lưu (SPEC §16.1): đọc file, tách đúng tài khoản, so với dữ liệu đang có. */
 
-/** Mọi bảng trong bản xuất. Phải khớp với `backup-template/backup.mjs` và `v_tables` trong migration 020 (có test). */
+/** Mọi bảng trong bản xuất. Phải khớp với `backup-template/backup.mjs` và `v_tables` trong migration 022 (có test). */
 export const BACKUP_TABLES = [
   'visions', 'goals', 'metrics', 'vision_items', 'periods', 'objectives', 'schedule_series', 'income_models', 'key_results', 'key_actions',
   'kr_actuals', 'plan_changes', 'events', 'schedule_items', 'observations', 'next_actions', 'validations', 'settings',
-  'aff_config', 'aff_months', 'aff_projects', 'aff_entries', 'aff_tallies',
+  'aff_config', 'aff_months', 'aff_projects', 'aff_entries', 'aff_tallies', 'notes',
 ] as const
 export type BackupTable = (typeof BACKUP_TABLES)[number]
 type Row = Record<string, unknown>
@@ -19,7 +19,7 @@ export const TABLE_LABEL: Record<BackupTable, string> = {
   key_results: 'KR', key_actions: 'KA', kr_actuals: 'Số thực tế của KR', plan_changes: 'Điều chỉnh kế hoạch', events: 'Sự kiện',
   schedule_items: 'Việc trong lịch', observations: 'Quan sát Kaizen', next_actions: 'Hành động tiếp theo', validations: 'Kiểm chứng 3 chiều',
   settings: 'Cài đặt', aff_config: 'Cấu hình Affiliate', aff_months: 'Tháng Affiliate', aff_projects: 'Dự án Affiliate',
-  aff_entries: 'Số liệu dự án', aff_tallies: 'Bộ đếm search',
+  aff_entries: 'Số liệu dự án', aff_tallies: 'Bộ đếm search', notes: 'Ghi chú',
 }
 
 export interface Owner { id: string; rows: number }

@@ -265,6 +265,21 @@ export interface Observation {
   sort: number
 }
 
+/** 1 = thường, 2 = cần chú ý, 3 = gấp */
+export type NoteLevel = 1 | 2 | 3
+export type NoteTarget = 'day' | 'week' | 'month' | 'quarter'
+export interface Note {
+  id: string
+  content: string
+  level: NoteLevel
+  created_at: string
+  edited_at: string | null
+  done_at: string | null
+  /** Kỳ OKR đã nhận ghi chú này */
+  sent_kind: NoteTarget | null
+  sent_start: string | null
+}
+
 export interface NextAction {
   id: string
   period_id: string

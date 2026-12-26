@@ -190,6 +190,16 @@ export default function Day({ date, setDate, mode }: { date: string; setDate: (d
       <PeriodNav kind="day" start={date} onShift={(n) => setDate(addDays(date, n))} extra={
           <>
             <span className="period-tag">{mode === 'plan' ? 'Lập kế hoạch' : date === t0 ? 'Hôm nay' : ''}</span>
+            {date === t0 && (
+              <button className="btn" onClick={() => go('plan', addDays(t0, 1))}>
+                Lập OKR ngày mai
+              </button>
+            )}
+            {date > t0 && (
+              <button className="btn" onClick={() => go('today', t0)}>
+                ‹ Về hôm nay
+              </button>
+            )}
             <ExportButtons p={p} title={`OKR + Kaizen ngày ${fmtDM(date)}`} />
           </>
         }

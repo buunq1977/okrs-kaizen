@@ -450,7 +450,7 @@ Worker đọc lại số mỗi 30 phút từ 6:00 đến 22:00 **[Mặc định]
 
 ## 14. Màn hình
 
-Thanh trên cùng: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng · Quý · Năm** và menu **Thêm** (Tầm nhìn · Kỳ khởi động · Sổ dự án · Mô hình thu nhập · Cây liên kết · Lịch sử Kaizen · Hướng dẫn · Cài đặt). Góc phải có **← Workspace** (về trang Workspace) và **Đăng xuất**.
+Thanh trên cùng: **Tổng quan · Hôm nay · Ghi chú · Tuần · Tháng · Quý · Năm** và menu **Thêm** (Tầm nhìn · Kỳ khởi động · Sổ dự án · Mô hình thu nhập · Cây liên kết · Lịch sử Kaizen · Hướng dẫn · Cài đặt). Góc phải có **← Workspace** (về trang Workspace) và **Đăng xuất**.
 
 1. **Tổng quan**, thứ tự từ trên xuống:
    - **Tiến độ:** vòng % của Hôm nay, Tuần, Tháng, Kỳ khởi động (nếu đang chạy), Quý, Năm. Vòng kỳ dài = trung bình % các O, màu theo Tình trạng; Hôm nay và Tuần để màu trung tính tới khi đạt.
@@ -459,12 +459,19 @@ Thanh trên cùng: **Tổng quan · Hôm nay · Ngày mai · Tuần · Tháng ·
    - **Cần xử lý:** hiện 3 việc, đỏ trước; còn lại bấm Xem thêm (luật kích hoạt, buổi rà bị bỏ, mức tập trung…).
    - **Tổng kết tuần:** tuần này so với tuần trước (% ngày trung bình, ngày đạt, KA xong, Kaizen đúng hạn, bài học). % và ngày đạt không tính hôm nay. Kèm số lần hạ mục tiêu.
    - Bảng từng KR · 14 ngày gần nhất.
-2. **Hôm nay / Ngày mai** (§5, §6): 3 tab ghi ngày (Kaizen hôm trước · OKR · Kaizen).
+2. **Hôm nay** (§5, §6): 3 tab ghi ngày (Kaizen hôm trước · OKR · Kaizen).
+   **Lập OKR ngày mai:** không có tab riêng trên thanh; mở bằng nút **Lập OKR ngày mai** ở đầu trang Hôm nay (luôn hiện) hoặc mũi tên **›**. Trang lập kế hoạch và luật khoá không đổi.
    **Chế độ Làm việc:** OKR hôm nay đã chốt và có KR thì tab OKR chỉ hiện O + vòng %, KR và KA để tick, lịch đang và sắp tới (mục đã qua giờ chưa tick gom lại, bấm để mở). Nút **Xem kế hoạch đầy đủ** mở lại 7 bước, dải cấp trên và nút mở khoá. Luật khoá không đổi.
    **Bản tin "Từ lần xem trước"** nằm ở Tổng quan (mở sẵn, dưới Tiến độ) và đầu trang Hôm nay (1 dòng, bấm để mở): so số hiện tại của O, KR (Tháng, Quý, Năm, Kỳ khởi động) và KA (Ngày, Tuần) với lần bấm **Đã xem** gần nhất.
    - Báo: KR đổi số (trước → sau / đích, kèm nguồn), KR đạt đích, KR chuyển đỏ hoặc về xanh, % O đổi, KA tự tick. KA tick tay không báo.
    - Gom theo O; O có KR đạt đích hoặc đổi màu lên trước; hiện 3 O, còn lại bấm Xem thêm. Bấm một dòng thì mở đúng màn hình và cuộn tới KR / KA đó.
    - O, KR mới lập lấy số hiện tại làm mốc. Mất kết nối nguồn thì không báo và giữ mốc cũ. KA tự tick xem lại tối đa 7 ngày.
+   **Ghi chú:** tab riêng, dành cả trang cho ghi nhanh việc phát sinh.
+   - Ô nhập đầu trang, mở là gõ được; Enter lưu, Shift + Enter xuống dòng (điện thoại: Enter xuống dòng, lưu bằng nút). Sửa thẳng trên ghi chú, tự lưu.
+   - 3 mức, mỗi mức một màu nền và màu chữ: Thường (xanh dương), Cần chú ý (vàng), Gấp (đỏ). Gấp lên đầu, cùng mức thì mới nhất trước.
+   - Giờ nhập và giờ sửa gần nhất tự ghi, ẩn; rê chuột hoặc chạm vào ghi chú mới hiện cùng các nút.
+   - **Đưa vào OKR:** chọn ngày mai / tuần sau / tháng sau / quý sau và 1 trong 3 mảng. Ghi chú vào bước **Quan sát** của kỳ đó, không thành KR/KA thẳng, để vẫn qua phân tích và nguyên nhân. Kỳ đã chốt thì không nhận.
+   - Đã đưa vào OKR hoặc bấm **Xong** thì xuống mục **Đã xử lý** (thu gọn), mở lại được. Xoá hẳn phải xác nhận.
 3. **Tuần** (§7) · **Tháng** · **Quý** · **Năm** · **Kỳ khởi động** (§8): mỗi cấp 2 tab OKR | Kaizen; Tuần/Tháng/Quý có nút **Lưu** ở tab Kaizen.
 4. **Tầm nhìn** (§8.2).
 5. **Sổ dự án** (nhân viên: chỉ số của mình + bộ đếm search, §9.6)**:** mục tiêu tuần & tháng, bộ đếm search + lý do loại, danh sách **Cần xử lý** (dự án Research + số Ads-Hub, cờ dừng/thắng), bảng **Kết quả theo người** (§9.6), dự án nhập tay cũ.
@@ -520,7 +527,7 @@ Thẻ nền trắng có tiêu đề xanh, ô cần nhập tô nổi, mục cố 
 
 ## 16. Dữ liệu
 
-Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`020` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
+Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`022` (danh sách trong README). Mọi bảng bật RLS (`user_id = auth.uid()`) và cấp quyền `authenticated`.
 
 | Nhóm | Bảng |
 |---|---|
@@ -528,6 +535,7 @@ Supabase của OKR, chạy lần lượt `supabase/migrations/001`–`020` (danh
 | Lịch | `schedule_items`, `schedule_series` |
 | Kaizen và điều chỉnh | Kaizen mọi cấp nằm trong `periods.kaizen` (jsonb: đo lường, nhật ký, nguyên nhân, bài học, chẩn đoán, quyết định); `plan_changes` (phiên bản, đề xuất điều chỉnh), `observations`, `events` |
 | Affiliate | `aff_config`, `aff_months`, `aff_projects`, `aff_entries`, `aff_tallies` (chi tiết: `docs/MO-HINH-AFFILIATE.md` §12) |
+| Ghi chú | `notes` (nội dung, mức 1–3, giờ nhập, giờ sửa, giờ xử lý, kỳ OKR đã nhận). Nằm trong bản xuất, sao lưu và khôi phục |
 | Cài đặt | `settings` (các mục §15) |
 | Thông báo và bản tin | `push_subs`, `push_sent`, `push_keys` (§13); `push_state` (số ở lần Worker đọc trước, §13.1); `feed_state` (số ở lần xem trước của bản tin, §14). Không nằm trong bản xuất / sao lưu vì không phải dữ liệu kế hoạch |
 | Giữ, không dùng | `income_models` (phễu tự cấu hình đã bỏ), các bảng của bản đầu (`visions`, `goals`, `metrics`, `krs`, `actions`, `next_actions`, `validations`) |
@@ -542,7 +550,7 @@ Cài đặt → Tài khoản & sao lưu → **Khôi phục từ file (JSON)**. N
 
 - **Thay toàn bộ** dữ liệu của tài khoản đang đăng nhập, không khôi phục lẻ. Gồm cả kỳ đã khoá và cài đặt: đây là ngoại lệ duy nhất của luật khoá (§4.5) và luật điều chỉnh (§11.5).
 - Trước khi thay: hiện ngày sao lưu, bảng so sánh số dòng, phải gõ `KHÔI PHỤC`; app tự tải bản hiện tại về máy.
-- Thay trong một giao dịch (`restore_backup`, migration 020): lỗi thì huỷ hết, dữ liệu cũ còn nguyên. Không đụng dữ liệu tài khoản khác.
+- Thay trong một giao dịch (`restore_backup`, migration 020, bản mới nhất ở 022): lỗi thì huỷ hết, dữ liệu cũ còn nguyên. Không đụng dữ liệu tài khoản khác.
 - File có tài khoản đang đăng nhập thì luôn lấy đúng tài khoản đó. Không có (project Supabase mới) thì chọn tài khoản trong file.
 - File cũ thiếu cột thì lấy giá trị mặc định; thiếu bảng thì bảng đó thành trống.
 - Không gồm nhóm Thông báo và bản tin.
@@ -614,3 +622,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.20 | 25/12/2026 | §3, §8.3, §10, §15 | Cài đặt "Chia KR năm theo" có tác dụng: KR năm nhập 12 mốc tháng hoặc 4 mốc quý, kế hoạch và Tình trạng tính theo mốc (trước đây luôn là đường thẳng tới hạn). Migration 021 cho bản tin tối. |
 | v0.21 | 25/12/2026 | §9.4, §9.6 | Sửa cách đo lợi nhuận 1 thắng: tính cả đời camp thay vì chỉ từ ngày có đơn cuối, gồm đơn chờ × % duyệt, chỉ winner đã scale và đủ 3 camp. Chuẩn winner nâng từ ROAS hoà (1,5) lên Lãi tốt (4,5) và từ 3 lên 5 đơn; ngưỡng scale từ ROAS 1,5 lên 3; áp cho cờ Ứng viên thắng, KR Camp thắng, bảng theo người. Số test ra 1 thắng chỉ đếm winner trong các test của kỳ. Tiền test của winner chỉ tính tới trước ngày đủ số đơn. Không có migration ở OKR; cần `44_winner_5_don.sql` ở Ads-Hub. |
 | v0.22 | 25/12/2026 | §9.2 | Bỏ số tiền cụ thể của 3 mức mục tiêu năm khỏi spec; nguồn duy nhất là Cấu hình mô hình. Lý do: Luca điều chỉnh mục tiêu theo số đo thật, ghi số ở hai nơi thì lệch nhau. Không đổi cách tính, không có migration. |
+| v0.23 | 26/12/2026 | §14, §16 | Thêm tab Ghi chú (3 mức màu, tự ghi giờ, đưa vào bước Quan sát của kỳ tới). Bỏ tab Ngày mai trên thanh, thay bằng nút Lập OKR ngày mai luôn hiện ở Hôm nay; luật lập và khoá OKR ngày không đổi. Migration 022 (`notes`, cập nhật `restore_backup`). |

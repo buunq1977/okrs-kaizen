@@ -52,5 +52,5 @@ describe('danh sách bảng khớp ở cả ba nơi', () => {
   const names = (path: string, re: RegExp) => [...re.exec(readFileSync(path, 'utf8'))![1].matchAll(/'(\w+)'/g)].map((m) => m[1]).sort()
   const want = [...BACKUP_TABLES].sort()
   it('backup.mjs', () => expect(names('backup-template/backup.mjs', /const tables = \[([^\]]+)\]/)).toEqual(want))
-  it('migration 020', () => expect(names('supabase/migrations/020_restore_backup.sql', /v_tables text\[\] := array\[([^\]]+)\]/)).toEqual(want))
+  it('migration 022', () => expect(names('supabase/migrations/022_notes.sql', /v_tables text\[\] := array\[([^\]]+)\]/)).toEqual(want))
 })

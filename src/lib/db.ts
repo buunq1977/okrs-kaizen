@@ -2,14 +2,14 @@ import type { AffConfig } from './affiliate'
 import { readAll } from './readAll'
 import { BACKUP_TABLES, type Dump } from './restore'
 import { supabase } from './supabase'
-import type { Goal, Metric, Objective, Period, PeriodKind, ScheduleSeries, Settings, Vision } from './types'
+import type { Goal, Metric, Note, Objective, Period, PeriodKind, ScheduleSeries, Settings, Vision } from './types'
 
 export type Table =
   | 'visions' | 'goals' | 'metrics'
   | 'periods' | 'objectives' | 'schedule_series' | 'key_results' | 'key_actions' | 'schedule_items' | 'observations' | 'next_actions' | 'validations'
   | 'kr_actuals' | 'plan_changes' | 'vision_items' | 'events'
   | 'aff_months' | 'aff_projects' | 'aff_entries' | 'aff_tallies' | 'push_subs' | 'push_sent'
-  | 'settings'
+  | 'notes' | 'settings'
 
 function sb() {
   if (!supabase) throw new Error('Chưa cấu hình Supabase')
@@ -20,7 +20,7 @@ function must<T>(r: { data: T | null; error: { message: string } | null }): T {
   return r.data as T
 }
 export function viDbError(msg: string) {
-  if (/function public\.restore_backup/.test(msg)) return 'Supabase chưa có hàm khôi phục: chạy 020_restore_backup.sql trong SQL Editor rồi thử lại.'
+  if (/function public\.restore_backup/.test(msg)) return 'Supabase chưa có hàm khôi phục: chạy 022_notes.sql trong SQL Editor rồi thử lại.'
   if (/^restore: /.test(msg)) return msg.replace(/^restore: /, 'Không khôi phục được: ')
   if (/goals_target_differs/.test(msg)) return 'Mục tiêu phải khác điểm xuất phát.'
   if (/goals_drop_needs_reason/.test(msg)) return 'Bỏ mục tiêu phải ghi lý do.'
@@ -124,6 +124,14 @@ export async function getSettings(uid: string): Promise<Settings> {
 export async function saveSettings(s: Settings): Promise<Settings> {
   const { user_id, ...rest } = s
   return must(await sb().from('settings').update({ ...rest, updated_at: new Date().toISOString() }).eq('user_id', user_id).select().single())
+}
+
+/* ---------- ghi chú ---------- */
+/** Mới nhất trước, để quá giới hạn 1.000 dòng thì chỉ thiếu ghi chú cũ. */
+export async function listNotes(): Promise<Note[]> {
+  const r = await sb().from('notes').select('*').order('created_at', { ascending: false }).limit(1000)
+  if (r.error && /schema cache|does not exist/i.test(r.error.message)) throw new Error('Supabase chưa có bảng ghi chú: chạy 022_notes.sql trong SQL Editor rồi tải lại trang.')
+  return must(r) as Note[]
 }
 
 /* ---------- bản tin "Từ lần xem trước" ---------- */
