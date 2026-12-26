@@ -474,6 +474,7 @@ Thanh trên cùng: **Tổng quan · Hôm nay · Ghi chú · Tuần · Tháng · 
    - Giờ nhập và giờ sửa gần nhất tự ghi, ẩn; rê chuột hoặc chạm vào ghi chú mới hiện cùng các nút.
    - **Đưa vào OKR:** chọn ngày mai / tuần sau / tháng sau / quý sau và 1 trong 3 mảng. Ghi chú vào bước **Quan sát** của kỳ đó, không thành KR/KA thẳng, để vẫn qua phân tích và nguyên nhân. Kỳ đã chốt thì không nhận.
    - Đã đưa vào OKR hoặc bấm **Xong** thì xuống mục **Đã xử lý** (thu gọn), mở lại được. Xoá hẳn phải xác nhận.
+   - **Sổ ghi chú dùng chung** (chỉ máy tính): nút **📝 Sổ ghi chú** ở Workspace (Camp quick check daily, Research dự án, Doanh thu – chi phí theo brand, Tra cứu đơn) và Ads Hub (Tổng quan, Tài khoản Ads, Chiến dịch) mở cửa sổ nổi, không khoá app bên dưới; kéo, đổi cỡ, thu nhỏ được. Ghi thẳng vào bảng `notes` bằng tài khoản OKR của người đang dùng, mỗi người chỉ thấy ghi chú của mình. Đưa vào OKR chỉ làm ở app OKR vì có luật khoá kỳ.
 3. **Tuần** (§7) · **Tháng** · **Quý** · **Năm** · **Kỳ khởi động** (§8): mỗi cấp 2 tab OKR | Kaizen; Tuần/Tháng/Quý có nút **Lưu** ở tab Kaizen.
 4. **Tầm nhìn** (§8.2).
 5. **Sổ dự án** (nhân viên: chỉ số của mình, §9.6)**:** mục tiêu tuần & tháng, research hôm nay và tháng này (mới / đánh giá lại, lý do loại nhiều nhất), danh sách **Cần xử lý** (dự án Research + số Ads-Hub, cờ dừng/thắng), bảng **Kết quả theo người** (§9.6), dự án nhập tay cũ.
@@ -626,3 +627,4 @@ Việc mới làm theo nhịp: Luca nêu yêu cầu → Claude phản biện, đ
 | v0.22 | 25/12/2026 | §9.2 | Bỏ số tiền cụ thể của 3 mức mục tiêu năm khỏi spec; nguồn duy nhất là Cấu hình mô hình. Lý do: Luca điều chỉnh mục tiêu theo số đo thật, ghi số ở hai nơi thì lệch nhau. Không đổi cách tính, không có migration. |
 | v0.23 | 26/12/2026 | §14, §16 | Thêm tab Ghi chú (3 mức màu, tự ghi giờ, đưa vào bước Quan sát của kỳ tới). Bỏ tab Ngày mai trên thanh, thay bằng nút Lập OKR ngày mai luôn hiện ở Hôm nay; luật lập và khoá OKR ngày không đổi. Migration 022 (`notes`, cập nhật `restore_backup`). |
 | v0.24 | 26/12/2026 | §9.1, §9.4, §9.6, §14, §16 | Research tự đếm từ kết luận đánh giá ở Research từ 1/1/2027, thay bộ đếm +1 và "Loại vì…". Lý do: khâu tốn thời gian nhất, đếm tay dễ thiếu và không biết ai làm. Đổi tên Search thành Research. Không có migration ở OKR; cần `21_okr_research.sql` ở Workspace cho thông báo. |
+| v0.25 | 26/12/2026 | §14 | Sổ ghi chú dùng chung ở Workspace và Ads Hub, chung bảng `notes`. Lý do: việc phát sinh thường nảy ra khi đang làm ở hai app đó. Không có migration. |

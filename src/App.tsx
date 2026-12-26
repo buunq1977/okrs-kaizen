@@ -108,11 +108,11 @@ const dayScreen = (d: string): Screen => (d > today() ? 'plan' : 'today')
 
 function Main({ session }: { session: Session }) {
   const uid = session.user.id
-  // Bấm thông báo nhắc giờ → mở thẳng màn hình (?go=today|week|month|quarter|year|kickoff), rồi xoá tham số khỏi địa chỉ
+  // Bấm thông báo nhắc giờ → mở thẳng màn hình (?go=today|week|month|quarter|year|kickoff), hoặc Sổ ghi chú ở Workspace / Ads Hub (?go=notes), rồi xoá tham số khỏi địa chỉ
   const [screen, setScreen] = useState<Screen>(() => {
     const g = new URLSearchParams(window.location.search).get('go')
     if (g) window.history.replaceState(null, '', window.location.pathname + window.location.hash)
-    return g === 'week' || g === 'month' || g === 'quarter' || g === 'year' || g === 'kickoff' ? g : 'today'
+    return g === 'week' || g === 'month' || g === 'quarter' || g === 'year' || g === 'kickoff' || g === 'notes' ? g : 'today'
   })
   const [date, setDate] = useState(today())
   const [settings, setSettings] = useState<Settings | null>(null)
