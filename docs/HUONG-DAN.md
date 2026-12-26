@@ -20,7 +20,7 @@ Lập mục tiêu từ **Tầm nhìn → Năm → Quý → Tháng → Tuần →
 - Sửa thẳng trên ghi chú, bấm ra ngoài là tự lưu. Rê chuột (điện thoại: chạm) để xem giờ nhập, giờ sửa và các nút.
 - **Đưa vào OKR:** chọn kỳ tới và mảng. Ghi chú vào bước **Quan sát** của kỳ đó, chưa thành KR; tới buổi lập OKR thì phân tích như các ý khác.
 - **Xong** hoặc đã đưa vào OKR thì nằm ở **Đã xử lý** cuối trang, bấm **Mở lại** để lấy lên. Mở lại không xoá ý đã đưa vào OKR.
-- **Sổ ghi chú ở Workspace và Ads Hub** (chỉ trên máy tính): bấm **📝 Sổ ghi chú** trên thanh trên cùng, cửa sổ nổi lên và app bên dưới vẫn dùng bình thường. Ghi, sửa, đổi mức, Xong, Xoá đều vào cùng trang Ghi chú này. Muốn **Đưa vào OKR** thì bấm **Mở trong OKR**.
+- **Sổ ghi chú nổi** ở app OKR, Workspace và Ads Hub (chỉ trên máy tính): bấm **📝 Sổ ghi chú** trên thanh trên cùng, cửa sổ nổi lên và app bên dưới vẫn dùng bình thường. Ghi, sửa, đổi mức, Xong, Xoá đều vào cùng trang Ghi chú này. Muốn **Đưa vào OKR** thì bấm link ở góc dưới sổ để mở trang Ghi chú.
 
 ### OKR ngày: 7 bước
 1. **Lịch cố định & cam kết.** Bấm ★ cho mục không dời được, ↻ cho mục lặp lại. Mục lặp lại gắn được vào KR tháng, mỗi lần tick là cộng số.

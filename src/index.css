@@ -431,6 +431,8 @@ nav .more-m button[aria-pressed='true'] { background: var(--brand); color: #fff 
 .acct { display: flex; gap: 6px; align-items: center; order: 0 }
 .acct-b { border: 1px solid rgb(255 255 255 / .35); background: none; color: #fff; font: 600 12px var(--f-body); border-radius: 6px; padding: 6px 10px; cursor: pointer; text-decoration: none; white-space: nowrap }
 .acct-b:hover { background: rgb(255 255 255 / .15) }
+.pad-slot { display: contents }
+.acct-b.on { background: rgb(255 255 255 / .22) }
 .kz-save { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; margin-top: 8px;
   background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 10px; box-shadow: 0 -4px 16px rgb(0 0 0 / .06) }
 .export { display: inline-flex; gap: 2px; margin-left: auto }

@@ -18,6 +18,7 @@ import Dashboard from './screens/Dashboard'
 import Tree from './screens/Tree'
 import History from './screens/History'
 import { srcSignOutAll } from './lib/affData'
+import { clearPadDraft, useNotePad } from './lib/notePad'
 import { useStaff } from './lib/srcRole'
 import Day from './screens/Day'
 import Notes from './screens/Notes'
@@ -140,6 +141,7 @@ function Main({ session }: { session: Session }) {
     window.scrollTo(0, 0)
   }, [])
 
+  const padRef = useNotePad(uid, screen !== 'notes', () => go('notes'))
   const syncer = useSync()
   const staff = useStaff()
   const label = (s: { id: Screen; label: string }) => (staff && s.id === 'income' ? 'Kết nối nguồn số' : s.label)
@@ -192,10 +194,11 @@ function Main({ session }: { session: Session }) {
           OKRs · Kaizen<small>{session.user.email}</small>
         </div>
         <div className="acct">
+          <span ref={padRef} className="pad-slot" />
           <a className="acct-b" href={WORKSPACE_URL} title="Về trang Workspace (Research, Ads-Hub)">
             ← Workspace
           </a>
-          <button className="acct-b" onClick={() => srcSignOutAll().then(() => supabase?.auth.signOut())}>
+          <button className="acct-b" onClick={() => { clearPadDraft(); srcSignOutAll().then(() => supabase?.auth.signOut()) }}>
             Đăng xuất
           </button>
         </div>
